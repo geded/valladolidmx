@@ -13,6 +13,7 @@
  *    componente no escribe en la base de datos ni publica nada.
  *  - Sin motores nuevos: reutiliza Block Registry, contratos y renderer.
  */
+import { NumberInput } from "@/components/ui/input";
 import { useMemo, useState } from "react";
 import { ExternalLink, Image as ImageIcon, X } from "lucide-react";
 import { PublicHeader, PublicFooter } from "@/components/discovery";
@@ -350,7 +351,7 @@ function PresetField({
     return (
       <label className="block text-xs font-medium">
         {def.label}
-        <input
+        <NumberInput
           type="number"
           value={typeof value === "number" ? value : ""}
           onChange={(e) => onChange(e.target.value === "" ? undefined : Number(e.target.value))}

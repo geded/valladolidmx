@@ -15,6 +15,7 @@
  *    infraestructura".
  */
 
+import { NumberInput } from "@/components/ui/input";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useServerFn } from "@tanstack/react-start";
@@ -6062,7 +6063,7 @@ function AppearancePanel({
           <div className="grid grid-cols-2 gap-2">
             <label className="block text-[11px] font-medium">
               Padding vertical (px)
-              <input
+              <NumberInput
                 type="number"
                 min={0}
                 max={400}
@@ -6075,7 +6076,7 @@ function AppearancePanel({
             </label>
             <label className="block text-[11px] font-medium">
               Padding horizontal (px)
-              <input
+              <NumberInput
                 type="number"
                 min={0}
                 max={400}
@@ -6090,7 +6091,7 @@ function AppearancePanel({
           <div className="grid grid-cols-2 gap-2">
             <label className="block text-[11px] font-medium">
               Alto mínimo (px)
-              <input
+              <NumberInput
                 type="number"
                 min={0}
                 max={2000}
@@ -6103,7 +6104,7 @@ function AppearancePanel({
             </label>
             <label className="block text-[11px] font-medium">
               Ancho máximo (px)
-              <input
+              <NumberInput
                 type="number"
                 min={0}
                 max={2400}
@@ -6117,7 +6118,7 @@ function AppearancePanel({
           </div>
           <label className="block text-[11px] font-medium">
             Bordes redondeados (px)
-            <input
+            <NumberInput
               type="number"
               min={0}
               max={80}

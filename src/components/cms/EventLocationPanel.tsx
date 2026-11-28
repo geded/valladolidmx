@@ -5,6 +5,7 @@
  * Guarda `latitude` / `longitude` directamente en `events`, sin crear
  * superficies nuevas ni alterar el editor existente.
  */
+import { NumberInput } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -117,7 +118,7 @@ export function EventLocationPanel({ eventId }: Props) {
               <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                 Latitud
               </label>
-              <input
+              <NumberInput
                 type="number"
                 step="0.000001"
                 value={lat}
@@ -132,7 +133,7 @@ export function EventLocationPanel({ eventId }: Props) {
               <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                 Longitud
               </label>
-              <input
+              <NumberInput
                 type="number"
                 step="0.000001"
                 value={lng}

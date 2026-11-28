@@ -10,6 +10,7 @@
  * Fechas y destinos ya vienen del plan (editable en su editor existente).
  * El brief se guarda en `travel_plans.meta.trip_brief` antes del envío.
  */
+import { NumberInput } from "@/components/ui/input";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -453,7 +454,7 @@ export function TripBriefForm({
             >
               −
             </button>
-            <input
+            <NumberInput
               value={adults}
               onChange={(e) => setAdults(Math.max(1, Math.min(40, Number(e.target.value) || 1)))}
               type="number"
@@ -515,7 +516,7 @@ export function TripBriefForm({
                 {minorAges.map((_, i) => (
                   <label key={i} className="grid gap-0.5 text-[10px] text-muted-foreground">
                     Menor {i + 1}
-                    <input
+                    <NumberInput
                       type="number"
                       min={0}
                       max={17}

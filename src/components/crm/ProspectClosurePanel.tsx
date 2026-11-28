@@ -6,6 +6,7 @@
  *   de una experiencia con venta directa (folio, personas, total y vigencia,
  *   como en Zazil). Se copia o se manda por la plática de WhatsApp.
  */
+import { NumberInput } from "@/components/ui/input";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -199,7 +200,7 @@ export function ProspectClosurePanel({
           <div className="grid gap-2 sm:grid-cols-3">
             <label className="grid gap-1 text-xs font-medium text-muted-foreground">
               Personas
-              <input
+              <NumberInput
                 type="number"
                 min={1}
                 max={50}

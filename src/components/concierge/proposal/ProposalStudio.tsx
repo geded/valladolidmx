@@ -11,6 +11,7 @@
  * No sustituye ninguna superficie aprobada: el expediente sigue igual y sólo
  * abre esta pantalla con un botón.
  */
+import { NumberInput } from "@/components/ui/input";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -739,7 +740,7 @@ function LineRow({
         </label>
         <label className="grid gap-1 text-[11px] text-muted-foreground">
           Duración (min)
-          <input
+          <NumberInput
             type="number"
             min={1}
             max={1440}

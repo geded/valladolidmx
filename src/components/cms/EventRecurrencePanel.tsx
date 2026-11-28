@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { NumberInput } from "@/components/ui/input";
 import { Plus, Trash2 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -103,7 +104,7 @@ export function EventRecurrencePanel({ eventId }: { eventId: string }) {
         </label>
         <label className="block text-sm font-semibold">
           Intervalo
-          <input
+          <NumberInput
             type="number"
             min={1}
             max={99}

@@ -3,6 +3,7 @@
  * Sólo accesible si el caso pertenece al usuario autenticado y está cerrado.
  * La autorización efectiva vive en la RPC `cc_case_evaluate`.
  */
+import { NumberInput } from "@/components/ui/input";
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -116,7 +117,7 @@ function EvaluarCasoPage() {
           <label htmlFor="nps" className="text-sm font-medium">
             ¿Qué tan probable es que nos recomiendes? (0–10, opcional)
           </label>
-          <input
+          <NumberInput
             id="nps"
             type="number"
             min={0}

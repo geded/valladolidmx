@@ -5,6 +5,7 @@
  * Se monta dentro de la ficha comercial `/cms/experiencias/$productId`.
  * No duplica el editor editorial: sólo administra inventario.
  */
+import { NumberInput } from "@/components/ui/input";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -342,7 +343,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
                 />
               </Labeled>
               <Labeled label="Duración (minutos)">
-                <input
+                <NumberInput
                   type="number"
                   min={15}
                   className={inputClass}
@@ -351,7 +352,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
                 />
               </Labeled>
               <Labeled label="Cupo total por salida">
-                <input
+                <NumberInput
                   type="number"
                   min={1}
                   className={inputClass}
@@ -360,7 +361,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
                 />
               </Labeled>
               <Labeled label="Lugares a la venta (opcional)">
-                <input
+                <NumberInput
                   type="number"
                   min={0}
                   className={inputClass}
@@ -370,7 +371,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
                 />
               </Labeled>
               <Labeled label="Mínimo de personas">
-                <input
+                <NumberInput
                   type="number"
                   min={1}
                   className={inputClass}
@@ -379,7 +380,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
                 />
               </Labeled>
               <Labeled label="Máximo por reserva (opcional)">
-                <input
+                <NumberInput
                   type="number"
                   min={1}
                   className={inputClass}
@@ -388,7 +389,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
                 />
               </Labeled>
               <Labeled label="Anticipación mínima (horas)">
-                <input
+                <NumberInput
                   type="number"
                   min={0}
                   className={inputClass}
@@ -397,7 +398,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
                 />
               </Labeled>
               <Labeled label="Horizonte de venta (días)">
-                <input
+                <NumberInput
                   type="number"
                   min={1}
                   max={365}
@@ -407,7 +408,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
                 />
               </Labeled>
               <Labeled label="Cierre de ventas antes de salir (minutos)">
-                <input
+                <NumberInput
                   type="number"
                   min={0}
                   className={inputClass}

@@ -7,6 +7,7 @@
  * via log_business_presence_audit (SECURITY DEFINER, gate dedicado).
  * El Portal Empresarial no muta directamente sobre el cliente del CMS.
  */
+import { NumberInput } from "@/components/ui/input";
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -556,7 +557,7 @@ function LocationForm({
         placeholder="Dirección línea 2"
         className="rounded-md border border-border bg-background px-3 py-2 text-sm sm:col-span-2"
       />
-      <input
+      <NumberInput
         value={lat}
         aria-label="Latitud"
         type="number"
@@ -567,7 +568,7 @@ function LocationForm({
         placeholder="Latitud (-90 a 90)"
         className="rounded-md border border-border bg-background px-3 py-2 text-sm"
       />
-      <input
+      <NumberInput
         value={lng}
         aria-label="Longitud"
         type="number"

@@ -15,9 +15,39 @@ export interface FloorTable {
   x: number;
   y: number;
   round?: boolean;
+  /** Tipo de mesa (forma y altura). Sin valor = cuadrada, o redonda si `round`. */
+  kind?: TableKind;
+  /** Detalles que ve el equipo: sombrilla, ventana, accesible… */
+  features?: string[];
   /** Medidas del área de su zona en metros (1 cuadro = 1 m). Iguales en todas las mesas de la zona. */
   areaW?: number;
   areaL?: number;
+}
+
+export type TableKind = "cuadrada" | "redonda" | "rectangular" | "alta" | "cajon" | "barra";
+
+export const TABLE_KINDS: ReadonlyArray<{ id: TableKind; label: string; w: number; h: number }> = [
+  { id: "cuadrada", label: "Cuadrada", w: 2, h: 1 },
+  { id: "redonda", label: "Redonda", w: 2, h: 1 },
+  { id: "rectangular", label: "Rectangular", w: 3, h: 1 },
+  { id: "alta", label: "Alta (periquera)", w: 2, h: 1 },
+  { id: "cajon", label: "Cajón / gabinete", w: 3, h: 1 },
+  { id: "barra", label: "Barra", w: 4, h: 1 },
+];
+
+export const TABLE_FEATURES = ["Sombrilla", "Junto a ventana", "Aire libre", "Accesible", "Sillas para niños", "Contacto eléctrico", "Vista", "Privada"] as const;
+
+export const ZONE_SUGGESTIONS = ["Salón", "Terraza", "Patio", "Jardín", "Barra", "Segundo piso", "Privado"] as const;
+
+/** Tipo efectivo de una mesa (compatible con planos guardados antes de los tipos). */
+export function tableKind(t: Pick<FloorTable, "kind" | "round">): TableKind {
+  return t.kind ?? (t.round ? "redonda" : "cuadrada");
+}
+
+/** Cuadros (1 m) que ocupa la mesa en el plano. */
+export function tableFootprint(t: Pick<FloorTable, "kind" | "round">): { w: number; h: number } {
+  const k = TABLE_KINDS.find((x) => x.id === tableKind(t))!;
+  return { w: k.w, h: k.h };
 }
 
 export const AREA_MIN = 4;
@@ -54,10 +84,14 @@ export function floorFromGroups(groups: ReadonlyArray<TableGroup>): FloorTable[]
 
 export function clampFloor(t: FloorTable): FloorTable {
   const cols = clampArea(t.areaW, FLOOR_COLS), rows = clampArea(t.areaL, FLOOR_ROWS);
+  const kind = tableKind(t);
+  const { w } = tableFootprint({ kind });
+  const features = [...new Set((t.features ?? []).filter((f) => (TABLE_FEATURES as readonly string[]).includes(f)))];
   return {
     ...t,
+    kind, round: kind === "redonda", features,
     areaW: cols, areaL: rows,
-    x: Math.min(Math.max(Math.round(t.x), 0), cols - 2),
+    x: Math.min(Math.max(Math.round(t.x), 0), cols - w),
     y: Math.min(Math.max(Math.round(t.y), 0), rows - 1),
     seats: Math.min(Math.max(Math.round(t.seats), 1), 30),
     label: t.label.trim().slice(0, 20) || "Mesa",

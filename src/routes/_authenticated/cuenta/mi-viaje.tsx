@@ -14,6 +14,7 @@ import { TaxiAppInstallCard } from "@/components/taxi/TaxiAppInstallCard";
  *  - La continuidad anónima se importa globalmente al autenticar.
  *  - Envío al Concierge sin cambiar la lógica del módulo (Sub-ola E).
  */
+import { NumberInput } from "@/components/ui/input";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -1961,7 +1962,7 @@ function PlanMetaEditor({ data, onSaved }: { data: TravelPlanWithItems; onSaved:
           <span className="flex items-center gap-1 text-xs uppercase tracking-wide text-muted-foreground">
             <Users className="size-3" /> Personas
           </span>
-          <input
+          <NumberInput
             type="number"
             min={1}
             max={40}

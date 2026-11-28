@@ -4,6 +4,7 @@ import { portalErrorMessage } from "@/lib/portal/error-messages";
  * El negocio responde cotizaciones sin acceso al expediente ni a la
  * identidad del viajero.
  */
+import { NumberInput } from "@/components/ui/input";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { meridaDateTime } from "@/lib/time/merida";
@@ -222,7 +223,7 @@ function QuoteCard({
           ) : (
             <form onSubmit={handleSubmit} className="mt-2 grid gap-2">
               <div className="flex gap-2">
-                <input
+                <NumberInput
                   type="number"
                   step="0.01"
                   min="0"

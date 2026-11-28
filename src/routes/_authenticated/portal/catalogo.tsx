@@ -2,6 +2,7 @@ import { portalErrorMessage } from "@/lib/portal/error-messages";
 /**
  * /portal/catalogo — Productos y Promociones (Ola 3 · Etapa 6).
  */
+import { NumberInput } from "@/components/ui/input";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -273,7 +274,7 @@ function ProductsPanel({ businessId }: { businessId: string }) {
             </label>
             <label className="grid gap-1 text-xs uppercase tracking-wide text-muted-foreground">
               Precio (MXN)
-              <input
+              <NumberInput
                 type="number"
                 min={0}
                 step="0.01"
@@ -394,7 +395,7 @@ function ProductRow({
         </label>
         <label className="grid gap-1 text-xs uppercase tracking-wide text-muted-foreground">
           Precio ({product.price_currency})
-          <input
+          <NumberInput
             type="number"
             min={0}
             step="0.01"
@@ -577,7 +578,7 @@ function PromotionsPanel({ businessId }: { businessId: string }) {
             </label>
             <label className="grid gap-1 text-xs uppercase tracking-wide text-muted-foreground">
               Descuento (%)
-              <input
+              <NumberInput
                 type="number"
                 min={0}
                 max={100}
@@ -697,7 +698,7 @@ function PromotionRow({
         </label>
         <label className="grid gap-1 text-xs uppercase tracking-wide text-muted-foreground">
           Descuento (%)
-          <input
+          <NumberInput
             type="number"
             min={0}
             max={100}

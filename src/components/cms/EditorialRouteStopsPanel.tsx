@@ -3,6 +3,7 @@
  * editorial (Lote 3C). Reutiliza el lenguaje visual del CMS Studio; no
  * introduce navegación, shells ni patrones propios.
  */
+import { NumberInput } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -175,7 +176,7 @@ export function EditorialRouteStopsPanel({ routeId }: { routeId: string }) {
                   </select>
                 )}
 
-                <input
+                <NumberInput
                   type="number"
                   min={1}
                   value={s.dayNumber ?? ""}
@@ -185,7 +186,7 @@ export function EditorialRouteStopsPanel({ routeId }: { routeId: string }) {
                   placeholder="Día"
                   className="h-9 w-20 rounded-md border border-border bg-background px-2 text-xs"
                 />
-                <input
+                <NumberInput
                   type="number"
                   min={0}
                   step={15}

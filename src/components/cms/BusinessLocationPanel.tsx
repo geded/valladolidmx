@@ -9,6 +9,7 @@
  *  - Permite arrastrar el pin o tocar el mapa para ajustar.
  *  - Guarda vía `upsertBusinessPrimaryLocation` (RLS del propio negocio).
  */
+import { NumberInput } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -137,7 +138,7 @@ export function BusinessLocationPanel({ businessId }: Props) {
               <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                 Latitud
               </label>
-              <input
+              <NumberInput
                 type="number"
                 step="0.000001"
                 value={lat}
@@ -152,7 +153,7 @@ export function BusinessLocationPanel({ businessId }: Props) {
               <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                 Longitud
               </label>
-              <input
+              <NumberInput
                 type="number"
                 step="0.000001"
                 value={lng}

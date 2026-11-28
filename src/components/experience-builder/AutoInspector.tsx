@@ -5,6 +5,7 @@
  * Block Contract. Cero formularios duplicados.
  */
 
+import { NumberInput } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -516,7 +517,7 @@ function TypographyEditor({
           <span className="text-[10px] text-muted-foreground">
             Tamaño (px) {isOverridden("font_size") ? "•" : ""}
           </span>
-          <input
+          <NumberInput
             type="number"
             min={8}
             max={200}
@@ -553,7 +554,7 @@ function TypographyEditor({
           <span className="text-[10px] text-muted-foreground">
             Interlínea {isOverridden("line_height") ? "•" : ""}
           </span>
-          <input
+          <NumberInput
             type="number"
             step="0.05"
             min={0.8}
@@ -570,7 +571,7 @@ function TypographyEditor({
           <span className="text-[10px] text-muted-foreground">
             Espaciado (px) {isOverridden("letter_spacing") ? "•" : ""}
           </span>
-          <input
+          <NumberInput
             type="number"
             step="0.1"
             className={inp}
@@ -722,7 +723,7 @@ function FieldControl({
     }
     case "number":
       return (
-        <input
+        <NumberInput
           className={base}
           type="number"
           value={(value as number | undefined) ?? ""}
@@ -1244,7 +1245,7 @@ function PrimitiveListControl({
                   onChange={(v) => setItem(index, v)}
                 />
               ) : isNumber ? (
-                <input
+                <NumberInput
                   className={baseClass}
                   type="number"
                   value={item === undefined || item === null ? "" : Number(item as number)}

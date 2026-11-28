@@ -3,6 +3,7 @@
  * Lectura/mutación vía server fns con `requireSupabaseAuth`; RPC
  * `SECURITY DEFINER` aplica idempotencia y validación server-side.
  */
+import { NumberInput } from "@/components/ui/input";
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -119,7 +120,7 @@ function CarritoPage() {
                 <div className="flex items-center gap-3">
                   <label className="flex items-center gap-2 text-xs">
                     <span className="text-muted-foreground">Cant.</span>
-                    <input
+                    <NumberInput
                       type="number"
                       min={1}
                       max={99}
