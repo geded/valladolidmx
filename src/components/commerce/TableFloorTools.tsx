@@ -15,7 +15,7 @@ import {
   addWaitlist, assignReservationTable, getGuestProfile, getTableFloor, getTableReport,
   saveGuestNote, saveTableFloor, setWaitlistStatus,
 } from "@/lib/commerce/table-floor.functions";
-import { FLOOR_COLS, FLOOR_ROWS, GUEST_TAGS, floorFromGroups, type FloorTable } from "@/lib/commerce/table-floor";
+import { AREA_MAX, AREA_MIN, GUEST_TAGS, floorFromGroups, floorZones, zoneSize, type FloorTable } from "@/lib/commerce/table-floor";
 import { TABLE_SOURCE_LABEL, formatTableDate, formatTableTime, occupiesTable, tableBookingError } from "@/lib/commerce/table-booking";
 import type { TableReservationRow } from "@/lib/commerce/table-booking.functions";
 
@@ -108,17 +108,26 @@ export function FloorPlanView({ businessId, date, reservations, canManage }: {
   );
 }
 
-function FloorGrid({ plan, render, gridRef }: { plan: FloorTable[]; render: (t: FloorTable) => React.ReactNode; gridRef?: React.Ref<HTMLDivElement> }) {
-  const zones = [...new Set(plan.map((t) => t.zone))];
+function FloorGrid({ plan, render, zones: only, gridRef }: { plan: FloorTable[]; render: (t: FloorTable) => React.ReactNode; zones?: string[]; gridRef?: (zone: string, el: HTMLDivElement | null) => void }) {
+  const zones = only ?? floorZones(plan);
   return (
-    <div ref={gridRef} className="relative w-full touch-none overflow-hidden rounded-xl border border-border bg-muted/30"
-      style={{ aspectRatio: `${FLOOR_COLS} / ${FLOOR_ROWS}`, backgroundImage: "linear-gradient(var(--color-border) 1px, transparent 1px), linear-gradient(90deg, var(--color-border) 1px, transparent 1px)", backgroundSize: `${100 / FLOOR_COLS}% ${100 / FLOOR_ROWS}%` }}>
-      {plan.map((t) => (
-        <div key={t.id} className="absolute p-0.5" style={{ left: `${(t.x / FLOOR_COLS) * 100}%`, top: `${(t.y / FLOOR_ROWS) * 100}%`, width: `${(2 / FLOOR_COLS) * 100}%`, height: `${(1 / FLOOR_ROWS) * 100}%` }}>
-          {render(t)}
-        </div>
-      ))}
-      {zones.length > 1 ? <p className="absolute bottom-1 right-2 text-[10px] text-muted-foreground">{zones.join(" · ")}</p> : null}
+    <div className="space-y-3">
+      {zones.map((z) => {
+        const { cols, rows } = zoneSize(plan, z);
+        return (
+          <div key={z}>
+            {zones.length > 1 || only ? <p className="mb-1 text-xs font-semibold text-muted-foreground">{z} · {cols} × {rows} m</p> : null}
+            <div ref={gridRef ? (el) => gridRef(z, el) : undefined} className="relative w-full touch-none overflow-hidden rounded-xl border border-border bg-muted/30"
+              style={{ aspectRatio: `${cols} / ${rows}`, backgroundImage: "linear-gradient(var(--color-border) 1px, transparent 1px), linear-gradient(90deg, var(--color-border) 1px, transparent 1px)", backgroundSize: `${100 / cols}% ${100 / rows}%` }}>
+              {plan.filter((t) => t.zone === z).map((t) => (
+                <div key={t.id} className="absolute p-0.5" style={{ left: `${(t.x / cols) * 100}%`, top: `${(t.y / rows) * 100}%`, width: `${(2 / cols) * 100}%`, height: `${(1 / rows) * 100}%` }}>
+                  {render(t)}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -126,8 +135,21 @@ function FloorGrid({ plan, render, gridRef }: { plan: FloorTable[]; render: (t: 
 function FloorEditor({ businessId, initial, onClose }: { businessId: string; initial: FloorTable[]; onClose: () => void }) {
   const [plan, setPlan] = useState<FloorTable[]>(initial);
   const [sel, setSel] = useState<string | null>(null);
-  const grid = useRef<HTMLDivElement>(null);
+  const grids = useRef(new Map<string, HTMLDivElement>());
   const drag = useRef<string | null>(null);
+  const [extraZones, setExtraZones] = useState<string[]>([]);
+  const zones = [...new Set([...floorZones(plan), ...extraZones])];
+  const [zone, setZone] = useState<string>(zones[0] ?? "Salón");
+  const [newZone, setNewZone] = useState("");
+  const size = zoneSize(plan, zone);
+  const setSize = (p: { areaW?: number; areaL?: number }) =>
+    setPlan((all) => all.map((x) => x.zone === zone ? { ...x, areaW: size.cols, areaL: size.rows, ...p } : x));
+  const addZone = () => {
+    const z = newZone.trim().slice(0, 30);
+    if (!z) return;
+    if (!zones.includes(z)) setExtraZones((e) => [...e, z]);
+    setZone(z); setNewZone(""); setSel(null);
+  };
   const saveFn = useServerFn(saveTableFloor);
   const save = useMutation({
     mutationFn: () => saveFn({ data: { businessId, plan } }),
@@ -136,12 +158,18 @@ function FloorEditor({ businessId, initial, onClose }: { businessId: string; ini
   });
   useEffect(() => {
     const move = (e: PointerEvent) => {
-      const id = drag.current; const el = grid.current;
-      if (!id || !el) return;
-      const r = el.getBoundingClientRect();
-      const x = Math.round(((e.clientX - r.left) / r.width) * FLOOR_COLS - 1);
-      const y = Math.round(((e.clientY - r.top) / r.height) * FLOOR_ROWS - 0.5);
-      setPlan((p) => p.map((t) => t.id === id ? { ...t, x: Math.min(Math.max(x, 0), FLOOR_COLS - 2), y: Math.min(Math.max(y, 0), FLOOR_ROWS - 1) } : t));
+      const id = drag.current;
+      if (!id) return;
+      setPlan((p) => {
+        const t = p.find((x) => x.id === id);
+        const el = t ? grids.current.get(t.zone) : undefined;
+        if (!t || !el) return p;
+        const { cols, rows } = zoneSize(p, t.zone);
+        const r = el.getBoundingClientRect();
+        const x = Math.round(((e.clientX - r.left) / r.width) * cols - 1);
+        const y = Math.round(((e.clientY - r.top) / r.height) * rows - 0.5);
+        return p.map((m) => m.id === id ? { ...m, x: Math.min(Math.max(x, 0), cols - 2), y: Math.min(Math.max(y, 0), rows - 1) } : m);
+      });
     };
     const up = () => { drag.current = null; };
     window.addEventListener("pointermove", move);
@@ -153,13 +181,32 @@ function FloorEditor({ businessId, initial, onClose }: { businessId: string; ini
   const add = () => {
     const n = plan.reduce((m, x) => Math.max(m, Number(x.id.replace(/\D/g, "")) || 0), 0) + 1;
     const id = `m${n}`;
-    setPlan((p) => [...p, { id, label: `Mesa ${n}`, seats: 4, zone: t?.zone ?? "Salón", x: 0, y: 0 }]);
+    setPlan((p) => [...p, { id, label: `Mesa ${n}`, seats: 4, zone, x: 0, y: 0, areaW: size.cols, areaL: size.rows }]);
     setSel(id);
   };
   return (
     <section className="space-y-3">
-      <p className="text-sm text-muted-foreground">Arrastra las mesas. Toca una para cambiar su nombre, lugares o zona.</p>
-      <FloorGrid gridRef={grid} plan={plan} render={(x) => (
+      <p className="text-sm text-muted-foreground">Elige la zona, pon sus medidas y arrastra las mesas. Toca una mesa para cambiar su nombre, lugares o zona.</p>
+      <div className="space-y-2 rounded-xl border border-border bg-card p-3">
+        <p className="text-sm font-semibold">Zonas</p>
+        <div className="flex flex-wrap gap-2">
+          {zones.map((z) => (
+            <Button key={z} size="sm" variant={z === zone ? "default" : "outline"} onClick={() => { setZone(z); setSel(null); }}>
+              {z} · {plan.filter((t) => t.zone === z).length}
+            </Button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <Input value={newZone} maxLength={30} placeholder="Nueva zona: Terraza, Barra…" onChange={(e) => setNewZone(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addZone(); }} />
+          <Button size="sm" variant="outline" disabled={!newZone.trim()} onClick={addZone}><Plus className="mr-1 size-4" />Agregar zona</Button>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-sm">Ancho del área (m)<Input type="number" min={AREA_MIN} max={AREA_MAX} className="mt-1" value={size.cols} onChange={(e) => setSize({ areaW: Number(e.target.value) })} /></label>
+          <label className="text-sm">Largo del área (m)<Input type="number" min={AREA_MIN} max={AREA_MAX} className="mt-1" value={size.rows} onChange={(e) => setSize({ areaL: Number(e.target.value) })} /></label>
+        </div>
+        {plan.some((t) => t.zone === zone) ? null : <p className="text-xs text-muted-foreground">Agrega una mesa para guardar esta zona y sus medidas.</p>}
+      </div>
+      <FloorGrid zones={[zone]} gridRef={(z, el) => { if (el) grids.current.set(z, el); else grids.current.delete(z); }} plan={plan} render={(x) => (
         <button type="button" onPointerDown={(e) => { e.preventDefault(); drag.current = x.id; setSel(x.id); }}
           className={`flex h-full w-full cursor-grab flex-col items-center justify-center border text-[11px] shadow-soft ${x.round ? "rounded-full" : "rounded-lg"} ${sel === x.id ? "border-primary bg-primary/15" : "border-border bg-card"}`}>
           <span className="font-semibold">{x.label}</span><span>{x.seats} lug.</span>
@@ -169,7 +216,12 @@ function FloorEditor({ businessId, initial, onClose }: { businessId: string; ini
         <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-3">
           <label className="text-sm">Nombre<Input className="mt-1" value={t.label} onChange={(e) => patch({ label: e.target.value })} /></label>
           <label className="text-sm">Lugares<Input type="number" min={1} max={30} className="mt-1" value={t.seats} onChange={(e) => patch({ seats: Number(e.target.value) || 1 })} /></label>
-          <label className="text-sm">Zona<Input className="mt-1" value={t.zone} placeholder="Salón, Terraza, Barra…" onChange={(e) => patch({ zone: e.target.value })} /></label>
+          <label className="text-sm">Zona
+            <select className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-2 text-base md:text-sm" value={t.zone}
+              onChange={(e) => { const z = e.target.value; const s2 = zoneSize(plan, z); patch({ zone: z, areaW: s2.cols, areaL: s2.rows, x: 0, y: 0 }); setZone(z); }}>
+              {zones.map((z) => <option key={z} value={z}>{z}</option>)}
+            </select>
+          </label>
           <div className="flex items-end gap-2">
             <Button size="sm" variant="outline" onClick={() => patch({ round: !t.round })}>{t.round ? "Cuadrada" : "Redonda"}</Button>
             <Button size="icon" variant="ghost" aria-label="Quitar mesa" onClick={() => { setPlan((p) => p.filter((x) => x.id !== sel)); setSel(null); }}><Trash2 className="size-4" /></Button>

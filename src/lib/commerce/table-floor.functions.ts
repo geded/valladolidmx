@@ -57,6 +57,7 @@ export const getTableFloor = createServerFn({ method: "POST" })
 const tableSchema = z.object({
   id: z.string().min(1).max(20), label: z.string().max(40), seats: z.number(), zone: z.string().max(40),
   x: z.number(), y: z.number(), round: z.boolean().optional(),
+  areaW: z.number().optional(), areaL: z.number().optional(),
 });
 
 export const saveTableFloor = createServerFn({ method: "POST" })

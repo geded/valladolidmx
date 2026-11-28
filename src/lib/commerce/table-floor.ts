@@ -15,6 +15,24 @@ export interface FloorTable {
   x: number;
   y: number;
   round?: boolean;
+  /** Medidas del área de su zona en metros (1 cuadro = 1 m). Iguales en todas las mesas de la zona. */
+  areaW?: number;
+  areaL?: number;
+}
+
+export const AREA_MIN = 4;
+export const AREA_MAX = 40;
+const clampArea = (n: number | undefined, d: number) => Math.min(Math.max(Math.round(n || d), AREA_MIN), AREA_MAX);
+
+/** Zonas en orden de aparición. */
+export function floorZones(plan: ReadonlyArray<FloorTable>): string[] {
+  return [...new Set(plan.map((t) => t.zone))];
+}
+
+/** Medidas (cuadros de 1 m) del área de una zona. */
+export function zoneSize(plan: ReadonlyArray<FloorTable>, zone: string): { cols: number; rows: number } {
+  const t = plan.find((x) => x.zone === zone && (x.areaW || x.areaL));
+  return { cols: clampArea(t?.areaW, FLOOR_COLS), rows: clampArea(t?.areaL, FLOOR_ROWS) };
 }
 
 /** Plano inicial a partir de los grupos «N mesas de M lugares» de la Etapa 1. */
@@ -35,10 +53,12 @@ export function floorFromGroups(groups: ReadonlyArray<TableGroup>): FloorTable[]
 }
 
 export function clampFloor(t: FloorTable): FloorTable {
+  const cols = clampArea(t.areaW, FLOOR_COLS), rows = clampArea(t.areaL, FLOOR_ROWS);
   return {
     ...t,
-    x: Math.min(Math.max(Math.round(t.x), 0), FLOOR_COLS - 2),
-    y: Math.min(Math.max(Math.round(t.y), 0), FLOOR_ROWS - 1),
+    areaW: cols, areaL: rows,
+    x: Math.min(Math.max(Math.round(t.x), 0), cols - 2),
+    y: Math.min(Math.max(Math.round(t.y), 0), rows - 1),
     seats: Math.min(Math.max(Math.round(t.seats), 1), 30),
     label: t.label.trim().slice(0, 20) || "Mesa",
     zone: t.zone.trim().slice(0, 30) || "Salón",
