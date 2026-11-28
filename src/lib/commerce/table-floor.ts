@@ -4,8 +4,10 @@
  */
 import { occupiesTable, type TableGroup } from "@/lib/commerce/table-booking";
 
-export const FLOOR_COLS = 12;
-export const FLOOR_ROWS = 10;
+/** Escala del plano: cuadros por metro (cada cuadro = 50 cm). Coordenadas y medidas guardadas van en cuadros. */
+export const CELLS_PER_M = 2;
+export const FLOOR_COLS = 24;
+export const FLOOR_ROWS = 20;
 
 export interface FloorTable {
   id: string;
@@ -25,17 +27,19 @@ export interface FloorTable {
   /** Medidas propias de la mesa en metros (cuadros). Sin valor = la del tipo. */
   w?: number;
   h?: number;
+  /** Cuadros por metro con que se guardó. Sin valor = plano antiguo (1 cuadro = 1 m). */
+  scale?: number;
 }
 
 export type TableKind = "cuadrada" | "redonda" | "rectangular" | "alta" | "cajon" | "barra";
 
 export const TABLE_KINDS: ReadonlyArray<{ id: TableKind; label: string; w: number; h: number }> = [
-  { id: "cuadrada", label: "Cuadrada", w: 2, h: 1 },
-  { id: "redonda", label: "Redonda", w: 2, h: 1 },
-  { id: "rectangular", label: "Rectangular", w: 3, h: 1 },
-  { id: "alta", label: "Alta (periquera)", w: 2, h: 1 },
-  { id: "cajon", label: "Cajón / gabinete", w: 3, h: 1 },
-  { id: "barra", label: "Barra", w: 4, h: 1 },
+  { id: "cuadrada", label: "Cuadrada", w: 3, h: 3 },
+  { id: "redonda", label: "Redonda", w: 3, h: 3 },
+  { id: "rectangular", label: "Rectangular", w: 4, h: 3 },
+  { id: "alta", label: "Alta (periquera)", w: 2, h: 2 },
+  { id: "cajon", label: "Cajón / gabinete", w: 3, h: 4 },
+  { id: "barra", label: "Barra", w: 6, h: 2 },
 ];
 
 export const TABLE_FEATURES = ["Sombrilla", "Junto a ventana", "Aire libre", "Accesible", "Sillas para niños", "Contacto eléctrico", "Vista", "Privada"] as const;
@@ -48,16 +52,29 @@ export function tableKind(t: Pick<FloorTable, "kind" | "round">): TableKind {
 }
 
 /** Cuadros (1 m) que ocupa la mesa en el plano. */
-export const TABLE_W_MAX = 8;
-export const TABLE_H_MAX = 4;
+export const TABLE_W_MAX = 16;
+export const TABLE_H_MAX = 8;
 const clampDim = (n: number | undefined, d: number, max: number) => (n ? Math.min(Math.max(Math.round(n), 1), max) : d);
 export function tableFootprint(t: Pick<FloorTable, "kind" | "round" | "w" | "h">): { w: number; h: number } {
   const k = TABLE_KINDS.find((x) => x.id === tableKind(t))!;
   return { w: clampDim(t.w, k.w, TABLE_W_MAX), h: clampDim(t.h, k.h, TABLE_H_MAX) };
 }
 
-export const AREA_MIN = 4;
-export const AREA_MAX = 40;
+export const AREA_MIN = 4 * CELLS_PER_M;
+export const AREA_MAX = 40 * CELLS_PER_M;
+
+/** Cuadros → metros para mostrar. */
+export const cellsToM = (n: number) => n / CELLS_PER_M;
+
+/** Convierte una mesa de un plano antiguo (1 cuadro = 1 m) a la escala actual sin moverla. */
+export function toCurrentScale(t: FloorTable): FloorTable {
+  if ((t.scale ?? 1) === CELLS_PER_M) return t;
+  const f = CELLS_PER_M / (t.scale ?? 1);
+  const m = (n: number | undefined) => (n === undefined ? undefined : Math.round(n * f));
+  const out: FloorTable = { ...t, x: Math.round(t.x * f), y: Math.round(t.y * f), scale: CELLS_PER_M };
+  for (const k of ["w", "h", "areaW", "areaL"] as const) { const v = m(t[k]); if (v === undefined) delete out[k]; else out[k] = v; }
+  return out;
+}
 const clampArea = (n: number | undefined, d: number) => Math.min(Math.max(Math.round(n || d), AREA_MIN), AREA_MAX);
 
 /** Zonas en orden de aparición. */
@@ -81,14 +98,15 @@ export function floorFromGroups(groups: ReadonlyArray<TableGroup>): FloorTable[]
       const pos = n - 1;
       out.push({
         id: `m${n}`, label: `Mesa ${n}`, seats: g.seats, zone: "Salón",
-        x: (pos % 4) * 3, y: Math.floor(pos / 4) * 2, round: g.seats <= 2,
+        x: (pos % 4) * 6, y: Math.floor(pos / 4) * 4, round: g.seats <= 2, scale: CELLS_PER_M,
       });
     }
   }
   return out;
 }
 
-export function clampFloor(t: FloorTable): FloorTable {
+export function clampFloor(input: FloorTable): FloorTable {
+  const t = toCurrentScale(input);
   const cols = clampArea(t.areaW, FLOOR_COLS), rows = clampArea(t.areaL, FLOOR_ROWS);
   const kind = tableKind(t);
   const fp = tableFootprint({ kind, w: t.w, h: t.h });
@@ -96,7 +114,7 @@ export function clampFloor(t: FloorTable): FloorTable {
   const features = [...new Set((t.features ?? []).filter((f) => (TABLE_FEATURES as readonly string[]).includes(f)))];
   return {
     ...t,
-    kind, round: kind === "redonda", features, w, h,
+    kind, round: kind === "redonda", features, w, h, scale: CELLS_PER_M,
     areaW: cols, areaL: rows,
     x: Math.min(Math.max(Math.round(t.x), 0), cols - w),
     y: Math.min(Math.max(Math.round(t.y), 0), rows - h),

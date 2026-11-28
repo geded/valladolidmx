@@ -6,7 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { buildTableReport, clampFloor, groupsFromFloor, guestSummary, phoneKey, type FloorTable } from "@/lib/commerce/table-floor";
+import { buildTableReport, clampFloor, groupsFromFloor, guestSummary, phoneKey, toCurrentScale, type FloorTable } from "@/lib/commerce/table-floor";
 
 type Loose = {
   rpc: (fn: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
@@ -47,7 +47,7 @@ export const getTableFloor = createServerFn({ method: "POST" })
     ]);
     const row = s.data as { floor_plan: FloorTable[] | null; tables: Array<{ seats: number; count: number }> | null } | null;
     return {
-      plan: (row?.floor_plan ?? []) as FloorTable[],
+      plan: ((row?.floor_plan ?? []) as FloorTable[]).map(toCurrentScale),
       groups: row?.tables ?? [],
       assigned: Object.fromEntries(((res.data ?? []) as Array<{ id: string; table_id: string | null }>).map((r) => [r.id, r.table_id])) as Record<string, string | null>,
       waitlist: (wl.data ?? []) as WaitlistRow[],
@@ -60,7 +60,7 @@ const tableSchema = z.object({
   kind: z.enum(["cuadrada", "redonda", "rectangular", "alta", "cajon", "barra"]).optional(),
   features: z.array(z.string().max(40)).max(10).optional(),
   areaW: z.number().optional(), areaL: z.number().optional(),
-  w: z.number().optional(), h: z.number().optional(),
+  w: z.number().optional(), h: z.number().optional(), scale: z.number().optional(),
 });
 
 export const saveTableFloor = createServerFn({ method: "POST" })

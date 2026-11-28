@@ -8,7 +8,7 @@ describe("Reservar mesa · Etapa 2", () => {
     expect(groupsFromFloor(plan)).toEqual([{ seats: 2, count: 2 }, { seats: 4, count: 6 }]);
   });
   it("una mesa no puede salir del plano", () => {
-    expect(clampFloor({ id: "a", label: "M", seats: 4, zone: "Terraza", x: 99, y: -3 })).toMatchObject({ x: 10, y: 0 });
+    expect(clampFloor({ id: "a", label: "M", seats: 4, zone: "Terraza", x: 99, y: -3, scale: 2 })).toMatchObject({ x: 21, y: 0 });
   });
   it("el mismo comensal se reconoce con o sin +52", () => {
     expect(phoneKey("+52 985 123 4567")).toBe(phoneKey("9851234567"));
@@ -31,11 +31,15 @@ describe("Reservar mesa · Etapa 2", () => {
   });
 });
 
-import { tableFootprint as _fp, clampFloor as _cf } from "@/lib/commerce/table-floor";
+import { tableFootprint as _fp, clampFloor as _cf, toCurrentScale as _ts } from "@/lib/commerce/table-floor";
 import { test as _t, expect as _e } from "vitest";
-_t("una mesa de cajón puede achicarse a 2 m y respeta el área", () => {
-  _e(_fp({ kind: "cajon" })).toEqual({ w: 3, h: 1 });
-  _e(_fp({ kind: "cajon", w: 2 })).toEqual({ w: 2, h: 1 });
-  const c = _cf({ id: "a", label: "M", seats: 4, zone: "Salón", x: 11, y: 0, kind: "cajon", w: 2, areaW: 12, areaL: 4 });
-  _e(c.x).toBe(10);
+_t("una mesa de cajón puede achicarse y respeta el área (2 cuadros por metro)", () => {
+  _e(_fp({ kind: "cajon" })).toEqual({ w: 3, h: 4 });
+  _e(_fp({ kind: "cajon", w: 2 })).toEqual({ w: 2, h: 4 });
+  const c = _cf({ id: "a", label: "M", seats: 4, zone: "Salón", x: 30, y: 0, kind: "cajon", w: 2, areaW: 24, areaL: 8, scale: 2 });
+  _e(c.x).toBe(22);
+});
+_t("un plano antiguo de 1 m por cuadro se convierte sin moverse", () => {
+  const t = _ts({ id: "a", label: "M", seats: 4, zone: "Salón", x: 5, y: 3, w: 3, areaW: 12, areaL: 4 });
+  _e([t.x, t.y, t.w, t.areaW, t.areaL, t.scale]).toEqual([10, 6, 6, 24, 8, 2]);
 });

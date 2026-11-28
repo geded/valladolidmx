@@ -15,7 +15,7 @@ import {
   addWaitlist, assignReservationTable, getGuestProfile, getTableFloor, getTableReport,
   saveGuestNote, saveTableFloor, setWaitlistStatus,
 } from "@/lib/commerce/table-floor.functions";
-import { AREA_MAX, AREA_MIN, TABLE_H_MAX, TABLE_W_MAX, FLOOR_COLS, FLOOR_ROWS, GUEST_TAGS, TABLE_FEATURES, TABLE_KINDS, ZONE_SUGGESTIONS, floorFromGroups, floorZones, tableFootprint, tableKind, zoneSize, type FloorTable, type TableKind } from "@/lib/commerce/table-floor";
+import { AREA_MAX, AREA_MIN, CELLS_PER_M, cellsToM, TABLE_H_MAX, TABLE_W_MAX, FLOOR_COLS, FLOOR_ROWS, GUEST_TAGS, TABLE_FEATURES, TABLE_KINDS, ZONE_SUGGESTIONS, floorFromGroups, floorZones, tableFootprint, tableKind, zoneSize, type FloorTable, type TableKind } from "@/lib/commerce/table-floor";
 
 /** Forma visual de cada tipo de mesa en el plano. */
 export function tableShapeClass(t: Pick<FloorTable, "kind" | "round">): string {
@@ -129,7 +129,7 @@ function FloorGrid({ plan, render, zones: only, gridRef }: { plan: FloorTable[];
         const { cols, rows } = zoneSize(plan, z);
         return (
           <div key={z}>
-            {zones.length > 1 || only ? <p className="mb-1 text-xs font-semibold text-muted-foreground">{z} · {cols} × {rows} m</p> : null}
+            {zones.length > 1 || only ? <p className="mb-1 text-xs font-semibold text-muted-foreground">{z} · {cellsToM(cols)} × {cellsToM(rows)} m</p> : null}
             <div ref={gridRef ? (el) => gridRef(z, el) : undefined} className="relative w-full touch-none overflow-hidden rounded-xl border border-border bg-muted/30"
               style={{ aspectRatio: `${cols} / ${rows}`, backgroundImage: "linear-gradient(var(--color-border) 1px, transparent 1px), linear-gradient(90deg, var(--color-border) 1px, transparent 1px)", backgroundSize: `${100 / cols}% ${100 / rows}%` }}>
               {plan.filter((t) => t.zone === z).map((t) => (
@@ -185,8 +185,8 @@ function FloorEditor({ businessId, initial, onClose }: { businessId: string; ini
         const { cols, rows } = zoneSize(p, t.zone);
         const { w: fw, h: fh } = tableFootprint(t);
         const r = el.getBoundingClientRect();
-        const x = Math.round(((e.clientX - r.left) / r.width) * cols - 1);
-        const y = Math.round(((e.clientY - r.top) / r.height) * rows - 0.5);
+        const x = Math.round(((e.clientX - r.left) / r.width) * cols - fw / 2);
+        const y = Math.round(((e.clientY - r.top) / r.height) * rows - fh / 2);
         return p.map((m) => m.id === id ? { ...m, x: Math.min(Math.max(x, 0), cols - fw), y: Math.min(Math.max(y, 0), rows - fh) } : m);
       });
     };
@@ -200,7 +200,7 @@ function FloorEditor({ businessId, initial, onClose }: { businessId: string; ini
   const add = () => {
     const n = plan.reduce((m, x) => Math.max(m, Number(x.id.replace(/\D/g, "")) || 0), 0) + 1;
     const id = `m${n}`;
-    setPlan((p) => [...p, { id, label: `Mesa ${n}`, seats: 4, zone, x: 0, y: 0, kind: "cuadrada", features: zone.toLowerCase().includes("terraza") ? ["Aire libre"] : [], areaW: size.cols, areaL: size.rows }]);
+    setPlan((p) => [...p, { id, label: `Mesa ${n}`, seats: 4, zone, x: 0, y: 0, scale: CELLS_PER_M, kind: "cuadrada", features: zone.toLowerCase().includes("terraza") ? ["Aire libre"] : [], areaW: size.cols, areaL: size.rows }]);
     setSel(id);
   };
   return (
@@ -225,8 +225,8 @@ function FloorEditor({ businessId, initial, onClose }: { businessId: string; ini
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <label className="text-sm">Ancho del área (m)<Input type="number" min={AREA_MIN} max={AREA_MAX} className="mt-1" value={size.cols} onChange={(e) => setSize({ areaW: Number(e.target.value) })} /></label>
-          <label className="text-sm">Largo del área (m)<Input type="number" min={AREA_MIN} max={AREA_MAX} className="mt-1" value={size.rows} onChange={(e) => setSize({ areaL: Number(e.target.value) })} /></label>
+          <label className="text-sm">Ancho del área (m)<Input type="number" min={cellsToM(AREA_MIN)} max={cellsToM(AREA_MAX)} step={0.5} className="mt-1" value={cellsToM(size.cols)} onChange={(e) => setSize({ areaW: Math.round(Number(e.target.value) * CELLS_PER_M) })} /></label>
+          <label className="text-sm">Largo del área (m)<Input type="number" min={cellsToM(AREA_MIN)} max={cellsToM(AREA_MAX)} step={0.5} className="mt-1" value={cellsToM(size.rows)} onChange={(e) => setSize({ areaL: Math.round(Number(e.target.value) * CELLS_PER_M) })} /></label>
         </div>
         {plan.some((t) => t.zone === zone) ? null : <p className="text-xs text-muted-foreground">Zona nueva: pon sus medidas y toca «Agregar mesa». Se guarda al tener al menos una mesa.</p>}
       </div>
@@ -263,7 +263,7 @@ function FloorEditor({ businessId, initial, onClose }: { businessId: string; ini
             </div>
           </div>
           <div className="col-span-2">
-            <p className="text-sm">Tamaño de la mesa (1 cuadro = 1 m)</p>
+            <p className="text-sm">Tamaño con sillas (cada cuadro = 50 cm)</p>
             <div className="mt-1 grid grid-cols-2 gap-2">
               {([["w", "Ancho", TABLE_W_MAX], ["h", "Fondo", TABLE_H_MAX]] as const).map(([key, label, max]) => {
                 const fp = tableFootprint(t);
@@ -278,7 +278,7 @@ function FloorEditor({ businessId, initial, onClose }: { businessId: string; ini
                     <span className="text-xs">{label}</span>
                     <div className="flex items-center gap-1">
                       <Button type="button" size="sm" variant="outline" className="h-8 w-8 p-0" aria-label={`Reducir ${label.toLowerCase()}`} disabled={val <= 1} onClick={() => set(val - 1)}>−</Button>
-                      <span className="w-10 text-center text-sm font-semibold">{val} m</span>
+                      <span className="w-12 text-center text-sm font-semibold">{cellsToM(val)} m</span>
                       <Button type="button" size="sm" variant="outline" className="h-8 w-8 p-0" aria-label={`Aumentar ${label.toLowerCase()}`} disabled={val >= max} onClick={() => set(val + 1)}>+</Button>
                     </div>
                   </div>
