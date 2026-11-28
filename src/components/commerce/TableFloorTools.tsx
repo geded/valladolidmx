@@ -15,7 +15,7 @@ import {
   addWaitlist, assignReservationTable, getGuestProfile, getTableFloor, getTableReport,
   saveGuestNote, saveTableFloor, setWaitlistStatus,
 } from "@/lib/commerce/table-floor.functions";
-import { AREA_MAX, AREA_MIN, FLOOR_COLS, FLOOR_ROWS, GUEST_TAGS, TABLE_FEATURES, TABLE_KINDS, ZONE_SUGGESTIONS, floorFromGroups, floorZones, tableFootprint, tableKind, zoneSize, type FloorTable, type TableKind } from "@/lib/commerce/table-floor";
+import { AREA_MAX, AREA_MIN, TABLE_H_MAX, TABLE_W_MAX, FLOOR_COLS, FLOOR_ROWS, GUEST_TAGS, TABLE_FEATURES, TABLE_KINDS, ZONE_SUGGESTIONS, floorFromGroups, floorZones, tableFootprint, tableKind, zoneSize, type FloorTable, type TableKind } from "@/lib/commerce/table-floor";
 
 /** Forma visual de cada tipo de mesa en el plano. */
 export function tableShapeClass(t: Pick<FloorTable, "kind" | "round">): string {
@@ -183,11 +183,11 @@ function FloorEditor({ businessId, initial, onClose }: { businessId: string; ini
         const el = t ? grids.current.get(t.zone) : undefined;
         if (!t || !el) return p;
         const { cols, rows } = zoneSize(p, t.zone);
-        const fw = tableFootprint(t).w;
+        const { w: fw, h: fh } = tableFootprint(t);
         const r = el.getBoundingClientRect();
         const x = Math.round(((e.clientX - r.left) / r.width) * cols - 1);
         const y = Math.round(((e.clientY - r.top) / r.height) * rows - 0.5);
-        return p.map((m) => m.id === id ? { ...m, x: Math.min(Math.max(x, 0), cols - fw), y: Math.min(Math.max(y, 0), rows - 1) } : m);
+        return p.map((m) => m.id === id ? { ...m, x: Math.min(Math.max(x, 0), cols - fw), y: Math.min(Math.max(y, 0), rows - fh) } : m);
       });
     };
     const up = () => { drag.current = null; };
@@ -254,12 +254,36 @@ function FloorEditor({ businessId, initial, onClose }: { businessId: string; ini
             <div className="mt-1 grid grid-cols-3 gap-1.5">
               {TABLE_KINDS.map((k) => (
                 <button key={k.id} type="button" aria-pressed={tableKind(t) === k.id}
-                  onClick={() => { const { cols } = zoneSize(plan, t.zone); patch({ kind: k.id as TableKind, round: k.id === "redonda", x: Math.min(t.x, cols - k.w) }); }}
+                  onClick={() => { const { cols } = zoneSize(plan, t.zone); patch({ kind: k.id as TableKind, round: k.id === "redonda", w: k.w, h: k.h, x: Math.min(t.x, cols - k.w) }); }}
                   className={`flex flex-col items-center gap-1 rounded-lg border p-2 text-[11px] ${tableKind(t) === k.id ? "border-primary bg-primary/10 font-semibold" : "border-border bg-background"}`}>
                   <span className={`block h-4 border border-foreground/40 bg-muted ${tableShapeClass({ kind: k.id })}`} style={{ width: `${k.w * 10}px` }} />
                   {k.label}
                 </button>
               ))}
+            </div>
+          </div>
+          <div className="col-span-2">
+            <p className="text-sm">Tamaño de la mesa (1 cuadro = 1 m)</p>
+            <div className="mt-1 grid grid-cols-2 gap-2">
+              {([["w", "Ancho", TABLE_W_MAX], ["h", "Fondo", TABLE_H_MAX]] as const).map(([key, label, max]) => {
+                const fp = tableFootprint(t);
+                const val = fp[key];
+                const set = (n: number) => {
+                  const { cols, rows } = zoneSize(plan, t.zone);
+                  const v = Math.min(Math.max(n, 1), max, key === "w" ? cols : rows);
+                  patch(key === "w" ? { w: v, x: Math.min(t.x, cols - v) } : { h: v, y: Math.min(t.y, rows - v) });
+                };
+                return (
+                  <div key={key} className="flex items-center justify-between rounded-lg border border-border bg-background px-2 py-1">
+                    <span className="text-xs">{label}</span>
+                    <div className="flex items-center gap-1">
+                      <Button type="button" size="sm" variant="outline" className="h-8 w-8 p-0" aria-label={`Reducir ${label.toLowerCase()}`} disabled={val <= 1} onClick={() => set(val - 1)}>−</Button>
+                      <span className="w-10 text-center text-sm font-semibold">{val} m</span>
+                      <Button type="button" size="sm" variant="outline" className="h-8 w-8 p-0" aria-label={`Aumentar ${label.toLowerCase()}`} disabled={val >= max} onClick={() => set(val + 1)}>+</Button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
           <div className="col-span-2">

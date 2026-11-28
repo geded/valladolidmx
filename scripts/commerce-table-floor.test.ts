@@ -30,3 +30,12 @@ describe("Reservar mesa · Etapa 2", () => {
     expect(s).toEqual({ visits: 1, noShows: 1, upcoming: 1, lastVisit: "2026-10-01T19:00:00Z" });
   });
 });
+
+import { tableFootprint as _fp, clampFloor as _cf } from "@/lib/commerce/table-floor";
+import { test as _t, expect as _e } from "vitest";
+_t("una mesa de cajón puede achicarse a 2 m y respeta el área", () => {
+  _e(_fp({ kind: "cajon" })).toEqual({ w: 3, h: 1 });
+  _e(_fp({ kind: "cajon", w: 2 })).toEqual({ w: 2, h: 1 });
+  const c = _cf({ id: "a", label: "M", seats: 4, zone: "Salón", x: 11, y: 0, kind: "cajon", w: 2, areaW: 12, areaL: 4 });
+  _e(c.x).toBe(10);
+});

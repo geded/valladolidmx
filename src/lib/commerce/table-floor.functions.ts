@@ -60,6 +60,7 @@ const tableSchema = z.object({
   kind: z.enum(["cuadrada", "redonda", "rectangular", "alta", "cajon", "barra"]).optional(),
   features: z.array(z.string().max(40)).max(10).optional(),
   areaW: z.number().optional(), areaL: z.number().optional(),
+  w: z.number().optional(), h: z.number().optional(),
 });
 
 export const saveTableFloor = createServerFn({ method: "POST" })

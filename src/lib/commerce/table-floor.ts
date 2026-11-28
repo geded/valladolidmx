@@ -22,6 +22,9 @@ export interface FloorTable {
   /** Medidas del área de su zona en metros (1 cuadro = 1 m). Iguales en todas las mesas de la zona. */
   areaW?: number;
   areaL?: number;
+  /** Medidas propias de la mesa en metros (cuadros). Sin valor = la del tipo. */
+  w?: number;
+  h?: number;
 }
 
 export type TableKind = "cuadrada" | "redonda" | "rectangular" | "alta" | "cajon" | "barra";
@@ -45,9 +48,12 @@ export function tableKind(t: Pick<FloorTable, "kind" | "round">): TableKind {
 }
 
 /** Cuadros (1 m) que ocupa la mesa en el plano. */
-export function tableFootprint(t: Pick<FloorTable, "kind" | "round">): { w: number; h: number } {
+export const TABLE_W_MAX = 8;
+export const TABLE_H_MAX = 4;
+const clampDim = (n: number | undefined, d: number, max: number) => (n ? Math.min(Math.max(Math.round(n), 1), max) : d);
+export function tableFootprint(t: Pick<FloorTable, "kind" | "round" | "w" | "h">): { w: number; h: number } {
   const k = TABLE_KINDS.find((x) => x.id === tableKind(t))!;
-  return { w: k.w, h: k.h };
+  return { w: clampDim(t.w, k.w, TABLE_W_MAX), h: clampDim(t.h, k.h, TABLE_H_MAX) };
 }
 
 export const AREA_MIN = 4;
@@ -85,14 +91,15 @@ export function floorFromGroups(groups: ReadonlyArray<TableGroup>): FloorTable[]
 export function clampFloor(t: FloorTable): FloorTable {
   const cols = clampArea(t.areaW, FLOOR_COLS), rows = clampArea(t.areaL, FLOOR_ROWS);
   const kind = tableKind(t);
-  const { w } = tableFootprint({ kind });
+  const fp = tableFootprint({ kind, w: t.w, h: t.h });
+  const w = Math.min(fp.w, cols), h = Math.min(fp.h, rows);
   const features = [...new Set((t.features ?? []).filter((f) => (TABLE_FEATURES as readonly string[]).includes(f)))];
   return {
     ...t,
-    kind, round: kind === "redonda", features,
+    kind, round: kind === "redonda", features, w, h,
     areaW: cols, areaL: rows,
     x: Math.min(Math.max(Math.round(t.x), 0), cols - w),
-    y: Math.min(Math.max(Math.round(t.y), 0), rows - 1),
+    y: Math.min(Math.max(Math.round(t.y), 0), rows - h),
     seats: Math.min(Math.max(Math.round(t.seats), 1), 30),
     label: t.label.trim().slice(0, 20) || "Mesa",
     zone: t.zone.trim().slice(0, 30) || "Salón",
