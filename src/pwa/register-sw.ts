@@ -164,6 +164,134 @@ async function healStaleCopy(reg: ServiceWorkerRegistration): Promise<void> {
   }
 }
 
+/**
+ * Versión publicada (2026-11-29): el teléfono seguía mostrando versiones
+ * viejas porque toda la actualización dependía de que el Service Worker
+ * avisara a la pantalla. Ahora la pantalla pregunta directamente al sitio
+ * cuál es la versión publicada (`/sw.js` nunca se guarda en caché y nombra
+ * el archivo principal vigente). Si la pantalla es de otra versión, se
+ * recarga una sola vez por versión; con cambios sin guardar espera a que la
+ * app pase a segundo plano, respalda lo escrito y entonces recarga.
+ */
+const PUBLISHED_ENTRY_RE = /url:\s*"\/?(assets\/index-[\w-]+\.js)"/;
+const PUBLISHED_MARK = "vmx:published-version-reload";
+
+export function publishedEntryFromSw(swText: string): string | null {
+  const m = PUBLISHED_ENTRY_RE.exec(swText);
+  return m?.[1] ? `/${m[1]}` : null;
+}
+
+type PublishedReloadMark = { entry: string; count: number; at: number };
+
+/**
+ * Recarga si la pantalla no es la versión publicada. Para una misma versión,
+ * como máximo 3 intentos separados por 2 minutos (por si el sitio aún entrega
+ * la página anterior justo después de publicar); nunca en bucle.
+ */
+export function shouldReloadToPublished(
+  pageEntry: string | null,
+  publishedEntry: string | null,
+  mark: PublishedReloadMark | null,
+  now: number = Date.now(),
+): boolean {
+  if (!pageEntry || !publishedEntry) return false;
+  if (pageEntry === publishedEntry) return false;
+  if (!mark || mark.entry !== publishedEntry) return true;
+  return mark.count < 3 && now - mark.at >= 2 * 60_000;
+}
+
+function readPublishedMark(): PublishedReloadMark | null {
+  try {
+    const raw = sessionStorage.getItem(PUBLISHED_MARK);
+    const v = raw ? (JSON.parse(raw) as Partial<PublishedReloadMark>) : null;
+    if (!v || typeof v.entry !== "string") return null;
+    return { entry: v.entry, count: Number(v.count) || 0, at: Number(v.at) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+let safeReloadArmed = false;
+/** Recarga ahora o, si hay cambios sin guardar, al pasar a segundo plano. */
+function reloadWhenSafe(beforeReload?: () => void): void {
+  const go = () => {
+    try {
+      beforeReload?.();
+    } catch {
+      /* noop */
+    }
+    window.location.reload();
+  };
+  if (!hasUnsavedWork()) {
+    go();
+    return;
+  }
+  emit("update-deferred", { reason: "unsaved-work" });
+  if (safeReloadArmed) return;
+  safeReloadArmed = true;
+  const attempt = () => {
+    if (!hasUnsavedWork()) return go();
+    if (document.visibilityState === "hidden") {
+      // Lo escrito queda respaldado en el teléfono y se recupera al volver.
+      requestDraftFlush();
+      go();
+    }
+  };
+  document.addEventListener("visibilitychange", attempt);
+  window.addEventListener(UNSAVED_WORK_EVENT, attempt);
+}
+
+let publishedCheckInFlight = false;
+async function checkPublishedVersion(): Promise<void> {
+  if (publishedCheckInFlight || navigator.onLine === false) return;
+  const pageEntry = currentPageEntry();
+  if (!pageEntry) return;
+  publishedCheckInFlight = true;
+  try {
+    const res = await fetch(SW_PATH, { cache: "no-store", credentials: "omit" });
+    if (!res.ok) return;
+    const published = publishedEntryFromSw(await res.text());
+    const mark = readPublishedMark();
+    if (!published || !shouldReloadToPublished(pageEntry, published, mark)) return;
+    // Que el teléfono también instale la versión nueva para la próxima vez.
+    void currentRegistration?.update().catch(() => undefined);
+    emit("update-applied", { reason: "published-version", from: pageEntry, to: published });
+    reloadWhenSafe(() => {
+      try {
+        const count = mark?.entry === published ? mark.count + 1 : 1;
+        sessionStorage.setItem(
+          PUBLISHED_MARK,
+          JSON.stringify({ entry: published, count, at: Date.now() }),
+        );
+      } catch {
+        /* noop */
+      }
+    });
+  } catch {
+    /* no crítico: se reintenta al volver a la app */
+  } finally {
+    publishedCheckInFlight = false;
+  }
+}
+
+let publishedWatchArmed = false;
+function watchPublishedVersion(): void {
+  if (publishedWatchArmed) return;
+  publishedWatchArmed = true;
+  void checkPublishedVersion();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void checkPublishedVersion();
+  });
+  window.addEventListener("pageshow", (e) => {
+    if ((e as PageTransitionEvent).persisted) void checkPublishedVersion();
+  });
+  window.addEventListener("online", () => void checkPublishedVersion());
+  // Con la app abierta mucho tiempo también se detecta una publicación nueva.
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") void checkPublishedVersion();
+  }, 5 * 60_000);
+}
+
 let registrationPromise: Promise<void> | null = null;
 let currentRegistration: ServiceWorkerRegistration | null = null;
 let waitingWorker: ServiceWorker | null = null;
@@ -261,6 +389,7 @@ export function registerServiceWorker(): Promise<void> {
           .then(() => healStaleCopy(reg));
       if (hadController) updateThenHeal();
       else void healStaleCopy(reg);
+      watchPublishedVersion();
       window.addEventListener("pageshow", (e) => {
         if ((e as PageTransitionEvent).persisted) updateThenHeal();
       });
@@ -272,13 +401,7 @@ export function registerServiceWorker(): Promise<void> {
         emit("controlling");
         if (updateApplying || hadController) {
           if (!updateApplying && hasUnsavedWork()) {
-            emit("update-deferred", { reason: "unsaved-work" });
-            const reloadWhenSafe = () => {
-              if (hasUnsavedWork() || document.visibilityState !== "hidden") return;
-              window.location.reload();
-            };
-            document.addEventListener("visibilitychange", reloadWhenSafe);
-            window.addEventListener(UNSAVED_WORK_EVENT, reloadWhenSafe);
+            reloadWhenSafe();
             return;
           }
           if (reloadedRecently()) return;
@@ -290,6 +413,8 @@ export function registerServiceWorker(): Promise<void> {
       });
     } catch (err) {
       emit("error", { phase: "register", message: (err as Error)?.message });
+      // Aun sin Service Worker la pantalla revisa la versión publicada.
+      watchPublishedVersion();
     }
   })();
   return registrationPromise;
