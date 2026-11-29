@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/useAuth";
 import { listMyBusinesses } from "@/lib/portal/portal-reads.functions";
+import { portalBusinessesInput } from "@/lib/portal/support-session";
 import {
   acceptOwnershipTransfer,
   cancelOwnershipTransfer,
@@ -65,7 +66,7 @@ function PropiedadPage() {
 
   const { data: businesses = [] } = useQuery({
     queryKey: ["portal", "my-businesses", user?.id],
-    queryFn: () => fetchBusinesses(),
+    queryFn: () => fetchBusinesses({ data: portalBusinessesInput() }),
     enabled: Boolean(user?.id),
   });
 

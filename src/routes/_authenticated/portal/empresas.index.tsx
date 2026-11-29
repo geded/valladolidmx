@@ -8,6 +8,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listMyBusinesses } from "@/lib/portal/portal-reads.functions";
+import { portalBusinessesInput } from "@/lib/portal/support-session";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,7 +54,7 @@ function BusinessesIndex() {
     error,
   } = useQuery({
     queryKey: ["portal", "my-businesses"],
-    queryFn: () => fetchBusinesses(),
+    queryFn: () => fetchBusinesses({ data: portalBusinessesInput() }),
     staleTime: 60_000,
   });
   const [query, setQuery] = useState("");
@@ -83,7 +84,7 @@ function BusinessesIndex() {
             Portal Empresarial · Empresas
           </p>
           <h1 className="mt-2 text-3xl font-semibold">
-            {isAdminContext ? "Todas las empresas" : "Tus empresas"}
+            {isAdminContext ? "Empresa que estás ayudando" : "Tus empresas"}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Selecciona una empresa para ver su configuración, paquetes de visibilidad detectados y

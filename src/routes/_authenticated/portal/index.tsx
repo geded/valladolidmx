@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { listMyBusinesses } from "@/lib/portal/portal-reads.functions";
+import { portalBusinessesInput } from "@/lib/portal/support-session";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "@tanstack/react-router";
 import { getMyBusinessesCompleteness } from "@/lib/portal/profile-completeness.functions";
@@ -53,7 +54,7 @@ function PortalIndex() {
   const fetchBusinesses = useServerFn(listMyBusinesses);
   const { data: businesses = [] } = useQuery({
     queryKey: ["portal", "my-businesses", user?.id],
-    queryFn: () => fetchBusinesses(),
+    queryFn: () => fetchBusinesses({ data: portalBusinessesInput() }),
     enabled: Boolean(user?.id),
     staleTime: 60_000,
   });

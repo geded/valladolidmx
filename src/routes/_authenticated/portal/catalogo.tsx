@@ -25,6 +25,7 @@ import {
   type ProductType,
 } from "@/lib/portal/business-catalog.functions";
 import { listMyBusinesses } from "@/lib/portal/portal-reads.functions";
+import { portalBusinessesInput } from "@/lib/portal/support-session";
 import { ProductAdvancedPanel } from "@/components/portal/ProductAdvancedPanel";
 import { ProductAttributesPanel } from "@/components/cms/ProductAttributesPanel";
 
@@ -100,7 +101,7 @@ function CatalogoPage() {
   const fetchBusinesses = useServerFn(listMyBusinesses);
   const { data: businesses = [] } = useQuery({
     queryKey: ["portal", "my-businesses"],
-    queryFn: () => fetchBusinesses(),
+    queryFn: () => fetchBusinesses({ data: portalBusinessesInput() }),
     staleTime: 60_000,
   });
   const active = useMemo(

@@ -23,6 +23,7 @@ import {
   type PortalMediaRole,
 } from "@/lib/portal/business-media.functions";
 import { listMyBusinesses } from "@/lib/portal/portal-reads.functions";
+import { portalBusinessesInput } from "@/lib/portal/support-session";
 import { supabase } from "@/integrations/supabase/client";
 import { prepareImageForRole } from "@/lib/cms/image-upload";
 import { toPlanLimitMessage } from "@/lib/visibility/plan-limit-errors";
@@ -74,7 +75,7 @@ function GaleriaPage() {
 
   const { data: businesses = [] } = useQuery({
     queryKey: ["portal", "my-businesses"],
-    queryFn: () => fetchBusinesses(),
+    queryFn: () => fetchBusinesses({ data: portalBusinessesInput() }),
     staleTime: 60_000,
   });
 

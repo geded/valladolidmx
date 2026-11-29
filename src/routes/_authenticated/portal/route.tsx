@@ -20,6 +20,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { listMyBusinesses, type PortalBusinessSummary } from "@/lib/portal/portal-reads.functions";
+import {
+  endPortalSupport,
+  portalBusinessesInput,
+  readPortalSupportBusinessId,
+} from "@/lib/portal/support-session";
 import { listMyTableBookingShortcuts } from "@/lib/commerce/table-booking.functions";
 import { activeTableBookingShortcut } from "@/lib/commerce/table-booking";
 import { contributeNavItem, removeNavItem } from "@/lib/workspace/navigation-registry";
@@ -63,7 +68,7 @@ function PortalLayout() {
     error,
   } = useQuery({
     queryKey: ["portal", "my-businesses", user?.id],
-    queryFn: () => fetchBusinesses(),
+    queryFn: () => fetchBusinesses({ data: portalBusinessesInput() }),
     enabled: Boolean(user?.id),
     staleTime: 60_000,
   });
@@ -98,7 +103,12 @@ function PortalLayout() {
   // siguen procediendo de la lista autorizada y de cada lectura del servidor.
   useEffect(() => {
     if (!businesses.length) return;
-    const next = resolveActivePortalBusiness(businesses, activeBusinessId, detailBusinessId);
+    const supportId = readPortalSupportBusinessId();
+    const preferred =
+      supportId && businesses.some((b) => b.business_id === supportId) && !detailBusinessId
+        ? supportId
+        : activeBusinessId;
+    const next = resolveActivePortalBusiness(businesses, preferred, detailBusinessId);
     if (next && next !== activeBusinessId) {
       window.localStorage.setItem(STORAGE_KEY, next);
       setActiveBusinessIdState(next);
@@ -133,6 +143,13 @@ function PortalLayout() {
         predicate: (q) => Array.isArray(q.queryKey) && q.queryKey.includes(previous),
       });
     }
+  };
+
+  const exitSupport = () => {
+    endPortalSupport();
+    window.localStorage.removeItem(STORAGE_KEY);
+    queryClient.removeQueries({ queryKey: ["portal", "my-businesses"] });
+    void navigate({ to: "/admin/anfitriones" });
   };
 
   const activeBusiness = useMemo(
@@ -171,6 +188,7 @@ function PortalLayout() {
           activeBusinessId={activeBusinessId}
           activeBusiness={activeBusiness}
           onChange={setActiveBusinessId}
+          onExitSupport={exitSupport}
         />
         {/* Reiniciar sólo el panel de la empresa: algunos paneles leen la
             selección al montar; el Workspace y su navegación se conservan. */}
@@ -185,11 +203,13 @@ function PortalBusinessSwitcher({
   activeBusinessId,
   activeBusiness,
   onChange,
+  onExitSupport,
 }: {
   businesses: PortalBusinessSummary[];
   activeBusinessId: string | null;
   activeBusiness: PortalBusinessSummary | null;
   onChange: (id: string) => void;
+  onExitSupport: () => void;
 }) {
   return (
     <div className="mb-6 flex flex-col gap-2 rounded-lg border border-border bg-card/60 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -221,7 +241,15 @@ function PortalBusinessSwitcher({
             <span className="font-semibold">{portalStatusLabel(activeBusiness.status)}</span>
           </p>
         )}
-        {(
+        {activeBusiness?.role === "admin" ? (
+          <button
+            type="button"
+            onClick={onExitSupport}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+          >
+            Salir de la ayuda y volver a Administración
+          </button>
+        ) : (
           <Link
             to="/cuenta/anfitrion"
             className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20"

@@ -12,6 +12,7 @@ import {
   listMyBusinesses,
   type AdminBusinessCommercialStatus,
 } from "@/lib/portal/portal-reads.functions";
+import { portalBusinessesInput } from "@/lib/portal/support-session";
 
 const STORAGE_KEY = "valladolidmx.portal.activeBusinessId";
 
@@ -63,7 +64,7 @@ function PortalPaymentsPage() {
 
   const { data: businesses = [] } = useQuery({
     queryKey: ["portal", "my-businesses"],
-    queryFn: () => fetchBusinesses(),
+    queryFn: () => fetchBusinesses({ data: portalBusinessesInput() }),
     staleTime: 60_000,
   });
   const activeBusiness = useMemo(

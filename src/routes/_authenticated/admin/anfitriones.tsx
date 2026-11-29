@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { startPortalSupport } from "@/lib/portal/support-session";
 import { Check, ExternalLink, FileText, Loader2, X } from "lucide-react";
 import {
   findSimilarBusinesses,
@@ -349,6 +350,8 @@ function HostDirectory() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-host-directory"] }),
   });
   const openPortal = (businessId: string) => {
+    startPortalSupport(businessId);
+    qc.removeQueries({ queryKey: ["portal", "my-businesses"] });
     window.localStorage.setItem("valladolidmx.portal.activeBusinessId", businessId);
     window.dispatchEvent(new CustomEvent("portal:active-business-changed", { detail: businessId }));
     void navigate({ to: "/portal" });

@@ -12,6 +12,9 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { isValidSupportBusinessId } from "@/lib/portal/support-session";
 
 export type PortalBusinessAccessRole = "viewer" | "editor" | "manager" | "owner";
 export type PortalBusinessRole = PortalBusinessAccessRole | "admin";
@@ -47,37 +50,52 @@ function normalizeAccessRole(value: unknown): PortalBusinessAccessRole {
  */
 export const listMyBusinesses = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<PortalBusinessSummary[]> => {
+  .inputValidator((input: { supportBusinessId?: string } | undefined) => {
+    const id = input?.supportBusinessId;
+    return isValidSupportBusinessId(id) ? { supportBusinessId: id } : {};
+  })
+  .handler(async ({ context, data: input }): Promise<PortalBusinessSummary[]> => {
     const { supabase, userId } = context;
+    const memberships = await listOwnMemberships(supabase, userId);
+
+    // Modo Empresa: sólo las empresas propias. Un administrador ve además una
+    // única empresa cuando abrió explícitamente una sesión de ayuda.
+    const supportId = (input as { supportBusinessId?: string }).supportBusinessId;
+    if (!supportId || memberships.some((b) => b.business_id === supportId)) return memberships;
 
     const [superAdminRole, adminRole] = await Promise.all([
       supabase.rpc("has_role", { _user_id: userId, _role: "super_admin" }),
       supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
     ]);
-    if (superAdminRole.error) {
-      throw new Error(`role_check_failed: ${superAdminRole.error.message}`);
-    }
-    if (adminRole.error) {
-      throw new Error(`role_check_failed: ${adminRole.error.message}`);
-    }
+    if (superAdminRole.error) throw new Error(`role_check_failed: ${superAdminRole.error.message}`);
+    if (adminRole.error) throw new Error(`role_check_failed: ${adminRole.error.message}`);
+    if (!superAdminRole.data && !adminRole.data) return memberships;
 
-    if (superAdminRole.data || adminRole.data) {
-      const { data, error } = await supabase
-        .from("businesses")
-        .select("id, slug, display_name, status, verified, deleted_at")
-        .is("deleted_at", null)
-        .order("display_name", { ascending: true });
-      if (error) throw new Error(`portal_admin_businesses_failed: ${error.message}`);
-      return (data ?? []).map((b) => ({
+    const { data: b, error } = await supabase
+      .from("businesses")
+      .select("id, slug, display_name, status, verified")
+      .eq("id", supportId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (error) throw new Error(`portal_admin_businesses_failed: ${error.message}`);
+    if (!b) return memberships;
+    return [
+      {
         business_id: String(b.id),
         slug: String(b.slug),
         display_name: String(b.display_name),
         status: String(b.status),
         verified: Boolean(b.verified),
         role: "admin" as const,
-      }));
-    }
+      },
+      ...memberships,
+    ];
+  });
 
+async function listOwnMemberships(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+): Promise<PortalBusinessSummary[]> {
     const { data, error } = await supabase
       .from("business_users")
       .select(
@@ -108,7 +126,7 @@ export const listMyBusinesses = createServerFn({ method: "GET" })
       })
       .filter((x): x is PortalBusinessSummary => x !== null)
       .sort((a, b) => a.display_name.localeCompare(b.display_name, "es"));
-  });
+}
 
 /**
  * getMyBusinessAccess — Verifica server-side que el usuario actual tiene
