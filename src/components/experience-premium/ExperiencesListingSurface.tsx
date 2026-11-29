@@ -15,7 +15,7 @@
  * acreditada (modo de conversión + pago en línea autorizado).
  */
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChevronDown, List, Map as MapIcon, Star, Users, X } from "lucide-react";
+import { CalendarDays, ChevronDown, List, Map as MapIcon, Share2, Star, Users, X } from "lucide-react";
 
 import {
   PremiumAluxBar,
@@ -27,6 +27,8 @@ import {
   type FilterSelection,
 } from "@/components/experience-premium/ExperienceFiltersBar";
 import { AddToTravelPlanButton } from "@/components/traveler/AddToTravelPlanButton";
+import { FavoriteButton } from "@/components/commerce/FavoriteButton";
+import { ShareSheet } from "@/components/share/ShareSheet";
 import { HeroSearchPill } from "@/components/home/HeroSearchPill";
 import { CategoryNavGrid } from "@/components/omxds/CategoryNavGrid";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -267,6 +269,7 @@ export function ExperiencesListingSurface({
   const [date, setDate] = useState("");
   const [travelers, setTravelers] = useState("2 personas");
   const [focused, setFocused] = useState<string | null>(null);
+  const [shareTarget, setShareTarget] = useState<{ title: string; url: string } | null>(null);
   const anonymousTrip = useAnonymousTrip();
 
   const items = dto.items as readonly StoreCardVM[];
@@ -491,6 +494,17 @@ export function ExperiencesListingSurface({
         }
       />
 
+      <div className="-mt-6 flex items-center justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setShareTarget({ title: dto.hero.title, url: dto.route })}
+        >
+          <Share2 aria-hidden /> Compartir catálogo
+        </Button>
+      </div>
+
       <PremiumAluxBar
         question="¿Con quién vivirás esta experiencia?"
         selectedParty={party}
@@ -637,6 +651,7 @@ export function ExperiencesListingSurface({
                   vm={vm}
                   valueLabels={attributeValueLabels}
                   focused={focused === vm.id}
+                  onShare={() => setShareTarget({ title: vm.name, url: vm.href ?? dto.route })}
                 />
               ))}
             </div>
@@ -677,6 +692,13 @@ export function ExperiencesListingSurface({
           </div>
         )}
       </section>
+      <ShareSheet
+        open={shareTarget !== null}
+        onOpenChange={(open) => { if (!open) setShareTarget(null); }}
+        title={shareTarget?.title ?? dto.hero.title}
+        url={shareTarget?.url ?? dto.route}
+        heading="Compartir experiencias"
+      />
     </div>
   );
 }
@@ -786,10 +808,12 @@ function ExperienceStoreCard({
   vm,
   valueLabels,
   focused = false,
+  onShare,
 }: {
   vm: StoreCardVM;
   valueLabels: Record<string, string>;
   focused?: boolean;
+  onShare: () => void;
 }) {
   const eligibility = evaluateTripEligibility({
     kind: "product",
@@ -866,6 +890,18 @@ function ExperienceStoreCard({
             />
           </div>
         ) : null}
+        <div className="absolute bottom-3 left-3 flex items-center gap-2">
+          <FavoriteButton
+            entityKind="product"
+            entityId={vm.id}
+            entityTitle={vm.name}
+            {...(vm.mediaUrl ? { entityImageUrl: vm.mediaUrl } : {})}
+            className="shadow-soft"
+          />
+          <Button type="button" variant="outline" size="sm" className="bg-background shadow-soft" onClick={onShare}>
+            <Share2 aria-hidden /> Compartir
+          </Button>
+        </div>
       </div>
       <div className="pt-3">
         <div className="flex items-center justify-between gap-2 text-xs">

@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Catálogo de experiencias · 2026-11-29
+- [ ] Conectar Guardar y Compartir en las tarjetas y Compartir catálogo debajo de la portada; preservar fotos, filtros, mapa, Mi Viaje y paridad con la revisión interna; comprobar 390/430/834/1440.
 - [x] Auditoría pública celular/escritorio y correcciones de producción: precio de venta, enlaces temáticos, filtros, navegación y fichas; sin alterar la plantilla aprobada. 18 pruebas y recorridos en 390/430/834/1440 PASS; typecheck y build OK.
 - [x] Mostrar todas y añadir eliminación administrativa confirmada; conservar demos protegidas y no borrar ventas.
 - [x] Dejar cada experiencia rescatable con edición de textos, fotos, ubicación, atributos, calendario y condiciones de venta hasta poder publicarla.
