@@ -9,7 +9,7 @@
 - [x] Auditar 20 experiencias/tours: 9 públicas, 4 platillos mal clasificados, 1 demo pública, 3 experiencias reales sin fotos; ninguna página pública rota ni foto dañada en la revisión móvil.
 - [x] Archivar los 4 platillos de Yerbabuena y la caminata DEMO de Izamal: retirados del público sin borrar datos ni ventas; catálogo resultante de 4 experiencias y ficha demo no disponible verificados.
 - [ ] Completar fotos y datos producto por producto: el Founder los irá enviando gradualmente para probar el sistema; subir cada foto autorizada a su experiencia y verificar su ficha.
-- [ ] Eliminar experiencias borrador/demo solicitadas: identificar candidatos y aplicar la protección Demo Pack; el borrado definitivo de datos temporales demo requiere la frase literal de validación del Founder.
+- [x] Eliminar las 10 experiencias demo en borrador/revisión, sus 5 reseñas demo y 1 parada del plan demo; verificados 0 borradores/reseñas demo restantes, 5 archivados y 2 paradas reales preservados, catálogo público de 4 experiencias intacto.
 - [ ] Crear nuevas experiencias: espera nombres, empresa operadora, datos y fotos autorizadas; no se inventan precios ni ofertas.
 - [x] Verificar administración en 390/1440, filtro Valladolid, ciclo archivar/restaurar y alta/regreso; 15 pruebas PASS, typecheck y build OK. Catálogo público y plantillas sin cambios.
 
