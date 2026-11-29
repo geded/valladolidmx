@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { publishedEntryFromSw, shouldReloadToPublished } from "../../src/pwa/register-sw";
+import {
+  publishedEntryFromSw,
+  shouldCheckPublishedVersion,
+  shouldReloadToPublished,
+} from "../../src/pwa/register-sw";
 
 const SW = 'e.precacheAndRoute([{url:"assets/index-wv5RvJiD.css",revision:null},{url:"assets/index-C6Lb6u54.js",revision:null}])';
 
@@ -28,5 +32,21 @@ describe("versión publicada", () => {
   it("no recarga sin datos para comparar", () => {
     expect(shouldReloadToPublished(null, "/assets/index-NEW2.js", null)).toBe(false);
     expect(shouldReloadToPublished("/assets/index-OLD1.js", null, null)).toBe(false);
+  });
+});
+
+describe("comprobación de versión y modo sin señal", () => {
+  const PAGE = "/assets/index-OLD1.js";
+  it("sin señal nunca se pregunta la versión publicada", () => {
+    expect(shouldCheckPublishedVersion(false, false, PAGE)).toBe(false);
+  });
+  it("con señal y página actual sí se pregunta", () => {
+    expect(shouldCheckPublishedVersion(true, false, PAGE)).toBe(true);
+  });
+  it("no se duplica una comprobación en curso", () => {
+    expect(shouldCheckPublishedVersion(true, true, PAGE)).toBe(false);
+  });
+  it("sin archivo principal de la página no se pregunta", () => {
+    expect(shouldCheckPublishedVersion(true, false, null)).toBe(false);
   });
 });

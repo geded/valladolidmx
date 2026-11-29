@@ -241,11 +241,24 @@ function reloadWhenSafe(beforeReload?: () => void): void {
   window.addEventListener(UNSAVED_WORK_EVENT, attempt);
 }
 
+/**
+ * Sin señal nunca se pregunta la versión publicada: la copia guardada manda y
+ * nada debe recargar la pantalla. Tampoco se duplica una comprobación en curso.
+ */
+export function shouldCheckPublishedVersion(
+  online: boolean | undefined,
+  checkInFlight: boolean,
+  pageEntry: string | null,
+): boolean {
+  if (checkInFlight) return false;
+  if (online === false) return false;
+  return Boolean(pageEntry);
+}
+
 let publishedCheckInFlight = false;
 async function checkPublishedVersion(): Promise<void> {
-  if (publishedCheckInFlight || navigator.onLine === false) return;
   const pageEntry = currentPageEntry();
-  if (!pageEntry) return;
+  if (!shouldCheckPublishedVersion(navigator.onLine, publishedCheckInFlight, pageEntry)) return;
   publishedCheckInFlight = true;
   try {
     const res = await fetch(SW_PATH, { cache: "no-store", credentials: "omit" });
