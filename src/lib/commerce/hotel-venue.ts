@@ -133,3 +133,15 @@ export function filterVenueCandidates(
     .filter((c) => (term ? c.name.toLowerCase().includes(term) : true))
     .slice(0, MAX_VENUES_PER_HOST * 2);
 }
+
+/** Categorías de hospedaje que pueden tener restaurante o cafetería dentro. */
+const LODGING_CATEGORY = /(hotel|hostal|hospedaje|casa|posada|glamping|cabana|cabaña|alojamiento|bed-and-breakfast|airbnb)/i;
+
+/**
+ * El panel «Restaurante del hotel» solo aparece en negocios de hospedaje,
+ * o en cualquiera que ya tenga vínculos para no perderlos.
+ */
+export function showsHotelVenuePanel(input: { categorySlugs: string[]; linkCount: number }): boolean {
+  if (input.linkCount > 0) return true;
+  return input.categorySlugs.some((s) => LODGING_CATEGORY.test(s));
+}

@@ -16,7 +16,8 @@ import {
   searchVenueCandidates,
   unlinkVenue,
 } from "@/lib/commerce/hotel-venue.functions";
-import { filterVenueCandidates, venueLinkProblem } from "@/lib/commerce/hotel-venue";
+import { filterVenueCandidates, showsHotelVenuePanel, venueLinkProblem } from "@/lib/commerce/hotel-venue";
+import { supabase } from "@/integrations/supabase/client";
 
 export function HotelVenuePanel({ businessId }: { businessId: string }) {
   const queryClient = useQueryClient();
@@ -33,6 +34,20 @@ export function HotelVenuePanel({ businessId }: { businessId: string }) {
     queryFn: () => read({ data: { businessId } }),
   });
   const canManage = links.data?.canManage === true;
+
+  const categories = useQuery({
+    queryKey: ["hotel-venue-categories", businessId],
+    staleTime: 300_000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("business_category_links")
+        .select("business_categories(slug)")
+        .eq("business_id", businessId);
+      return (data ?? [])
+        .map((r) => (r as { business_categories: { slug: string } | null }).business_categories?.slug)
+        .filter((s): s is string => Boolean(s));
+    },
+  });
 
   const candidates = useQuery({
     queryKey: ["hotel-venue-candidates", businessId, term.trim().toLowerCase()],
@@ -65,6 +80,9 @@ export function HotelVenuePanel({ businessId }: { businessId: string }) {
   const venues = links.data?.venues ?? [];
   const hosts = links.data?.hosts ?? [];
   const visible = filterVenueCandidates(candidates.data ?? [], { selfId: businessId, current: venues, term });
+
+  if (!links.data || !categories.data) return null;
+  if (!showsHotelVenuePanel({ categorySlugs: categories.data, linkCount: venues.length + hosts.length })) return null;
 
   return (
     <section className="rounded-lg border border-border bg-card p-5">

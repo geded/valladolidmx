@@ -77,3 +77,12 @@ describe("Restaurante del hotel", () => {
     expect(out.map((c) => c.id)).toEqual(["b2"]);
   });
 });
+
+import { showsHotelVenuePanel as _shows } from "../src/lib/commerce/hotel-venue";
+it("panel restaurante del hotel solo en hospedaje o con vínculos", () => {
+  expect(_shows({ categorySlugs: ["hoteles"], linkCount: 0 })).toBe(true);
+  expect(_shows({ categorySlugs: ["Casas-de-vacaciones"], linkCount: 0 })).toBe(true);
+  expect(_shows({ categorySlugs: ["cenotes"], linkCount: 0 })).toBe(false);
+  expect(_shows({ categorySlugs: [], linkCount: 0 })).toBe(false);
+  expect(_shows({ categorySlugs: ["restaurantes"], linkCount: 1 })).toBe(true);
+});
