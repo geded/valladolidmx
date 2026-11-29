@@ -28,6 +28,7 @@ import { saveMediaMetadata } from "@/lib/cms/media-intelligence.functions";
 import { transitionMediaStatus } from "@/lib/cms/media-review.functions";
 import { approveStudioMedia } from "@/lib/experience-builder/studio-media.functions";
 import { useAuth } from "@/hooks/useAuth";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type Nature = "documentary" | "conceptual" | "ai_generated";
 
@@ -146,7 +147,7 @@ export function MediaDetailsSheet({ mediaId, onOpenChange }: Props) {
       await queryClient.invalidateQueries({ queryKey: ["cms", "media"] });
       toast.success("Información de la imagen guardada.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo guardar la información.");
+      toast.error(friendlyError(err, "No se pudo guardar la información."));
     } finally {
       setBusy(false);
     }
@@ -207,7 +208,7 @@ export function MediaDetailsSheet({ mediaId, onOpenChange }: Props) {
             : "Se solicitaron cambios.",
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo actualizar la imagen.");
+      toast.error(friendlyError(err, "No se pudo actualizar la imagen."));
     } finally {
       setBusy(false);
     }

@@ -42,6 +42,7 @@ import {
   type AluxSuggestion,
   type AluxCapability,
 } from "@/lib/concierge/alux.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type CaseFile = {
   case: {
@@ -1014,7 +1015,7 @@ function ProposalCard({
                 toast.success("Pago en efectivo registrado. El viaje quedó confirmado.");
               } catch (err) {
                 toast.error(
-                  err instanceof Error ? err.message : "No se pudo registrar el pago en efectivo",
+                  friendlyError(err, "No se pudo registrar el pago en efectivo"),
                 );
               } finally {
                 setBusy(false);

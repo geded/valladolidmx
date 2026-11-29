@@ -18,6 +18,7 @@ import {
   getDestinationLocation,
   upsertDestinationLocation,
 } from "@/lib/cms/destination-location.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const DEFAULT_CENTER = { lat: 20.6896, lng: -88.2019 }; // Valladolid
 
@@ -56,7 +57,7 @@ export function DestinationLocationPanel({ destinationId }: Props) {
         queryKey: ["cms", "destination", destinationId, "location"],
       });
     },
-    onError: (e) => setMsg(e instanceof Error ? e.message : "No se pudo guardar."),
+    onError: (e) => setMsg(friendlyError(e, "No se pudo guardar.")),
   });
 
   const useMyLocation = () => {

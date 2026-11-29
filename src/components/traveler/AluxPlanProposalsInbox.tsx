@@ -16,6 +16,7 @@ import {
   type AluxPlanProposal,
 } from "@/lib/alux/plan-proposals.functions";
 import { useAluxBrand } from "@/lib/brand/brand-context";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const ENTITY_ICON = {
   business: Building2,
@@ -55,7 +56,7 @@ export function AluxPlanProposalsInbox({ onChanged }: { onChanged?: () => void }
       toast.success("Añadido a tu viaje");
       invalidate();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "No se pudo añadir"),
+    onError: (e: unknown) => toast.error(friendlyError(e, "No se pudo añadir")),
   });
 
   const dismiss = useMutation({
@@ -64,7 +65,7 @@ export function AluxPlanProposalsInbox({ onChanged }: { onChanged?: () => void }
       toast.success("Sugerencia descartada");
       invalidate();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "No se pudo descartar"),
+    onError: (e: unknown) => toast.error(friendlyError(e, "No se pudo descartar")),
   });
 
   const items = q.data ?? [];

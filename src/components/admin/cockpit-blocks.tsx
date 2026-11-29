@@ -17,6 +17,7 @@ import {
   uncEventTitle,
   type UncDeliveryView,
 } from "@/lib/notifications/event-titles";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 function CockpitCard({
   title,
@@ -64,7 +65,7 @@ export function CockpitKpiGrid({
         <p className="text-sm text-muted-foreground">Cargando KPIs…</p>
       ) : error ? (
         <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {(error as Error).message}
+          {friendlyError(error)}
         </p>
       ) : data ? (
         <KpiCards data={data} />

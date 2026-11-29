@@ -15,6 +15,7 @@ import {
   approveMediaTranslation,
 } from "@/lib/cms/media-intelligence.functions";
 import { Button } from "@/components/ui/button";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const LOCALES = [
   { code: "es", label: "Español" },
@@ -54,7 +55,7 @@ export function MediaTranslationsSheet({
   useEffect(() => {
     void list({ data: { mediaId } })
       .then((r) => setRows((r.rows as Row[]) ?? []))
-      .catch((e) => toast.error(e instanceof Error ? e.message : "Error"));
+      .catch((e) => toast.error(friendlyError(e, "Error")));
   }, [mediaId, list]);
 
   const byLocale = useMemo(() => {
@@ -79,7 +80,7 @@ export function MediaTranslationsSheet({
       }
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error IA");
+      toast.error(friendlyError(e, "Error IA"));
     } finally {
       setBusy(null);
     }
@@ -94,7 +95,7 @@ export function MediaTranslationsSheet({
       setDrafts((d) => ({ ...d, [locale]: undefined }));
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error");
+      toast.error(friendlyError(e, "Error"));
     } finally {
       setBusy(null);
     }
@@ -110,7 +111,7 @@ export function MediaTranslationsSheet({
       setDrafts((d) => ({ ...d, [locale]: undefined }));
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error");
+      toast.error(friendlyError(e, "Error"));
     } finally {
       setBusy(null);
     }

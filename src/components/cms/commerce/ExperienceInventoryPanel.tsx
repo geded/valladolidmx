@@ -23,6 +23,7 @@ import {
   setDepartureStatus,
   type ScheduleTemplateRow,
 } from "@/lib/commerce/inventory.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const fmtDateTime = (value: string, timezone: string) =>
   new Date(value).toLocaleString("es-MX", {
@@ -174,7 +175,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
       setDraft(null);
       void invalidate();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "No se pudo guardar."),
+    onError: (e: unknown) => toast.error(friendlyError(e, "No se pudo guardar.")),
   });
 
   const generateMutation = useMutation({
@@ -183,7 +184,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
       toast.success(`${(r as { created: number }).created} salidas generadas.`);
       void invalidate();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "No se pudo generar."),
+    onError: (e: unknown) => toast.error(friendlyError(e, "No se pudo generar.")),
   });
 
   const statusMutation = useMutation({
@@ -196,7 +197,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
       toast.success("Salida actualizada.");
       void invalidate();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "No se pudo actualizar."),
+    onError: (e: unknown) => toast.error(friendlyError(e, "No se pudo actualizar.")),
   });
 
   const adjustMutation = useMutation({
@@ -205,7 +206,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
       toast.success("Cupo ajustado y registrado.");
       void invalidate();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "No se pudo ajustar."),
+    onError: (e: unknown) => toast.error(friendlyError(e, "No se pudo ajustar.")),
   });
 
   const blackoutMutation = useMutation({
@@ -223,7 +224,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
       setBlackoutDraft({ startsAt: "", endsAt: "", reason: "" });
       void invalidate();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "No se pudo registrar."),
+    onError: (e: unknown) => toast.error(friendlyError(e, "No se pudo registrar.")),
   });
 
   const removeBlackoutMutation = useMutation({
@@ -232,7 +233,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
       toast.success("Cierre eliminado.");
       void invalidate();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "No se pudo eliminar."),
+    onError: (e: unknown) => toast.error(friendlyError(e, "No se pudo eliminar.")),
   });
 
   const expireMutation = useMutation({
@@ -241,7 +242,7 @@ export function ExperienceInventoryPanel({ productId }: { productId: string }) {
       toast.success(`${(r as { expired: number }).expired} apartados liberados.`);
       void invalidate();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "No se pudo liberar."),
+    onError: (e: unknown) => toast.error(friendlyError(e, "No se pudo liberar.")),
   });
 
   const data = inventory.data;

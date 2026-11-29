@@ -16,6 +16,7 @@ import {
   type RouteStopInput,
   type RouteStopKind,
 } from "@/lib/cms/editorial-route-stops.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const KIND_LABEL: Record<RouteStopKind, string> = {
   place: "Lugar",
@@ -84,7 +85,7 @@ export function EditorialRouteStopsPanel({ routeId }: { routeId: string }) {
       toast.success(`Paradas guardadas (${res.count}).`);
       void qc.invalidateQueries({ queryKey: ["cms", "route-stops", routeId] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo guardar."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo guardar.")),
   });
 
   const patch = (i: number, next: Partial<RouteStopInput>) =>

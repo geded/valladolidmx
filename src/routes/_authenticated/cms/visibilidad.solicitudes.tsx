@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cms/visibilidad/solicitudes")({
   head: () => ({
@@ -270,7 +271,7 @@ function ActivateDialog({ grant, onClose }: { grant: AdminGrantRow | null; onClo
       qc.invalidateQueries({ queryKey: ["cms", "visibility-grants"] });
       onClose();
     },
-    onError: (e: Error) => toast.error(e.message || "No se pudo activar"),
+    onError: (e: Error) => toast.error(friendlyError(e, "No se pudo activar")),
   });
 
   return (
@@ -372,7 +373,7 @@ function ReasonDialog({
       qc.invalidateQueries({ queryKey: ["cms", "visibility-grants"] });
       onClose();
     },
-    onError: (e: Error) => toast.error(e.message || "No se pudo procesar"),
+    onError: (e: Error) => toast.error(friendlyError(e, "No se pudo procesar")),
   });
 
   const open = mode !== null && !!grant;

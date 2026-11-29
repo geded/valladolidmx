@@ -73,6 +73,7 @@ import {
   type EventRelation,
   type ProductRelation,
 } from "./PlaceRelationsPanel";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const NEXT_ACTIONS: Record<ContentStatus, { to: ContentStatus; label: string }[]> = {
   draft: [{ to: "in_review", label: "Enviar a revisión" }],
@@ -274,7 +275,7 @@ export function PlaceEditor({ placeId }: Props) {
         setLongitude(String(pos.coords.longitude));
         toast.success("Ubicación capturada. Ajusta el pin si es necesario y guarda.");
       },
-      (err) => toast.error(err.message || "No pudimos leer tu ubicación."),
+      (err) => toast.error(friendlyError(err, "No pudimos leer tu ubicación.")),
       { enableHighAccuracy: true, timeout: 8000 },
     );
   };
@@ -502,7 +503,7 @@ export function PlaceEditor({ placeId }: Props) {
       toast.success("Ubicación actualizada.");
       await detail.refetch();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Ubicación inválida."),
+    onError: (e) => toast.error(friendlyError(e, "Ubicación inválida.")),
   });
 
   const saveType = useMutation({
@@ -511,7 +512,7 @@ export function PlaceEditor({ placeId }: Props) {
       toast.success("Tipo de lugar actualizado.");
       await detail.refetch();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo cambiar el tipo."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo cambiar el tipo.")),
   });
 
   const saveCategories = useMutation({
@@ -520,7 +521,7 @@ export function PlaceEditor({ placeId }: Props) {
       toast.success("Categorías guardadas.");
       await detail.refetch();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudieron guardar."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudieron guardar.")),
   });
 
   const transition = useMutation({
@@ -529,7 +530,7 @@ export function PlaceEditor({ placeId }: Props) {
       toast.success("Estado actualizado.");
       await detail.refetch();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Transición denegada."),
+    onError: (e) => toast.error(friendlyError(e, "Transición denegada.")),
   });
 
   /* ── Render: alta ─────────────────────────────────────────────────── */

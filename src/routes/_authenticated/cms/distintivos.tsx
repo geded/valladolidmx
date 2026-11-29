@@ -26,6 +26,7 @@ import {
   updateInstitutionalAuthoritySettings,
 } from "@/lib/institutional/institutional-authority.functions";
 import { INSTITUTIONAL_AUTHORITY_QUERY_KEY } from "@/lib/institutional/institutional-context";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cms/distintivos")({
   head: () => ({
@@ -98,7 +99,7 @@ function InstitutionalAuthorityPage() {
       queryClient.invalidateQueries({ queryKey: INSTITUTIONAL_AUTHORITY_QUERY_KEY });
       toast.success("Autoridad institucional guardada");
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(friendlyError(error)),
   });
 
   return (

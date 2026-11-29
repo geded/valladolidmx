@@ -11,6 +11,7 @@ import { Camera, Loader2, Upload } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { supabase } from "@/integrations/supabase/client";
 import { avatarStoragePath, AVATAR_LINK_SECONDS } from "@/lib/traveler/avatar-path";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const MAX_ORIGINAL_BYTES = 5 * 1024 * 1024;
 const TARGET_SIZE = 512;
@@ -100,7 +101,7 @@ export function AvatarUploader({
       onUploaded(path);
       toast.success("Foto actualizada");
     } catch (err) {
-      toast.error((err as Error).message || "No se pudo subir la foto");
+      toast.error(friendlyError(err, "No se pudo subir la foto"));
     } finally {
       setBusy(false);
     }

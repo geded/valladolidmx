@@ -16,6 +16,7 @@ import { getSharedPlan, type SharedPlanView } from "@/lib/traveler/travel-plans.
 import { getSharedPlanItemsGeo } from "@/lib/traveler/travel-plan-geo.functions";
 import { buildItineraryModel } from "@/lib/traveler/itinerary-document";
 import { TripItineraryDocument } from "@/components/traveler/TripItineraryDocument";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/viaje-compartido/$token")({
   },
   component: SharedPlanPage,
   errorComponent: ({ error }) => (
-    <ErrorState message={error instanceof Error ? error.message : "Error"} />
+    <ErrorState message={friendlyError(error, "Error")} />
   ),
   notFoundComponent: () => <NotFoundState />,
 });

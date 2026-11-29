@@ -22,6 +22,7 @@ import {
   createAttributeOptionQuick,
   type AttributeOptionQuickResult,
 } from "@/lib/portal/business-attributes.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 interface Props {
   open: boolean;
@@ -50,7 +51,7 @@ export function QuickCreateAttributeOptionDialog({
       onCreated(option);
       onOpenChange(false);
     },
-    onError: (e) => setError(e instanceof Error ? e.message : "No se pudo crear la opción."),
+    onError: (e) => setError(friendlyError(e, "No se pudo crear la opción.")),
   });
 
   return (

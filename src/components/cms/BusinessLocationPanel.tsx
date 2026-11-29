@@ -19,6 +19,7 @@ import {
   getBusinessPrimaryLocation,
   upsertBusinessPrimaryLocation,
 } from "@/lib/cms/business-locations.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const DEFAULT_CENTER = { lat: 20.6896, lng: -88.2019 }; // Valladolid
 
@@ -67,7 +68,7 @@ export function BusinessLocationPanel({ businessId }: Props) {
         queryKey: ["cms", "business", businessId, "primary-location"],
       });
     },
-    onError: (e) => setMsg(e instanceof Error ? e.message : "No se pudo guardar la ubicación."),
+    onError: (e) => setMsg(friendlyError(e, "No se pudo guardar la ubicación.")),
   });
 
   const useMyLocation = () => {

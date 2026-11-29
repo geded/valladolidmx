@@ -26,6 +26,7 @@ import {
   type PresentationHistoryEntry,
   type PresentationModeState,
 } from "@/lib/omxds/presentation/entity-presentation.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const ACTION_LABEL: Record<string, string> = {
   request: "Solicitud del equipo",
@@ -96,7 +97,7 @@ export function PresentationModePanel({
           : "Presentación actualizada.",
       );
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No fue posible guardar el cambio.");
+      toast.error(friendlyError(error, "No fue posible guardar el cambio."));
     } finally {
       setBusy(false);
     }
@@ -109,7 +110,7 @@ export function PresentationModePanel({
       await refresh();
       toast.success(decision === "approve" ? "Solicitud aprobada." : "Solicitud devuelta.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No fue posible revisar la solicitud.");
+      toast.error(friendlyError(error, "No fue posible revisar la solicitud."));
     } finally {
       setBusy(false);
     }

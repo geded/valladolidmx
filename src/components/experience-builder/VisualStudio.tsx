@@ -149,6 +149,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { FONT_FAMILY_OPTIONS, type BlockAppearance } from "@/lib/experience-builder/appearance";
 import { useEditingLock, formatRelativeSince } from "./useEditingLock";
 import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 type ChromeArea = "header" | "footer";
@@ -1133,7 +1134,7 @@ function PageVisualEditor({
         setMessage("Borrador actualizado con la versión del servidor.");
       }
     } catch (e) {
-      setMessage(`No se pudo recargar el borrador: ${(e as Error).message}`);
+      setMessage(`No se pudo recargar el borrador: ${friendlyError(e)}`);
     } finally {
       setReloadingDraft(false);
     }
@@ -1873,7 +1874,7 @@ function PageVisualEditor({
         /* best-effort */
       }
     } catch (e) {
-      setMessage(`No se pudo publicar: ${(e as Error).message}`);
+      setMessage(`No se pudo publicar: ${friendlyError(e)}`);
     } finally {
       setPublishing(false);
     }
@@ -1935,7 +1936,7 @@ function PageVisualEditor({
         /* best-effort */
       }
     } catch (e) {
-      setMessage(`No se pudo despublicar: ${(e as Error).message}`);
+      setMessage(`No se pudo despublicar: ${friendlyError(e)}`);
     } finally {
       setUnpublishing(false);
       setConfirmUnpublish(false);
@@ -2005,7 +2006,7 @@ function PageVisualEditor({
       const refreshed = (await get({ data: { id: page.id } })) as CompositionDetail | null;
       if (refreshed) setPage(refreshed);
     } catch (e) {
-      setMessage(`No se pudo cancelar la programación: ${(e as Error).message}`);
+      setMessage(`No se pudo cancelar la programación: ${friendlyError(e)}`);
     } finally {
       setScheduling(false);
     }
@@ -2267,7 +2268,7 @@ function PageVisualEditor({
         void refreshVersions();
       }
     } catch (e) {
-      setMessage(`No se pudo recuperar la Home publicada: ${(e as Error).message}`);
+      setMessage(`No se pudo recuperar la Home publicada: ${friendlyError(e)}`);
     } finally {
       setRestoringPublished(false);
     }
@@ -2308,7 +2309,7 @@ function PageVisualEditor({
         setMessage("Enlace de vista previa generado.");
       }
     } catch (e) {
-      setMessage(`No se pudo generar el enlace: ${(e as Error).message}`);
+      setMessage(`No se pudo generar el enlace: ${friendlyError(e)}`);
     } finally {
       setSharing(false);
     }

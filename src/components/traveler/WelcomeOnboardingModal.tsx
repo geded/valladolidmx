@@ -37,6 +37,7 @@ import { upsertMyPersonalProfile } from "@/lib/traveler/profile-personal.functio
 import { Input } from "@/components/ui/input";
 import { deriveTravelStage, getDailyMission } from "@/lib/traveler/journey-stage";
 import { PARTY_OPTIONS, type PartyComposition } from "@/lib/traveler/party-composition";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type Lang = "es" | "en" | "fr" | "de" | "it" | "pt";
 type Window = "este_mes" | "proximos_3_meses" | "mas_adelante" | "no_se";
@@ -151,7 +152,7 @@ export function WelcomeOnboardingModal({
       qc.invalidateQueries({ queryKey: ["traveler", "personal"] });
       toast.success("¡Listo! Alux ya puede personalizar tus recomendaciones.");
     },
-    onError: (e) => toast.error(`No se pudo guardar: ${(e as Error).message}`),
+    onError: (e) => toast.error(`No se pudo guardar: ${friendlyError(e)}`),
   });
 
   // Etapa derivada tras completar el onboarding — sirve para mostrar la

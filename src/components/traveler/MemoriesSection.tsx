@@ -11,6 +11,7 @@ import {
   listMyMemories,
   type TravelMemory,
 } from "@/lib/traveler/travel-memories.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type Props = {
   planId: string | null;
@@ -63,7 +64,7 @@ export function MemoriesSection({ planId, orderId }: Props) {
       toast.success("Foto lista");
     } catch (e: unknown) {
       toast.error("No pudimos subir la foto", {
-        description: e instanceof Error ? e.message : undefined,
+        description: friendlyError(e),
       });
     } finally {
       setUploading(false);
@@ -92,7 +93,7 @@ export function MemoriesSection({ planId, orderId }: Props) {
     },
     onError: (e: unknown) =>
       toast.error("No pudimos guardar el recuerdo", {
-        description: e instanceof Error ? e.message : undefined,
+        description: friendlyError(e),
       }),
   });
 

@@ -11,6 +11,7 @@ import { SITE } from "@/config/site";
 import { getPublicTravelerProfile } from "@/lib/traveler/traveler-public.functions";
 import { getPublicReviewerStats } from "@/lib/reviews/reviewer-stats.functions";
 import { TravelerPublicProfileSurface } from "@/components/surfaces/TravelerPublicProfileSurface";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/viajero/$handle")({
   loader: async ({ params }) => {
@@ -58,7 +59,7 @@ export const Route = createFileRoute("/viajero/$handle")({
   ),
   errorComponent: ({ error }) => (
     <PublicShell title="No pudimos cargar el perfil" crumbs={[{ label: "Viajero" }]}>
-      <p className="text-sm text-destructive">{String((error as Error).message)}</p>
+      <p className="text-sm text-destructive">{friendlyError(error)}</p>
     </PublicShell>
   ),
 });

@@ -5,6 +5,7 @@ import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LocationPickerMap } from "@/components/maps/LocationPickerMap";
 import { getProductLocation, saveProductLocation } from "@/lib/cms/product-location.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const DEFAULT_CENTER = { lat: 20.6896, lng: -88.2019 };
 
@@ -53,7 +54,7 @@ export function ProductLocationPanel({ productId }: { productId: string }) {
       );
       await qc.invalidateQueries({ queryKey: ["cms", "product", productId, "location"] });
     },
-    onError: (error) => setMessage(error instanceof Error ? error.message : "No se pudo guardar."),
+    onError: (error) => setMessage(friendlyError(error, "No se pudo guardar.")),
   });
 
   return (

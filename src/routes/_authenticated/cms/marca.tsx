@@ -37,6 +37,7 @@ import {
   type AluxVoice,
 } from "@/lib/brand/alux-brand";
 import { ACTIVE_LOCALES, type LocaleCode } from "@/config/languages";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cms/marca")({
   head: () => ({
@@ -233,7 +234,7 @@ function BrandSettingsPage() {
       queryClient.invalidateQueries({ queryKey: ["public", "brand", "identity"] });
       toast.success("Configuración de marca guardada");
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(friendlyError(error)),
   });
 
   return (

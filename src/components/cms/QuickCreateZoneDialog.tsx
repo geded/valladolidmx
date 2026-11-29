@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { createZoneQuick, type BusinessZoneOption } from "@/lib/cms/business-locations.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 interface Props {
   open: boolean;
@@ -49,7 +50,7 @@ export function QuickCreateZoneDialog({
       onCreated(zone);
       onOpenChange(false);
     },
-    onError: (e) => setError(e instanceof Error ? e.message : "No se pudo crear la zona."),
+    onError: (e) => setError(friendlyError(e, "No se pudo crear la zona.")),
   });
 
   return (

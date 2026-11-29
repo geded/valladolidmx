@@ -44,6 +44,7 @@ import {
   type MenuLineCustom,
   type MenuOrderable,
 } from "@/lib/commerce/store-catalog";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const STORAGE_PREFIX = "valladolidmx.menu-order.";
 /** El pedido se guarda en el dispositivo un día: sobrevive a abrir la cuenta en otra pestaña. */
@@ -196,7 +197,7 @@ export function MenuOrderCart({ dto, businessName }: { dto: ExperienceMenuDTO; b
       });
       void navigate({ to: "/cuenta/checkout/$orderId", params: { orderId: res.orderId } });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No pudimos preparar tu pedido");
+      toast.error(friendlyError(err, "No pudimos preparar tu pedido"));
     } finally {
       setBusy(false);
     }

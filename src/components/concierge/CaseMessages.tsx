@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { meridaDateTime } from "@/lib/time/merida";
 import { toast } from "@/lib/toast";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export function CaseMessages({ caseId, internal = false }: { caseId: string; internal?: boolean }) {
   const listFn = useServerFn(listConciergeCaseMessages);
@@ -40,7 +41,7 @@ export function CaseMessages({ caseId, internal = false }: { caseId: string; int
       await qc.invalidateQueries({ queryKey: ["concierge", "case-file", caseId] });
       toast.success(internal && tab === "internal" ? "Nota interna guardada" : "Mensaje enviado");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo enviar el mensaje"),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo enviar el mensaje")),
   });
 
   const visibility = internal ? tab : "traveler";

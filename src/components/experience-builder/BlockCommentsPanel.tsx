@@ -10,6 +10,7 @@ import {
   deleteBlockComment,
   type BlockComment,
 } from "@/lib/experience-builder/studio.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 function relTime(iso: string): string {
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
@@ -93,7 +94,7 @@ export function BlockCommentsPanel({
       setBody("");
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo publicar el comentario");
+      toast.error(friendlyError(e, "No se pudo publicar el comentario"));
     } finally {
       setBusy(false);
     }
@@ -104,7 +105,7 @@ export function BlockCommentsPanel({
       await resolveFn({ data: { id } });
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo resolver");
+      toast.error(friendlyError(e, "No se pudo resolver"));
     }
   };
   const doReopen = async (id: string) => {
@@ -112,7 +113,7 @@ export function BlockCommentsPanel({
       await reopenFn({ data: { id } });
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo reabrir");
+      toast.error(friendlyError(e, "No se pudo reabrir"));
     }
   };
   const doDelete = async (id: string) => {
@@ -121,7 +122,7 @@ export function BlockCommentsPanel({
       await deleteFn({ data: { id } });
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo eliminar");
+      toast.error(friendlyError(e, "No se pudo eliminar"));
     }
   };
 

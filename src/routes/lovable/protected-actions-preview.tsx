@@ -18,6 +18,7 @@ import {
 } from "@/lib/protected-actions";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/lovable/protected-actions-preview")({
   head: () => ({
@@ -59,7 +60,7 @@ function PlaygroundPage() {
       toast.success(`Acción ejecutada: ${label}`);
       return { ok: true };
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Error"),
+    onError: (err) => toast.error(friendlyError(err, "Error")),
   });
 
   const failingAction = useProtectedAction<void, void>({

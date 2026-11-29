@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { getPaymentsReadyPublic } from "@/lib/payments/public-status.functions";
 import { createDirectSaleOrder } from "@/lib/concierge/orders.functions";
 import { currentPageLabel, currentReturnPath, rememberCheckoutOrigin } from "@/lib/navigation/session-context";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export function DirectSaleBuyButton({
   productId,
@@ -78,7 +79,7 @@ export function DirectSaleBuyButton({
         navigate({ to: "/cuenta/checkout/$orderId", params: { orderId } });
       } catch (err) {
         setStep("review");
-        toast.error(err instanceof Error ? err.message : "No se pudo iniciar la confirmación");
+        toast.error(friendlyError(err, "No se pudo iniciar la confirmación"));
       }
       return;
     }

@@ -73,6 +73,7 @@ import {
 } from "@/lib/experience-builder/official-template-structure";
 import { OfficialTemplateStructure } from "./OfficialTemplateStructure";
 import { useAuth } from "@/hooks/useAuth";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 /* -------------------------------------------------------------------- */
 /* Utilidades locales                                                    */
@@ -277,7 +278,7 @@ export function PagesPanel({ onOpenPage, seedPages = [] }: PagesPanelProps) {
       const res = await list();
       setRows(res);
     } catch (e) {
-      toast.error(`No se pudieron cargar las páginas: ${(e as Error).message}`);
+      toast.error(`No se pudieron cargar las páginas: ${friendlyError(e)}`);
     } finally {
       setLoading(false);
     }
@@ -389,7 +390,7 @@ export function PagesPanel({ onOpenPage, seedPages = [] }: PagesPanelProps) {
         custom: true,
       });
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     } finally {
       setBusyId(null);
     }
@@ -402,7 +403,7 @@ export function PagesPanel({ onOpenPage, seedPages = [] }: PagesPanelProps) {
       toast.success(ok);
       await reload();
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     } finally {
       setBusyId(null);
     }
@@ -471,7 +472,7 @@ export function PagesPanel({ onOpenPage, seedPages = [] }: PagesPanelProps) {
       setInlineEdit(null);
       await reload();
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     } finally {
       setBusyId(null);
     }
@@ -486,7 +487,7 @@ export function PagesPanel({ onOpenPage, seedPages = [] }: PagesPanelProps) {
       setConfirmDelete(null);
       await reload();
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(friendlyError(e));
     } finally {
       setBusyId(null);
     }
@@ -1142,7 +1143,7 @@ function CreatePageDialog({
     try {
       await onSubmit({ kind, title, slug, description: desc });
     } catch (e) {
-      setErr((e as Error).message);
+      setErr(friendlyError(e));
     } finally {
       setBusy(false);
     }

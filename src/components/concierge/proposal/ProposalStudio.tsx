@@ -28,6 +28,7 @@ import {
   tripDayCount,
   PROPOSAL_CURRENCY,
 } from "./format";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 /* ----------------------------- Contratos UI ----------------------------- */
 
@@ -397,7 +398,7 @@ export function ProposalStudio({ data }: { data: StudioCaseFile }) {
       });
     } catch (error) {
       toast.error("No fue posible crear el borrador", {
-        description: error instanceof Error ? error.message : undefined,
+        description: friendlyError(error),
       });
     } finally {
       setBusy(false);

@@ -14,6 +14,7 @@ import {
   type OrderSummary,
 } from "@/lib/catalog/cart.functions";
 import { startPayment } from "@/lib/payments/payments.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 function genId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -84,7 +85,7 @@ function HistorialPage() {
         <p className="mt-8 text-sm text-muted-foreground">Cargando…</p>
       ) : error ? (
         <p className="mt-8 text-sm text-destructive">
-          No pudimos cargar tu historial: {String((error as Error).message)}
+          No pudimos cargar tu historial: {friendlyError(error)}
         </p>
       ) : !data || data.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-border bg-card p-6">

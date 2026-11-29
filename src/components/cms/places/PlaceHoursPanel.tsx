@@ -8,6 +8,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "@/lib/toast";
 import { setPlaceHoursCms } from "@/lib/places/places-cms.functions";
 import { PlaceSection, inputClass, primaryButtonClass } from "./PlaceSection";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
@@ -71,7 +72,7 @@ export function PlaceHoursPanel({ placeId, initial, onSaved }: Props) {
       onSaved?.();
     },
     onError: (e) =>
-      toast.error(e instanceof Error ? e.message : "No se pudieron guardar los horarios."),
+      toast.error(friendlyError(e, "No se pudieron guardar los horarios.")),
   });
 
   const update = (day: number, patch: Partial<HoursRow>) =>

@@ -20,6 +20,7 @@ import { getMyReviewerStats } from "@/lib/reviews/reviewer-stats.functions";
 import type { ProfileMode } from "@/lib/profile-mode/mode.functions";
 import { useProfileModeState } from "@/lib/profile-mode/use-profile-mode";
 import { Briefcase, Compass, Headphones, Mail, Shield, UserRound } from "lucide-react";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cuenta/")({
   component: CuentaResumen,
@@ -170,7 +171,7 @@ function TravelerCuenta() {
           <p className="mt-2 text-sm text-muted-foreground">Cargando…</p>
         ) : error ? (
           <p className="mt-2 text-sm text-destructive">
-            No pudimos cargar tu perfil: {String((error as Error).message)}
+            No pudimos cargar tu perfil: {friendlyError(error)}
           </p>
         ) : data ? (
           <dl className="mt-3 grid gap-3 text-sm md:grid-cols-2">

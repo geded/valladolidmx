@@ -17,6 +17,7 @@ import {
   type RouteContextDeclaration,
 } from "@/lib/context-engine";
 import type { EditorialRouteDetailDTO } from "@/lib/routes-editorial/route-public-contract";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 function buildRouteContext(route: EditorialRouteDetailDTO): RouteContextDeclaration {
   // Lote 3C-V — la ruta declara su territorio de origen para que el contexto
@@ -130,7 +131,7 @@ export const Route = createFileRoute("/rutas/$slug")({
       crumbs={[{ label: "Rutas", to: "/rutas" }, { label: "—" }]}
     >
       <p className="text-sm text-muted-foreground">
-        {error instanceof Error ? error.message : String(error)}
+        {friendlyError(error)}
       </p>
     </PublicShell>
   ),

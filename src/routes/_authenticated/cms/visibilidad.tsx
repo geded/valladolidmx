@@ -21,6 +21,7 @@ import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/lib/toast";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cms/visibilidad")({
   head: () => ({
@@ -115,7 +116,7 @@ function PlanRow({ plan, onEdit }: { plan: VisibilityPlan; onEdit: () => void })
       toast.success("Paquete duplicado");
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const toggleActive = useMutation({
@@ -190,7 +191,7 @@ function PlanEditor({ plan, onDone }: { plan: Partial<VisibilityPlan>; onDone: (
       qc.invalidateQueries({ queryKey: ["cms", "visibility-plans"] });
       onDone();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const levers = form.visibility_levers ?? {};

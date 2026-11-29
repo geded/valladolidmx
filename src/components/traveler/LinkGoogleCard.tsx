@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export function LinkGoogleCard() {
   const [linked, setLinked] = useState<boolean | null>(null);
@@ -38,7 +39,7 @@ export function LinkGoogleCard() {
       });
       if (error) throw error;
     } catch (e) {
-      toast.error((e as Error).message || "No se pudo iniciar la vinculación");
+      toast.error(friendlyError(e, "No se pudo iniciar la vinculación"));
       setBusy(false);
     }
   }

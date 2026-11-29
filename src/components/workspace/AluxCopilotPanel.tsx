@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAluxBrand } from "@/lib/brand/brand-context";
 import { AluxWorkspaceChat } from "./AluxWorkspaceChat";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const IMPACT_TONE: Record<NonNullable<AluxAction["impact"]>, string> = {
   low: "bg-muted text-muted-foreground",
@@ -82,7 +83,7 @@ export function AluxCopilotPanel({ className }: { className?: string }) {
       });
     } catch (err) {
       workspaceToast.error("No se pudo ejecutar la acción", {
-        description: err instanceof Error ? err.message : undefined,
+        description: friendlyError(err),
       });
     }
   };

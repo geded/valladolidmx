@@ -65,6 +65,7 @@ import {
   AluxReviewSummaryToggle,
 } from "@/components/alux/AluxReviewSummary";
 import { useAluxBrand } from "@/lib/brand/brand-context";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 /* ─────────────────────────── persistencia local del hilo ─────────────────────────── */
 
@@ -439,7 +440,7 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
       });
       setLiveNote(`${rec.title} quitado de Mi Viaje.`);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Intenta de nuevo."),
+    onError: (e) => toast.error(friendlyError(e, "Intenta de nuevo.")),
   });
 
   /* ── reordenar (canónico, sólo autenticado) ── */
@@ -467,7 +468,7 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
       });
       setLiveNote("Orden aplicado en Mi Viaje.");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo reordenar."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo reordenar.")),
   });
 
   const starters = props.starters ?? defaultStarters(props.destination?.label ?? null);

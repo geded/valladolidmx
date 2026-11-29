@@ -25,6 +25,7 @@ import { useProfileModeState } from "@/lib/profile-mode/use-profile-mode";
 import { ROLE_LABELS } from "@/types/auth";
 import { AvatarUploader } from "@/components/traveler/AvatarUploader";
 import { toast } from "@/lib/toast";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cuenta/perfil")({
   component: CuentaPerfilPage,
@@ -161,7 +162,7 @@ function CuentaPerfilPage() {
       toast.success("Perfil actualizado. Alux ya lo tiene en cuenta.");
       void navigate({ to: "/cuenta" });
     },
-    onError: (e) => toast.error((e as Error).message || "No se pudo guardar."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo guardar.")),
   });
 
   if (modeQ.isLoading) {

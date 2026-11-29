@@ -42,6 +42,7 @@ import {
   defaultDepartureId,
   groupDeparturesByDay,
 } from "@/lib/commerce/booking-calendar";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 function genId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -199,7 +200,7 @@ export function ReserveOnlineButton({
         keepOrigin(res.orderId);
         navigate({ to: "/cuenta/checkout/$orderId", params: { orderId: res.orderId } });
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "No pudimos enviar tu solicitud");
+        toast.error(friendlyError(err, "No pudimos enviar tu solicitud"));
       } finally {
         setBusy(false);
       }

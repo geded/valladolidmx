@@ -20,6 +20,7 @@ import {
   type ReviewDetail,
   type ModerationHistoryEntry,
 } from "@/lib/cms/moderation.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type ContentStatus = ReviewDetail["status"];
 
@@ -77,7 +78,7 @@ export function ReviewModerator({ id }: { id: string }) {
       await detail.refetch();
       await history.refetch();
     },
-    onError: (e) => setError(e instanceof Error ? e.message : "Error al moderar."),
+    onError: (e) => setError(friendlyError(e, "Error al moderar.")),
   });
 
   if (detail.isLoading) {

@@ -54,6 +54,7 @@ import {
 } from "@/lib/traveler/alux-traveler.functions";
 import { AluxSuggestionCard } from "./AluxSuggestionCard";
 import { useAluxBrand } from "@/lib/brand/brand-context";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 // Panel expone todas las capacidades salvo las de fondo (dock / Alux público).
 type PanelCapabilityId = Exclude<AluxTravelerCapability, "narrate_plan">;
@@ -279,7 +280,7 @@ export function AluxTravelerPanel() {
                   </div>
                 </header>
                 {err.kind === "error" && (
-                  <p className="mb-3 text-[11px] text-muted-foreground">{err.message}</p>
+                  <p className="mb-3 text-[11px] text-muted-foreground">{friendlyError(err)}</p>
                 )}
                 <button
                   type="button"

@@ -25,6 +25,7 @@ import {
   defineRouteContext,
   type RouteContextDeclaration,
 } from "@/lib/context-engine";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 /**
  * H-02 · I6 — Declaración de contexto de la ficha de evento.
@@ -174,7 +175,7 @@ export const Route = createFileRoute("/eventos/$slug")({
       crumbs={[{ label: "Eventos", to: "/eventos" }, { label: "—" }]}
     >
       <p className="text-sm text-muted-foreground">
-        {error instanceof Error ? error.message : String(error)}
+        {friendlyError(error)}
       </p>
     </PublicShell>
   ),

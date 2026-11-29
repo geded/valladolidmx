@@ -17,6 +17,7 @@ import {
 } from "@/lib/demo-pack/goldenset.functions";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cms/demo-pack")({
   head: () => ({
@@ -49,7 +50,7 @@ function DemoPackPanel() {
       toast.success(`Prueba terminada: ${okCount} de ${r.ran} respuestas correctas`);
       qc.invalidateQueries({ queryKey: ["cms", "demo-pack", "goldenset"] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo hacer la prueba"),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo hacer la prueba")),
   });
 
   return (

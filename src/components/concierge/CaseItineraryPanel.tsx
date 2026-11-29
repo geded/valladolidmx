@@ -23,6 +23,7 @@ import {
   listCaseSuggestions,
   type CaseSuggestion,
 } from "@/lib/concierge/proposal-studio.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const money = (cents: number, currency = "MXN") =>
   new Intl.NumberFormat("es-MX", { style: "currency", currency }).format(cents / 100);
@@ -97,7 +98,7 @@ export function CaseItineraryPanel({ caseId }: { caseId: string }) {
       setAmount("");
       void queryClient.invalidateQueries({ queryKey: ["concierge"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const credit = useMutation({
@@ -107,7 +108,7 @@ export function CaseItineraryPanel({ caseId }: { caseId: string }) {
       setAmount("");
       void queryClient.invalidateQueries({ queryKey: ["concierge"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const plan = itinerary.data;
@@ -126,7 +127,7 @@ export function CaseItineraryPanel({ caseId }: { caseId: string }) {
       toast.success(`Horarios aplicados al viaje (${r.applied} paradas).`);
       void queryClient.invalidateQueries({ queryKey: ["concierge"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const aluxSchedule = useMutation({

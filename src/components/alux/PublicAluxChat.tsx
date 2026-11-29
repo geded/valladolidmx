@@ -40,6 +40,7 @@ import { rememberAuthReturnPath } from "@/lib/navigation/session-context";
 import { useAluxBrand } from "@/lib/brand/brand-context";
 import { prepareAluxSession } from "@/lib/alux/session.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type Proposal = {
   entity_type: "business" | "product" | "event" | "destination";
@@ -592,7 +593,7 @@ function AluxProposals({ items }: { items: Proposal[] }) {
       setDone((s) => new Set(s).add(p.entity_id));
       toast.success("Sugerencia enviada a Mi Viaje · confírmala cuando quieras.");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo guardar");
+      toast.error(friendlyError(e, "No se pudo guardar"));
     } finally {
       setPending(null);
     }

@@ -39,6 +39,7 @@ import {
 import { TranscriptList } from "./prospectos.index";
 import { WhatsAppConversationPanel } from "@/components/crm/WhatsAppConversationPanel";
 import { ProspectClosurePanel } from "@/components/crm/ProspectClosurePanel";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/concierge/prospectos/$prospectId")({
   component: ProspectDetailPage,
@@ -116,7 +117,7 @@ function ProspectDetailPage() {
         qc.invalidateQueries({ queryKey: ["crm-prospects"] }),
       ]);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo guardar.");
+      toast.error(friendlyError(e, "No se pudo guardar."));
     } finally {
       setBusy(false);
     }

@@ -33,6 +33,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FocalPointPicker, type FocalPoint } from "@/components/cms/FocalPointPicker";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 interface Props {
   destinationId: string;
@@ -101,7 +102,7 @@ export function DestinationMediaPanels({ destinationId, onChanged }: Props) {
       invalidate();
       toast.success("Imagen destacada actualizada.");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo subir."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo subir.")),
   });
   const galleryUpload = useMutation({
     mutationFn: async ({ files, rights }: { files: File[]; rights?: MediaRightsInput }) => {
@@ -118,7 +119,7 @@ export function DestinationMediaPanels({ destinationId, onChanged }: Props) {
           );
           ok += 1;
         } catch (err) {
-          errors.push(`${f.name}: ${err instanceof Error ? err.message : "error"}`);
+          errors.push(`${f.name}: ${friendlyError(err, "error")}`);
         }
       }
       return { ok, errors };
@@ -131,7 +132,7 @@ export function DestinationMediaPanels({ destinationId, onChanged }: Props) {
         );
       for (const msg of res.errors) toast.error(msg);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo subir."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo subir.")),
   });
   const removeMut = useMutation({
     mutationFn: (destinationMediaId: string) => removeFn({ data: { destinationMediaId } }),
@@ -139,7 +140,7 @@ export function DestinationMediaPanels({ destinationId, onChanged }: Props) {
       invalidate();
       toast.success("Imagen eliminada.");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo eliminar."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo eliminar.")),
   });
   const reorderMut = useMutation({
     mutationFn: (orderedIds: string[]) => reorderFn({ data: { destinationId, orderedIds } }),
@@ -207,7 +208,7 @@ function FocalAdjustPanel({
       setEditing(null);
       onSaved();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo guardar."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo guardar.")),
   });
   if (items.length === 0) return null;
   return (

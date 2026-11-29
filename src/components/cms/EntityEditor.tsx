@@ -27,6 +27,7 @@ import { AluxWorkspaceChat } from "@/components/workspace/AluxWorkspaceChat";
 import { AluxAutofillDialog } from "@/components/cms/AluxAutofillDialog";
 import { localDraftKey, sanitizeStringRecord } from "@/lib/cms/local-draft";
 import { useLocalFormDraft } from "@/lib/cms/use-local-form-draft";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export type FieldType =
   | "text"
@@ -296,7 +297,7 @@ export function EntityEditor(props: Props) {
         try {
           await props.onSaved(res.id as string);
         } catch (e) {
-          setError(e instanceof Error ? e.message : "No se pudo completar el guardado.");
+          setError(friendlyError(e, "No se pudo completar el guardado."));
         }
       }
       await qc.invalidateQueries({ queryKey: ["cms", listQueryKey] });
@@ -307,7 +308,7 @@ export function EntityEditor(props: Props) {
         await history.refetch();
       }
     },
-    onError: (e) => setError(e instanceof Error ? e.message : "Error al guardar."),
+    onError: (e) => setError(friendlyError(e, "Error al guardar.")),
   });
 
   const transitionMutation = useMutation({
@@ -317,7 +318,7 @@ export function EntityEditor(props: Props) {
       await detail.refetch();
       await history.refetch();
     },
-    onError: (e) => setError(e instanceof Error ? e.message : "Error en transición."),
+    onError: (e) => setError(friendlyError(e, "Error en transición.")),
   });
 
   return (

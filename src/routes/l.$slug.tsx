@@ -19,6 +19,7 @@ import { CompositionRenderer } from "@/lib/experience-builder/composition-render
 import { buildPublicHead, webPageJsonLd } from "@/lib/discovery/seo";
 import { SITE } from "@/config/site";
 import { PublicShell } from "@/components/discovery";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 function landingQuery(slug: string) {
   return queryOptions({
@@ -71,7 +72,7 @@ export const Route = createFileRoute("/l/$slug")({
   errorComponent: ({ error }) => (
     <div className="mx-auto max-w-xl p-8 text-center">
       <h1 className="text-xl font-semibold">No se pudo cargar la página</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{(error as Error).message}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{friendlyError(error)}</p>
     </div>
   ),
   component: PublicLanding,

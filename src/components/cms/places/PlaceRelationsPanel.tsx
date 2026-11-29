@@ -22,6 +22,7 @@ import {
 import { resolveRelatedEntityNames } from "@/lib/related/overrides.functions";
 import { CmsEntitySearchPicker, type CmsPickOption } from "@/components/cms/CmsEntitySearchPicker";
 import { PlaceSection, buttonClass, inputClass, primaryButtonClass } from "./PlaceSection";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export interface ProductRelation {
   product_id: string;
@@ -94,7 +95,7 @@ export function PlaceRelationsPanel(props: Props) {
   const saveAuthoritiesFn = useServerFn(setPlaceAuthoritiesCms);
 
   const onError = (e: unknown) =>
-    toast.error(e instanceof Error ? e.message : "No se pudo guardar la relación.");
+    toast.error(friendlyError(e, "No se pudo guardar la relación."));
 
   const saveProducts = useMutation({
     mutationFn: () =>

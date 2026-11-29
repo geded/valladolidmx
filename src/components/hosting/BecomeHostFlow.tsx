@@ -37,6 +37,7 @@ import {
   searchBusinessesForClaim,
   type BusinessSearchHit,
 } from "@/lib/hosting/hosting.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type Tab = "claim" | "register";
 
@@ -716,7 +717,7 @@ function RegisterBranch() {
       setUploadState("done");
     } catch (err) {
       setUploadState("error");
-      setUploadError(err instanceof Error ? err.message : "Error al subir");
+      setUploadError(friendlyError(err, "Error al subir"));
     }
   }
 

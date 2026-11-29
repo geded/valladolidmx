@@ -21,6 +21,7 @@ import {
 } from "@/lib/places/places-cms.functions";
 import { PlaceSection, buttonClass } from "./PlaceSection";
 import { getEditorialStatusLabel } from "@/lib/cms/editorial-language";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export interface PlaceMediaRow {
   id: string;
@@ -84,7 +85,7 @@ export function PlaceMediaPanel({ placeId, media, assets, onChanged }: Props) {
           : "Imagen vinculada como borrador: requiere aprobación editorial antes de publicar.",
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo vincular la imagen."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo vincular la imagen.")),
   });
 
   const detach = useMutation({
@@ -93,7 +94,7 @@ export function PlaceMediaPanel({ placeId, media, assets, onChanged }: Props) {
       onChanged();
       toast.success("Foto quitada de este lugar. El archivo original se conserva en la Biblioteca.");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo desvincular."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo desvincular.")),
   });
 
   const remove = useMutation({
@@ -123,7 +124,7 @@ export function PlaceMediaPanel({ placeId, media, assets, onChanged }: Props) {
     mutationFn: (ids: string[]) =>
       reorderFn({ data: { place_id: placeId, ordered_media_ids: ids } }),
     onSuccess: () => onChanged(),
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo reordenar."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo reordenar.")),
   });
 
   const move = (index: number, delta: number) => {

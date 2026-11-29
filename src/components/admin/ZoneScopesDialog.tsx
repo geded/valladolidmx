@@ -14,6 +14,7 @@ import {
   revokeUserZoneScope,
   type UserZoneScope,
 } from "@/lib/admin/zone-scopes.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type ZoneOption = { id: string; name: string };
 
@@ -102,7 +103,7 @@ export function ZoneScopesDialog({
       setNotes("");
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const revokeMut = useMutation({
@@ -111,7 +112,7 @@ export function ZoneScopesDialog({
       toast.success("Zona revocada");
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const scopes: UserZoneScope[] = scopesQ.data ?? [];

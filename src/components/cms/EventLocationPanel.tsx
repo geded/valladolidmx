@@ -12,6 +12,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { LocationPickerMap } from "@/components/maps/LocationPickerMap";
 import { getEventLocation, upsertEventLocation } from "@/lib/cms/event-location.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const DEFAULT_CENTER = { lat: 20.6896, lng: -88.2019 }; // Valladolid
 
@@ -48,7 +49,7 @@ export function EventLocationPanel({ eventId }: Props) {
       setMsg("Ubicación de la sede guardada.");
       await qc.invalidateQueries({ queryKey: ["cms", "event", eventId, "location"] });
     },
-    onError: (e) => setMsg(e instanceof Error ? e.message : "No se pudo guardar."),
+    onError: (e) => setMsg(friendlyError(e, "No se pudo guardar.")),
   });
 
   const useMyLocation = () => {

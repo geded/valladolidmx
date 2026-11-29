@@ -30,6 +30,7 @@ import {
 } from "@/lib/admin/roles-catalog.functions";
 import { toast } from "@/lib/toast";
 import { ZoneScopesDialog } from "@/components/admin/ZoneScopesDialog";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 interface AdminUserRow {
   user_id: string;
@@ -80,13 +81,13 @@ async function fetchIsSuperAdmin(): Promise<boolean> {
     _user_id: userData.user.id,
     _role: "super_admin",
   });
-  if (error) throw new Error(`No se pudo validar autorización: ${error.message}`);
+  if (error) throw new Error(`No se pudo validar autorización: ${friendlyError(error)}`);
   return Boolean(data);
 }
 
 async function fetchUsersWithRoles(): Promise<AdminUserRow[]> {
   const { data, error } = await supabase.rpc("admin_list_users_with_roles");
-  if (error) throw new Error(`No se pudieron cargar usuarios: ${error.message}`);
+  if (error) throw new Error(`No se pudieron cargar usuarios: ${friendlyError(error)}`);
   return (
     (data ?? []) as unknown as Array<Omit<AdminUserRow, "custom_roles"> & { custom_roles: unknown }>
   ).map((r) => ({
@@ -100,7 +101,7 @@ async function assignUserRole(userId: string, role: AppRole) {
     _target_user_id: userId,
     _role: role,
   });
-  if (error) throw new Error(`No se pudo asignar el rol: ${error.message}`);
+  if (error) throw new Error(`No se pudo asignar el rol: ${friendlyError(error)}`);
 }
 
 async function revokeUserRole(userId: string, role: AppRole) {
@@ -108,7 +109,7 @@ async function revokeUserRole(userId: string, role: AppRole) {
     _target_user_id: userId,
     _role: role,
   });
-  if (error) throw new Error(`No se pudo revocar el rol: ${error.message}`);
+  if (error) throw new Error(`No se pudo revocar el rol: ${friendlyError(error)}`);
 }
 
 async function assignCustomRoleRpc(userId: string, roleId: string) {
@@ -116,7 +117,7 @@ async function assignCustomRoleRpc(userId: string, roleId: string) {
     _target_user_id: userId,
     _role_id: roleId,
   });
-  if (error) throw new Error(`No se pudo asignar el rol personalizado: ${error.message}`);
+  if (error) throw new Error(`No se pudo asignar el rol personalizado: ${friendlyError(error)}`);
 }
 
 async function revokeCustomRoleRpc(userId: string, roleId: string) {
@@ -124,7 +125,7 @@ async function revokeCustomRoleRpc(userId: string, roleId: string) {
     _target_user_id: userId,
     _role_id: roleId,
   });
-  if (error) throw new Error(`No se pudo revocar el rol personalizado: ${error.message}`);
+  if (error) throw new Error(`No se pudo revocar el rol personalizado: ${friendlyError(error)}`);
 }
 
 export const Route = createFileRoute("/_authenticated/admin/sistema/usuarios")({
@@ -382,7 +383,7 @@ function UserRow({
       toast.success(`Rol asignado: ${ROLE_LABELS[role]}`);
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const revokeMut = useMutation({
@@ -391,7 +392,7 @@ function UserRow({
       toast.success(`Rol revocado: ${ROLE_LABELS[role]}`);
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const assignCustomMut = useMutation({
@@ -400,7 +401,7 @@ function UserRow({
       toast.success("Rol personalizado asignado");
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
   const revokeCustomMut = useMutation({
     mutationFn: (roleId: string) => revokeCustomRoleRpc(row.user_id, roleId),
@@ -408,7 +409,7 @@ function UserRow({
       toast.success("Rol personalizado revocado");
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const available = assignable.filter((r) => !row.roles.includes(r));
@@ -611,7 +612,7 @@ function EditUserDialog({ row, onClose }: { row: AdminUserRow; onClose: () => vo
       toast.success("Nombre actualizado");
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
   const emailMut = useMutation({
     mutationFn: () => emailFn({ data: { userId: row.user_id, email: email.trim() } }),
@@ -619,7 +620,7 @@ function EditUserDialog({ row, onClose }: { row: AdminUserRow; onClose: () => vo
       toast.success("Correo actualizado");
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
   const passMut = useMutation({
     mutationFn: () => passFn({ data: { userId: row.user_id, password } }),
@@ -627,12 +628,12 @@ function EditUserDialog({ row, onClose }: { row: AdminUserRow; onClose: () => vo
       toast.success("Contraseña actualizada");
       setPassword("");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
   const resetMut = useMutation({
     mutationFn: () => resetFn({ data: { userId: row.user_id, email: row.email ?? "" } }),
     onSuccess: () => toast.success("Enlace de recuperación generado y enviado"),
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
   const delMut = useMutation({
     mutationFn: () => delFn({ data: { userId: row.user_id } }),
@@ -641,7 +642,7 @@ function EditUserDialog({ row, onClose }: { row: AdminUserRow; onClose: () => vo
       invalidate();
       onClose();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   return (
@@ -975,7 +976,7 @@ function InviteDialog({
       qc.invalidateQueries({ queryKey: ["admin", "users-roles"] });
       onClose();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   return (
@@ -1253,7 +1254,7 @@ function RoleEditor({
       toast.success("Rol creado.");
       onSaved();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const updateMut = useMutation({
@@ -1271,7 +1272,7 @@ function RoleEditor({
       toast.success("Rol actualizado.");
       onSaved();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const deleteMut = useMutation({
@@ -1280,7 +1281,7 @@ function RoleEditor({
       toast.success("Rol eliminado.");
       onSaved();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const byCategory = useMemo(() => {

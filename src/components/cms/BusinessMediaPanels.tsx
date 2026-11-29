@@ -21,6 +21,7 @@ import {
 } from "@/lib/cms/businesses-media.functions";
 import { prepareImageForRole, readImageDimensions, withRetry } from "@/lib/cms/image-upload";
 import { SinglePanel, GalleryPanel } from "@/components/cms/MediaUploadPanels";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 interface Props {
   businessId: string;
@@ -87,7 +88,7 @@ export function BusinessMediaPanels({ businessId, onChanged }: Props) {
       invalidate();
       toast.success(`${v.role === "logo" ? "Logo" : "Portada"} actualizada.`);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo subir."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo subir.")),
   });
   const galleryUpload = useMutation({
     mutationFn: async (files: File[]) => {
@@ -98,7 +99,7 @@ export function BusinessMediaPanels({ businessId, onChanged }: Props) {
           await uploadOne(f, "gallery");
           ok += 1;
         } catch (err) {
-          errors.push(`${f.name}: ${err instanceof Error ? err.message : "error"}`);
+          errors.push(`${f.name}: ${friendlyError(err, "error")}`);
         }
       }
       return { ok, errors };
@@ -111,7 +112,7 @@ export function BusinessMediaPanels({ businessId, onChanged }: Props) {
         );
       for (const msg of res.errors) toast.error(msg);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo subir."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo subir.")),
   });
   const removeMut = useMutation({
     mutationFn: (businessMediaId: string) => removeFn({ data: { businessMediaId } }),
@@ -119,7 +120,7 @@ export function BusinessMediaPanels({ businessId, onChanged }: Props) {
       invalidate();
       toast.success("Imagen eliminada.");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "No se pudo eliminar."),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo eliminar.")),
   });
   const reorderMut = useMutation({
     mutationFn: (orderedIds: string[]) => reorderFn({ data: { businessId, orderedIds } }),

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast";
 import type { AluxTravelerSuggestion } from "@/lib/traveler/alux-traveler.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export interface AluxFeedbackButtonsProps {
   suggestion: AluxTravelerSuggestion;
@@ -46,7 +47,7 @@ export function AluxFeedbackButtons({ suggestion }: AluxFeedbackButtonsProps) {
         rating === 1 ? "Gracias, me ayuda a recomendarte mejor." : "Gracias, aprenderé de esto.",
       );
     },
-    onError: (e: Error) => toast.error(e.message || "No se pudo enviar"),
+    onError: (e: Error) => toast.error(friendlyError(e, "No se pudo enviar")),
   });
 
   if (sent !== null) {

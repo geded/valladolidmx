@@ -45,6 +45,7 @@ import {
   type TaxiSettings,
 } from "@/lib/taxi/rules";
 import { toast } from "@/lib/toast";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cms/taxi-alux")({
   head: () => ({
@@ -200,7 +201,7 @@ function TaxiAdminPage() {
       );
       await refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo aprobar la solicitud.");
+      toast.error(friendlyError(error, "No se pudo aprobar la solicitud."));
     } finally {
       setBusy(false);
     }

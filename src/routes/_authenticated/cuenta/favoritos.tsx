@@ -12,6 +12,7 @@ import {
   type FavoriteEntityKind,
   type FavoriteHydrated,
 } from "@/lib/traveler/traveler-favorites.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cuenta/favoritos")({
   component: FavoritosPage,
@@ -62,7 +63,7 @@ function FavoritosPage() {
         <p className="mt-8 text-sm text-muted-foreground">Cargando…</p>
       ) : error ? (
         <p className="mt-8 text-sm text-destructive">
-          No pudimos cargar tus favoritos: {String((error as Error).message)}
+          No pudimos cargar tus favoritos: {friendlyError(error)}
         </p>
       ) : !data || data.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-border bg-card p-6">

@@ -38,6 +38,7 @@ import {
 } from "@/lib/context-engine";
 import { resolveCanonicalPath } from "@/lib/navigation";
 import { DISCOVERY_ORIGIN } from "@/lib/discovery/seo";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 function humanizeSlug(slug: string): string {
   return slug
@@ -226,7 +227,7 @@ export const Route = createFileRoute("/producto/$slug")({
       crumbs={[{ label: "Catálogo", to: "/oriente-maya" }, { label: "—" }]}
     >
       <p className="text-sm text-muted-foreground">
-        {error instanceof Error ? error.message : String(error)}
+        {friendlyError(error)}
       </p>
     </PublicShell>
   ),

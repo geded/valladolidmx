@@ -22,6 +22,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { uploadStudioMediaViaServer } from "@/lib/experience-builder/studio-media.functions";
 import type { MediaRightsInput } from "@/lib/experience-builder/media-rights";
 import { Edit3, Loader2, Upload } from "lucide-react";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type Row = {
   id: string;
@@ -92,7 +93,7 @@ function BatchToolbar() {
             `Listo: ${r.ok} de ${r.total} descritas · ${r.skipped} ya tenían descripción · ${r.failed} con error`,
           );
         } catch (e) {
-          toast.error(e instanceof Error ? e.message : "Error en lote");
+          toast.error(friendlyError(e, "Error en lote"));
         } finally {
           setLoading(false);
         }
@@ -184,9 +185,7 @@ function AiConceptBatchUpload() {
       window.location.reload();
     } catch (error) {
       toast.error(
-        `Se cargaron ${uploaded} de ${files.length}. ${
-          error instanceof Error ? error.message : "No se pudo completar el lote."
-        }`,
+        `Se cargaron ${uploaded} de ${files.length}. ${friendlyError(error, "No se pudo completar el lote.")}`,
       );
     } finally {
       setUploading(false);

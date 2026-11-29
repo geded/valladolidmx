@@ -126,6 +126,7 @@ import {
   saveMyConciergeContact,
 } from "@/lib/traveler/profile-personal.functions";
 import { Button } from "@/components/ui/button";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cuenta/mi-viaje")({
   validateSearch: (raw: Record<string, unknown>): { vista?: MiViajeVista; focus?: string } => {
@@ -1141,7 +1142,7 @@ function ItinerarioTimeline({
     },
     onError: (e: unknown) =>
       toast.error("Alux no pudo proponer horarios", {
-        description: e instanceof Error ? e.message : "Inténtalo de nuevo.",
+        description: friendlyError(e, "Inténtalo de nuevo."),
       }),
   });
 
@@ -1153,7 +1154,7 @@ function ItinerarioTimeline({
     onSuccess: () => onChanged(),
     onError: (e: unknown) =>
       toast.error("No pudimos guardar la hora", {
-        description: e instanceof Error ? e.message : "Inténtalo de nuevo.",
+        description: friendlyError(e, "Inténtalo de nuevo."),
       }),
   });
 
@@ -1163,7 +1164,7 @@ function ItinerarioTimeline({
     onSuccess: () => onChanged(),
     onError: (e: unknown) =>
       toast.error("No pudimos guardar el nuevo orden", {
-        description: e instanceof Error ? e.message : "Inténtalo de nuevo.",
+        description: friendlyError(e, "Inténtalo de nuevo."),
       }),
   });
 
@@ -1187,7 +1188,7 @@ function ItinerarioTimeline({
     },
     onError: (e: unknown) =>
       toast.error("Alux no pudo optimizar este día", {
-        description: e instanceof Error ? e.message : "Inténtalo de nuevo.",
+        description: friendlyError(e, "Inténtalo de nuevo."),
       }),
   });
 
@@ -1931,7 +1932,7 @@ function PlanMetaEditor({ data, onSaved }: { data: TravelPlanWithItems; onSaved:
     },
     onError: (e) =>
       toast.error("No se pudo actualizar", {
-        description: e instanceof Error ? e.message : undefined,
+        description: friendlyError(e),
       }),
   });
 
@@ -2051,7 +2052,7 @@ function ShareExportSection({
     },
     onError: (e) =>
       toast.error("No se pudo activar el link", {
-        description: e instanceof Error ? e.message : undefined,
+        description: friendlyError(e),
       }),
   });
 
@@ -2063,7 +2064,7 @@ function ShareExportSection({
     },
     onError: (e) =>
       toast.error("No se pudo revocar el link", {
-        description: e instanceof Error ? e.message : undefined,
+        description: friendlyError(e),
       }),
   });
 
@@ -2208,7 +2209,7 @@ function PlanItemsSection({
     },
     onError: (e) =>
       toast.error("No se pudo agregar la nota", {
-        description: e instanceof Error ? e.message : undefined,
+        description: friendlyError(e),
       }),
   });
 
@@ -2313,7 +2314,7 @@ function PlanItemRow({
     },
     onError: (e) =>
       toast.error("No se pudo eliminar", {
-        description: e instanceof Error ? e.message : undefined,
+        description: friendlyError(e),
       }),
   });
 
@@ -2326,7 +2327,7 @@ function PlanItemRow({
     },
     onError: (e) =>
       toast.error("No se pudo actualizar", {
-        description: e instanceof Error ? e.message : undefined,
+        description: friendlyError(e),
       }),
   });
 

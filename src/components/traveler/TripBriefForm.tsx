@@ -60,6 +60,7 @@ import {
   type RentalCarType,
   type TourPreference,
 } from "@/lib/traveler/trip-brief";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const LANGUAGES = ["es", "en", "fr", "de", "it", "pt"] as const;
 
@@ -298,7 +299,7 @@ export function TripBriefForm({
     },
     onError: (e: unknown) =>
       toast.error("No se pudo enviar", {
-        description: e instanceof Error ? e.message : undefined,
+        description: friendlyError(e),
       }),
   });
 

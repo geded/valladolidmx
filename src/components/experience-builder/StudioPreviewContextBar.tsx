@@ -15,6 +15,7 @@ import {
   type PreviewCandidate,
   type TemplatePreviewProvider,
 } from "@/lib/experience-builder/preview-registry";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 const DEMO_SENTINEL = "__demo__";
 
@@ -47,7 +48,7 @@ export function StudioPreviewContextBar<TData>({
         setError(null);
       } catch (e) {
         if (cancelled) return;
-        setError((e as Error).message);
+        setError(friendlyError(e));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -120,7 +121,7 @@ export function StudioPreviewContextBar<TData>({
           void provider
             .loadCandidates()
             .then((list) => setCandidates(list))
-            .catch((e) => setError((e as Error).message))
+            .catch((e) => setError(friendlyError(e)))
             .finally(() => setLoading(false));
         }}
         className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-[11px] font-medium text-foreground hover:bg-accent"

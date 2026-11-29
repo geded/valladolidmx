@@ -21,6 +21,7 @@ import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cms/alux")({
   head: () => ({
@@ -122,7 +123,7 @@ function AluxConsolePage() {
       toast.success("Configuración de Alux actualizada");
       qc.invalidateQueries({ queryKey: ["cms", "alux-settings"] });
     },
-    onError: (e: Error) => toast.error(e.message || "No se pudo guardar"),
+    onError: (e: Error) => toast.error(friendlyError(e, "No se pudo guardar")),
   });
 
   if (isLoading || !form) {

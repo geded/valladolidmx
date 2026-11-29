@@ -31,6 +31,7 @@ import {
 import { notifyAdminBookingPaid } from "@/lib/concierge/booking-admin-notify.functions";
 import { getOrderBooking } from "@/lib/commerce/booking.functions";
 import { getPaymentsReadyPublic } from "@/lib/payments/public-status.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cuenta/checkout/$orderId")({
   head: () => ({ meta: [
@@ -208,7 +209,7 @@ function CheckoutPage() {
         description: "Puedes retomarlo cuando quieras desde tu recorrido.",
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo cancelar");
+      toast.error(friendlyError(err, "No se pudo cancelar"));
     } finally {
       setBusy(false);
     }
@@ -224,7 +225,7 @@ function CheckoutPage() {
         window.location.assign(result.redirectUrl);
       else throw new Error("No se pudo abrir el pago en línea");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo iniciar el pago");
+      toast.error(friendlyError(err, "No se pudo iniciar el pago"));
       setBusy(false);
     }
   }

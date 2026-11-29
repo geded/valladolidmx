@@ -22,6 +22,7 @@ import {
   rememberAuthReturnPath,
   type JourneyStep,
 } from "@/lib/navigation/session-context";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type Mode = "signin" | "signup" | "forgot";
 
@@ -138,7 +139,7 @@ function AuthRoute() {
         setInfo(t("auth.reset_info"));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("auth.unexpected"));
+      setError(friendlyError(err, t("auth.unexpected")));
     } finally {
       setBusy(false);
     }
@@ -170,7 +171,7 @@ function AuthRoute() {
       // If result.redirected → the browser is navigating to Google; leave modal visible.
       // If tokens were returned (popup path) → the auth effect closes the modal and redirects.
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("auth.google_error"));
+      setError(friendlyError(err, t("auth.google_error")));
       setGoogleBusy(false);
     }
   }

@@ -11,6 +11,7 @@ import {
   createConciergeCaseFromTravelPlan,
 } from "@/lib/concierge/concierge.functions";
 import { useProtectedAction } from "@/lib/protected-actions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type Props =
   | { kind: "product"; productId: string; summary?: string; label?: string }
@@ -51,7 +52,7 @@ export function RequestConciergeButton(props: Props) {
       navigate({ to: "/cuenta/concierge/$caseId", params: { caseId } });
     },
     onError: (e) => {
-      setErr(e instanceof Error ? e.message : "No se pudo crear el expediente.");
+      setErr(friendlyError(e, "No se pudo crear el expediente."));
     },
   });
 

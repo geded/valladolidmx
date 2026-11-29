@@ -40,6 +40,7 @@ import {
 import { useProgressiveRegistration } from "@/lib/traveler/anonymous-draft/use-progressive-registration";
 import { evaluateTripEligibility } from "@/lib/traveler/trip-eligibility";
 import { useHidesTravelerSurfaces } from "@/lib/profile-mode/use-profile-mode";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export interface AddToTravelPlanButtonProps {
   kind: TravelItemKind;
@@ -189,7 +190,7 @@ function AddToTravelPlanButtonInner({
       // Rollback visual: la fuente canónica queda intacta.
       setOptimisticDone(null);
       setPhase("error");
-      toast.error(e instanceof Error ? e.message : "Intenta de nuevo.");
+      toast.error(friendlyError(e, "Intenta de nuevo."));
     },
   });
 
@@ -263,7 +264,7 @@ function AddToTravelPlanButtonInner({
     } catch (e) {
       setOptimisticDone(null);
       setPhase("error");
-      toast.error(e instanceof Error ? e.message : "Intenta de nuevo.");
+      toast.error(friendlyError(e, "Intenta de nuevo."));
     } finally {
       anonBusyRef.current = false;
       setAnonBusy(false);
@@ -287,7 +288,7 @@ function AddToTravelPlanButtonInner({
     } catch (e) {
       setOptimisticDone(null);
       setPhase("error");
-      toast.error(e instanceof Error ? e.message : "Intenta de nuevo.");
+      toast.error(friendlyError(e, "Intenta de nuevo."));
     } finally {
       anonBusyRef.current = false;
       setAnonBusy(false);

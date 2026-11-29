@@ -12,6 +12,7 @@ import {
   type SubjectGroup,
   type PeriodSummary,
 } from "@/lib/notifications/iac.functions";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 type Scope = "admin" | "business" | "traveler";
 
@@ -122,7 +123,7 @@ export function ActivityFeedView({ scope, businessId = null, title, description,
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Cargando actividad…</p>
       ) : error ? (
-        <p className="text-sm text-destructive">No se pudo cargar la actividad: {error.message}</p>
+        <p className="text-sm text-destructive">No se pudo cargar la actividad: {friendlyError(error)}</p>
       ) : (
         <>
           <SummarySection items={summaryQuery.data?.items ?? []} />

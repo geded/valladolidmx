@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/lib/toast";
 import { Search, Trash2, Sparkles, Plus, Languages, CheckCircle2, Loader2 } from "lucide-react";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/_authenticated/cms/alux/conocimiento")({
   head: () => ({
@@ -150,7 +151,7 @@ function AluxKnowledgePage() {
       setDraft(EMPTY_DRAFT);
       qc.invalidateQueries({ queryKey: ["alux-knowledge"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const deleteMut = useMutation({
@@ -160,7 +161,7 @@ function AluxKnowledgePage() {
       if (draft.id) setDraft(EMPTY_DRAFT);
       qc.invalidateQueries({ queryKey: ["alux-knowledge"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const searchMut = useMutation({
@@ -174,7 +175,7 @@ function AluxKnowledgePage() {
           similarity: r.similarity,
         })),
       ),
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const translateMut = useMutation({
@@ -186,7 +187,7 @@ function AluxKnowledgePage() {
       toast.success(`Traducción: ${ok} ok${fail ? ` · ${fail} omitidas/fallidas` : ""}`);
       qc.invalidateQueries({ queryKey: ["alux-knowledge-coverage"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const reviewMut = useMutation({
@@ -195,7 +196,7 @@ function AluxKnowledgePage() {
       toast.success("Traducción marcada como revisada.");
       qc.invalidateQueries({ queryKey: ["alux-knowledge-coverage"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e)),
   });
 
   const stats = useMemo(() => {

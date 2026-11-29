@@ -12,6 +12,7 @@ import { ReviewComposer } from "@/components/reviews/ReviewComposer";
 import { resolveBusinessBySlug } from "@/lib/reviews/resolve-business.functions";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { friendlyError } from "@/lib/ui/friendly-error";
 
 export const Route = createFileRoute("/resenar/negocio/$slug")({
   head: () => ({
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/resenar/negocio/$slug")({
     <div className="mx-auto max-w-lg p-6 text-center">
       <p className="text-destructive">No pudimos abrir el formulario de reseña.</p>
       <p className="mt-2 text-sm text-muted-foreground">
-        {error instanceof Error ? error.message : String(error)}
+        {friendlyError(error)}
       </p>
     </div>
   ),
