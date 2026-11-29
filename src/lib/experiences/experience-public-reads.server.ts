@@ -45,6 +45,7 @@ import {
 import { REGION_SCOPE_LABEL } from "@/lib/navigation/category-context";
 import { arrangeListing, dailySeed, meridaIsoDay } from "@/lib/visibility/commercial-slots";
 import { signedUrlMemo } from "@/lib/media/signed-url-memo";
+import { salePriceInMajorUnits } from "@/lib/commerce/experience-admin-rules";
 
 /**
  * Tarjeta del listado de Experiencias: el contrato turístico compartido más
@@ -406,8 +407,13 @@ export async function listExperiencesListing(
         conversionMode: (product.conversion_mode as string | null) ?? null,
         acceptsOnlinePayment: product.accepts_online_payment === true,
         onlineSalePriceAmount:
-          product.direct_sale_enabled === true && product.direct_sale_price_amount != null
-            ? Number(product.direct_sale_price_amount)
+          product.direct_sale_enabled === true
+            ? salePriceInMajorUnits(
+                product.direct_sale_price_amount != null
+                  ? Number(product.direct_sale_price_amount)
+                  : null,
+                null,
+              )
             : null,
         onlineSalePriceCurrency: (product.direct_sale_currency as string | null) ?? null,
         durationMinutes: product.duration_minutes != null ? Number(product.duration_minutes) : null,

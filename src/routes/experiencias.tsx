@@ -78,6 +78,7 @@ function ExperienciasRoute() {
     >
       <ExperiencesListingSurface
         dto={heroDto}
+        theme={tema ?? null}
         attributeAxes={axes}
         attributeValueLabels={valueLabels}
       />

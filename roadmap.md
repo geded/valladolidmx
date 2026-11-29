@@ -1,13 +1,15 @@
 # Roadmap
 
 ## Catálogo de experiencias · 2026-11-29
+- [x] Auditoría pública celular/escritorio y correcciones de producción: precio de venta, enlaces temáticos, filtros, navegación y fichas; sin alterar la plantilla aprobada. 18 pruebas y recorridos en 390/430/834/1440 PASS; typecheck y build OK.
 - [x] Mostrar todas y añadir eliminación administrativa confirmada; conservar demos protegidas y no borrar ventas.
 - [x] Dejar cada experiencia rescatable con edición de textos, fotos, ubicación, atributos, calendario y condiciones de venta hasta poder publicarla.
 - [x] Verificar 24 fichas con «Ver todas», búsqueda limpiada en móvil, ficha real y demo, cancelación sin borrar y accesos a textos/portada/galería; reglas de venta y precio con pruebas automatizadas.
 - [x] Corregir administración: tarjetas móviles, filtros plegables y por destino, editar, archivar/restaurar y nueva experiencia con regreso a la sección.
 - [x] Auditar 20 experiencias/tours: 9 públicas, 4 platillos mal clasificados, 1 demo pública, 3 experiencias reales sin fotos; ninguna página pública rota ni foto dañada en la revisión móvil.
-- [ ] Archivar los 4 platillos de Yerbabuena y/o la caminata DEMO de Izamal: espera selección del Founder; no se borran datos ni ventas.
-- [ ] Completar fotos de Ceremonia Maya y Nado en el Cenote Sagrado y revisar imágenes conceptuales: requiere fotos reales con derechos o selección editorial explícita.
+- [x] Archivar los 4 platillos de Yerbabuena y la caminata DEMO de Izamal: retirados del público sin borrar datos ni ventas; catálogo resultante de 4 experiencias y ficha demo no disponible verificados.
+- [ ] Completar fotos y datos producto por producto: el Founder los irá enviando gradualmente para probar el sistema; subir cada foto autorizada a su experiencia y verificar su ficha.
+- [ ] Eliminar experiencias borrador/demo solicitadas: identificar candidatos y aplicar la protección Demo Pack; el borrado definitivo de datos temporales demo requiere la frase literal de validación del Founder.
 - [ ] Crear nuevas experiencias: espera nombres, empresa operadora, datos y fotos autorizadas; no se inventan precios ni ofertas.
 - [x] Verificar administración en 390/1440, filtro Valladolid, ciclo archivar/restaurar y alta/regreso; 15 pruebas PASS, typecheck y build OK. Catálogo público y plantillas sin cambios.
 

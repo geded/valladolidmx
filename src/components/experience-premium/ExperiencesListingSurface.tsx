@@ -44,6 +44,7 @@ import { resolveExperienceCommerce } from "@/lib/experiences/experience-commerce
 import { cn } from "@/lib/utils";
 import { resolveMediaSource } from "@/lib/media/resolve-source";
 import { CATEGORY_ICON_SLUGS } from "@/lib/omxds/category-icon-registry";
+import { resolveExperienceThemeCategory } from "@/lib/experiences/experience-attributes";
 
 /* El mapa sólo se descarga cuando la vista lo necesita. */
 const LazyInteractiveMap = lazy(() =>
@@ -231,6 +232,8 @@ function durationLabelOf(vm: StoreCardVM, valueLabels: Record<string, string>): 
 
 export interface ExperiencesListingSurfaceProps {
   dto: PublicListingDTO;
+  /** Tema editorial recibido desde los enlaces públicos `?tema=`. */
+  theme?: string | null;
   /** Aviso de superficie de revisión interna (preview noindex). */
   reviewNotice?: string | null;
   /** Ejes de filtro adicionales leídos de `filterAttributes`. */
@@ -242,6 +245,7 @@ export interface ExperiencesListingSurfaceProps {
 
 export function ExperiencesListingSurface({
   dto,
+  theme = null,
   reviewNotice = null,
   attributeAxes = [],
   attributeValueLabels = {},
@@ -250,7 +254,15 @@ export function ExperiencesListingSurface({
   const [party, setParty] = useState<PartyComposition | null>(null);
   const [active, setActive] = useState<FilterSelection>({});
   const [view, setView] = useState<"lista" | "mapa">("lista");
-  const [category, setCategory] = useState<string>(ALL);
+  const [category, setCategory] = useState<string>(() => {
+    if (!theme) return ALL;
+    return (
+      resolveExperienceThemeCategory(
+        theme,
+        (dto.items as readonly StoreCardVM[]).map((item) => item.eyebrow),
+      ) ?? `tema:${slugify(theme)}`
+    );
+  });
   const [destination, setDestination] = useState<string>(ALL);
   const [date, setDate] = useState("");
   const [travelers, setTravelers] = useState("2 personas");
@@ -267,6 +279,19 @@ export function ExperiencesListingSurface({
   /* Los ejes del buscador y de las categorías no se duplican en la barra de
      filtros: un solo control por criterio. */
   const barFacets = facets.filter((facet) => facet.id !== "tipo" && facet.id !== "destino");
+
+  useEffect(() => {
+    if (!theme) {
+      setCategory(ALL);
+      return;
+    }
+    setCategory(
+      resolveExperienceThemeCategory(
+        theme,
+        items.map((item) => item.eyebrow),
+      ) ?? `tema:${slugify(theme)}`,
+    );
+  }, [theme, items]);
 
   useEffect(() => {
     const count = anonymousTrip.trip?.travelerCount;
@@ -382,7 +407,7 @@ export function ExperiencesListingSurface({
   const activeCategorySlug =
     category === ALL
       ? ALL_CATEGORY_SLUG
-      : (categoryItems.find((item) => item.value === category)?.slug ?? ALL_CATEGORY_SLUG);
+      : (categoryItems.find((item) => item.value === category)?.slug ?? "tema-sin-resultados");
 
   /* Mapa: sólo coordenadas reales guardadas en el CMS. */
   const located = filtered.filter((card) => card.coordinates);

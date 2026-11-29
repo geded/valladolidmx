@@ -4,6 +4,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { resolveExperienceCommerce } from "../../src/lib/experiences/experience-commerce";
+import { resolveExperienceThemeCategory } from "../../src/lib/experiences/experience-attributes";
 
 describe("resolveExperienceCommerce", () => {
   test("Reservar exige el contrato operativo completo de venta directa", () => {
@@ -69,6 +70,14 @@ describe("resolveExperienceCommerce", () => {
     expect(decision.capability).toBe("information_only");
     expect(decision.contactLabel).toBeNull();
     expect(decision.priceLabel).toBeNull();
+  });
+
+  test("los enlaces cenotes, cultura y gastronomía seleccionan su categoría real", () => {
+    const labels = ["Cenotes y naturaleza", "Cultura y patrimonio", "Gastronomía", "Experiencia"];
+    expect(resolveExperienceThemeCategory("cenotes", labels)).toBe("Cenotes y naturaleza");
+    expect(resolveExperienceThemeCategory("cultura", labels)).toBe("Cultura y patrimonio");
+    expect(resolveExperienceThemeCategory("gastronomia", labels)).toBe("Gastronomía");
+    expect(resolveExperienceThemeCategory("aventura", labels)).toBeNull();
   });
 
   test("Agregar a Mi Viaje es independiente de la capacidad comercial", () => {
