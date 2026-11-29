@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { friendlyError } from "./friendly-error";
+import { friendlyError } from "../../src/lib/ui/friendly-error";
 
 describe("friendlyError", () => {
   it("keeps a message already written for people", () => {
