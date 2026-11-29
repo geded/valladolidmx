@@ -13,7 +13,7 @@ import { portalErrorMessage, portalStatusLabel } from "@/lib/portal/error-messag
  * vía has_business_access (Plan 14.30 §5.3).
  */
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,6 +24,7 @@ import { listMyTableBookingShortcuts } from "@/lib/commerce/table-booking.functi
 import { activeTableBookingShortcut } from "@/lib/commerce/table-booking";
 import { contributeNavItem, removeNavItem } from "@/lib/workspace/navigation-registry";
 import { PORTAL_TABLE_BOOKING_NAV_ITEM } from "@/lib/workspace/definitions";
+import { resolveActivePortalBusiness } from "@/lib/portal/active-business";
 
 const STORAGE_KEY = "valladolidmx.portal.activeBusinessId";
 
@@ -49,6 +50,8 @@ export const Route = createFileRoute("/_authenticated/portal")({
 
 function PortalLayout() {
   const { user } = useAuth();
+  const { businessId: detailBusinessId } = useParams({ strict: false });
+  const navigate = useNavigate();
   const fetchBusinesses = useServerFn(listMyBusinesses);
   const fetchTableShortcuts = useServerFn(listMyTableBookingShortcuts);
   const [, setNavigationRevision] = useState(0);
@@ -68,7 +71,7 @@ function PortalLayout() {
   const [activeBusinessId, setActiveBusinessIdState] = useState<string | null>(null);
   const { data: tableShortcuts = [] } = useQuery({
     queryKey: ["portal", "table-booking-shortcuts", [activeBusinessId]],
-    queryFn: () => fetchTableShortcuts({ data: { businessIds: [activeBusinessId!] } }),
+    queryFn: () => fetchTableShortcuts({ data: { businessIds: activeBusinessId ? [activeBusinessId] : [] } }),
     enabled: Boolean(user?.id && activeBusinessId),
     staleTime: 30_000,
     refetchInterval: 60_000,
@@ -91,18 +94,17 @@ function PortalLayout() {
     if (stored) setActiveBusinessIdState(stored);
   }, []);
 
-  // Reconciliar: si la empresa activa no está en la lista, elegir la primera.
+  // El detalle y el selector representan la misma empresa. Los permisos
+  // siguen procediendo de la lista autorizada y de cada lectura del servidor.
   useEffect(() => {
     if (!businesses.length) return;
-    const stillAccessible = businesses.some((b) => b.business_id === activeBusinessId);
-    if (!stillAccessible) {
-      const next = businesses[0].business_id;
+    const next = resolveActivePortalBusiness(businesses, activeBusinessId, detailBusinessId);
+    if (next && next !== activeBusinessId) {
+      window.localStorage.setItem(STORAGE_KEY, next);
       setActiveBusinessIdState(next);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(STORAGE_KEY, next);
-      }
+      window.dispatchEvent(new CustomEvent("portal:active-business-changed", { detail: next }));
     }
-  }, [businesses, activeBusinessId]);
+  }, [businesses, activeBusinessId, detailBusinessId]);
 
   useEffect(() => {
     const h = (e: Event) => {
@@ -114,6 +116,12 @@ function PortalLayout() {
   }, []);
 
   const setActiveBusinessId = (id: string) => {
+    if (!businesses.some((b) => b.business_id === id)) return;
+    // En un detalle, cambiar el selector cambia también la empresa de la URL.
+    if (detailBusinessId && detailBusinessId !== id) {
+      void navigate({ to: "/portal/empresas/$businessId", params: { businessId: id } });
+      return;
+    }
     const previous = activeBusinessId;
     setActiveBusinessIdState(id);
     if (typeof window !== "undefined") {
@@ -164,7 +172,9 @@ function PortalLayout() {
           activeBusiness={activeBusiness}
           onChange={setActiveBusinessId}
         />
-        <Outlet />
+        {/* Reiniciar sólo el panel de la empresa: algunos paneles leen la
+            selección al montar; el Workspace y su navegación se conservan. */}
+        <Outlet key={activeBusinessId} />
       </WorkspaceShell>
     </WorkspaceProvider>
   );

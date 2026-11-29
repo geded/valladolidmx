@@ -1,4 +1,4 @@
-import { portalErrorMessage } from "@/lib/portal/error-messages";
+import { portalErrorMessage, portalStatusLabel } from "@/lib/portal/error-messages";
 /**
  * /portal/empresas/$businessId — Vista de detalle por empresa
  * (administración): configuración comercial, paquetes de visibilidad
@@ -73,7 +73,7 @@ function BusinessDetailPage() {
         </p>
         <h1 className="mt-2 text-3xl font-semibold">{data.business.display_name}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          /{data.business.slug} · {data.business.status}
+          /{data.business.slug} · {portalStatusLabel(data.business.status)}
           {data.business.verified ? " · verificada" : ""}
         </p>
       </header>
