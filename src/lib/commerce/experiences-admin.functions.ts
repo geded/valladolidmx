@@ -1,20 +1,16 @@
 /**
- * commerce/experiences-admin.functions.ts
- *
- * Paso 3 del plan "Experiencias: la sección que vende en línea".
- *
- * Vista comercial de Administración sobre los productos vendibles
- * (experiencia, tour, evento, transporte, servicio, artesanal).
- * NO duplica el editor editorial de `/cms/productos`: sólo lee y resume
- * el estado comercial (publicación, venta en línea, precio, comisión,
- * duración, cupo, ventas del periodo, solicitudes).
- *
- * Autorización: requireSupabaseAuth + rol admin / super_admin / editor.
+ * Catálogo comercial de experiencias y productos vendibles.
+ * Reúne publicación, contenido mínimo, venta, calendario y resultados sin
+ * sustituir al editor editorial ni crear otra fuente de verdad.
  */
 import { createServerFn } from "@tanstack/react-start";
-import { accentInsensitiveOr } from "@/lib/cms/accent-search";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { accentInsensitiveOr } from "@/lib/cms/accent-search";
+import {
+  canDeleteExperience,
+  experienceSaleBlockers,
+} from "@/lib/commerce/experience-admin-rules";
 
 export const SELLABLE_PRODUCT_TYPES = [
   "experiencia",
@@ -32,17 +28,38 @@ type RpcClient = {
   ) => Promise<{ data: boolean | null; error: { message: string } | null }>;
 };
 
-async function assertStaff(context: { supabase: unknown; userId: string }): Promise<void> {
+async function assertRoles(
+  context: { supabase: unknown; userId: string },
+  roles: readonly ("super_admin" | "admin" | "editor")[],
+): Promise<void> {
   const client = context.supabase as unknown as RpcClient;
-  const rpc: RpcClient["rpc"] = (fn, args) => client.rpc(fn, args);
-  const roles = ["super_admin", "admin", "editor"] as const;
   const results = await Promise.all(
-    roles.map((role) => rpc("has_role", { _user_id: context.userId, _role: role })),
+    roles.map((role) => client.rpc("has_role", { _user_id: context.userId, _role: role })),
   );
-  for (const r of results) {
-    if (r.error) throw new Error(`role_check_failed: ${r.error.message}`);
+  for (const result of results) {
+    if (result.error) throw new Error(`role_check_failed: ${result.error.message}`);
   }
-  if (!results.some((r) => r.data)) throw new Error("forbidden");
+  if (!results.some((result) => result.data)) throw new Error("forbidden");
+}
+
+async function assertStaff(context: { supabase: unknown; userId: string }): Promise<void> {
+  await assertRoles(context, ["super_admin", "admin", "editor"]);
+}
+
+async function assertAdmin(context: { supabase: unknown; userId: string }): Promise<void> {
+  await assertRoles(context, ["super_admin", "admin"]);
+}
+
+export interface CommerceExperienceFilters {
+  destinationId?: string | null;
+  businessId?: string | null;
+  productType?: string | null;
+  status?: string | null;
+  sellable?: "all" | "sellable" | "not_sellable";
+  search?: string | null;
+  salesFrom?: string | null;
+  limit?: number;
+  offset?: number;
 }
 
 export interface CommerceExperienceRow {
@@ -63,35 +80,54 @@ export interface CommerceExperienceRow {
   direct_sale_commission_bps: number | null;
   direct_sale_min_lead_hours: number | null;
   direct_sale_max_quantity: number | null;
+  direct_sale_stock: number | null;
+  is_demo_seed: boolean;
   duration_minutes: number | null;
   capacity: number | null;
   requires_availability: boolean;
   updated_at: string;
-  /** Avisos que impiden vender o que faltan por resolver. */
+  photo_count: number;
+  upcoming_count: number;
   warnings: string[];
-  /** Reservaciones pagadas en el periodo consultado. */
   sold_orders: number;
   sold_amount: number;
 }
 
 type RawRow = Record<string, unknown>;
 
-function buildWarnings(r: RawRow, business: RawRow | null): string[] {
+function buildWarnings(row: {
+  status: string;
+  product_type: string;
+  direct_sale_price_amount: number | null;
+  price_amount: number | null;
+  commission: number | null;
+  cancellation: string | null;
+  duration_minutes: number | null;
+  capacity: number | null;
+  max_quantity: number | null;
+  photoCount: number;
+  upcomingCount: number;
+  destinationId: string | null;
+  business: RawRow | null;
+}): string[] {
   const out: string[] = [];
-  const enabled = Boolean(r.direct_sale_enabled);
-  const price = r.direct_sale_price_amount as number | null;
-  const type = r.product_type as string;
-
-  if (r.status !== "published") out.push("Ficha sin publicar");
-  if (!business) out.push("Sin empresa asociada");
-  else if (!business.destination_id) out.push("Empresa sin destino");
-
-  if (enabled) {
-    if (!price || price <= 0) out.push("Sin precio de venta");
-    if (r.direct_sale_commission_bps == null) out.push("Sin comisión definida");
-    if (!r.direct_sale_cancellation_policy) out.push("Sin política de cancelación");
-    if (type !== "artesanal" && !r.duration_minutes) out.push("Sin duración");
-    if (type !== "artesanal" && !r.capacity) out.push("Sin cupo por salida");
+  if (row.status !== "published") out.push("Ficha sin publicar");
+  if (!row.business) out.push("Sin empresa asociada");
+  else if (!row.destinationId) out.push("Empresa sin destino");
+  if (row.photoCount < 1) out.push("Sin fotos aprobadas");
+  const price = row.direct_sale_price_amount ?? row.price_amount;
+  if (!price || price <= 0) out.push("Sin precio de venta");
+  if (row.commission == null) out.push("Sin comisión definida");
+  if (!row.cancellation) out.push("Sin política de cancelación");
+  if (row.product_type !== "artesanal" && !(Number(row.duration_minutes) > 0)) {
+    out.push("Sin duración");
+  }
+  if (row.product_type !== "artesanal" && !(Number(row.capacity) > 0)) {
+    out.push("Sin cupo por salida");
+  }
+  if (!(Number(row.max_quantity) > 0)) out.push("Sin cupo por reserva");
+  if (row.status === "published" && row.product_type !== "artesanal" && row.upcomingCount === 0) {
+    out.push("Sin horario de referencia");
   }
   return out;
 }
@@ -102,10 +138,8 @@ const ListInput = z
     businessId: z.string().uuid().nullable().optional(),
     productType: z.string().trim().max(40).nullable().optional(),
     status: z.string().trim().max(40).nullable().optional(),
-    /** all = todos · sellable = con venta en línea · not_sellable = sin venta en línea */
     sellable: z.enum(["all", "sellable", "not_sellable"]).default("all"),
     search: z.string().trim().max(120).nullable().optional(),
-    /** Ventana para contar ventas; por defecto los últimos 30 días. */
     salesFrom: z.string().datetime().nullable().optional(),
     limit: z.number().int().min(1).max(200).default(50),
     offset: z.number().int().min(0).default(0),
@@ -126,7 +160,6 @@ export const listCommerceExperiences = createServerFn({ method: "POST" })
       offset: number;
     }> => {
       await assertStaff(context);
-
       let query = context.supabase
         .from("products")
         .select(
@@ -134,7 +167,7 @@ export const listCommerceExperiences = createServerFn({ method: "POST" })
            price_amount, price_currency, duration_minutes, capacity, requires_availability,
            direct_sale_enabled, direct_sale_price_amount, direct_sale_currency,
            direct_sale_commission_bps, direct_sale_min_lead_hours, direct_sale_max_quantity,
-           direct_sale_cancellation_policy, updated_at,
+           direct_sale_cancellation_policy, direct_sale_stock, is_demo_seed, updated_at,
            business:businesses!inner(id, display_name, legal_name, destination_id)`,
           { count: "exact" },
         )
@@ -143,98 +176,139 @@ export const listCommerceExperiences = createServerFn({ method: "POST" })
         .order("updated_at", { ascending: false })
         .range(data.offset, data.offset + data.limit - 1);
 
-      if (data.destinationId) {
-        query = query.eq("business.destination_id", data.destinationId);
-      }
+      if (data.destinationId) query = query.eq("business.destination_id", data.destinationId);
       if (data.businessId) query = query.eq("business_id", data.businessId);
-      if (data.productType)
+      if (data.productType) {
         query = query.eq(
           "product_type",
           data.productType as (typeof SELLABLE_PRODUCT_TYPES)[number],
         );
-      if (data.status)
+      }
+      if (data.status) {
         query = query.eq(
           "status",
           data.status as "draft" | "in_review" | "approved" | "published" | "archived",
         );
+      }
       if (data.sellable === "sellable") query = query.eq("direct_sale_enabled", true);
       if (data.sellable === "not_sellable") query = query.eq("direct_sale_enabled", false);
       if (data.search) {
-        const f = accentInsensitiveOr(["name", "slug"], data.search);
-        if (f) query = query.or(f);
+        const filter = accentInsensitiveOr(["name", "slug"], data.search);
+        if (filter) query = query.or(filter);
       }
 
       const { data: rows, error, count } = await query;
       if (error) throw new Error(error.message);
-
       const raw = (rows ?? []) as unknown as RawRow[];
-      const productIds = raw.map((r) => r.id as string);
+      const productIds = raw.map((row) => row.id as string);
 
-      // Ventas pagadas del periodo por producto.
       const since = data.salesFrom ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
       const sales = new Map<string, { orders: number; amount: number }>();
+      const photosByProduct = new Map<string, number>();
+      const upcomingByProduct = new Map<string, number>();
       if (productIds.length > 0) {
-        const { data: items } = await context.supabase
-          .from("concierge_order_items")
-          .select("entity_id, subtotal_amount, order:concierge_orders!inner(status, paid_at)")
-          .eq("entity_kind", "product")
-          .in("entity_id", productIds)
-          .not("order.paid_at", "is", null)
-          .gte("order.paid_at", since);
+        const [itemsResult, mediaResult, departuresResult] = await Promise.all([
+          context.supabase
+            .from("concierge_order_items")
+            .select("entity_id, subtotal_amount, order:concierge_orders!inner(status, paid_at)")
+            .eq("entity_kind", "product")
+            .in("entity_id", productIds)
+            .not("order.paid_at", "is", null)
+            .gte("order.paid_at", since),
+          context.supabase
+            .from("product_media")
+            .select("product_id, media_asset:media_assets(review_state)")
+            .in("product_id", productIds),
+          context.supabase
+            .from("commerce_departures")
+            .select("product_id, starts_at, status")
+            .in("product_id", productIds)
+            .eq("status", "scheduled")
+            .gte("starts_at", new Date().toISOString())
+            .limit(5000),
+        ]);
+        if (itemsResult.error) throw new Error(itemsResult.error.message);
+        if (mediaResult.error) throw new Error(mediaResult.error.message);
+        if (departuresResult.error) throw new Error(departuresResult.error.message);
 
-        for (const item of (items ?? []) as unknown as RawRow[]) {
+        for (const item of (itemsResult.data ?? []) as unknown as RawRow[]) {
           const key = item.entity_id as string;
-          const prev = sales.get(key) ?? { orders: 0, amount: 0 };
+          const previous = sales.get(key) ?? { orders: 0, amount: 0 };
           sales.set(key, {
-            orders: prev.orders + 1,
-            amount: prev.amount + ((item.subtotal_amount as number | null) ?? 0),
+            orders: previous.orders + 1,
+            amount: previous.amount + ((item.subtotal_amount as number | null) ?? 0),
           });
+        }
+        for (const media of (mediaResult.data ?? []) as unknown as RawRow[]) {
+          const asset = (media.media_asset as RawRow | null) ?? null;
+          if (asset?.review_state !== "approved") continue;
+          const productId = media.product_id as string;
+          photosByProduct.set(productId, (photosByProduct.get(productId) ?? 0) + 1);
+        }
+        for (const departure of departuresResult.data ?? []) {
+          upcomingByProduct.set(
+            departure.product_id,
+            (upcomingByProduct.get(departure.product_id) ?? 0) + 1,
+          );
         }
       }
 
-      const mapped: CommerceExperienceRow[] = raw.map((r) => {
-        const business = (r.business as RawRow | null) ?? null;
-        const s = sales.get(r.id as string);
+      const mapped: CommerceExperienceRow[] = raw.map((row) => {
+        const business = (row.business as RawRow | null) ?? null;
+        const sale = sales.get(row.id as string);
+        const photoCount = photosByProduct.get(row.id as string) ?? 0;
+        const upcomingCount = upcomingByProduct.get(row.id as string) ?? 0;
+        const destinationId = business ? ((business.destination_id as string | null) ?? null) : null;
         return {
-          id: r.id as string,
-          slug: r.slug as string,
-          name: r.name as string,
-          product_type: r.product_type as string,
-          status: r.status as string,
-          business_id: r.business_id as string,
+          id: row.id as string,
+          slug: row.slug as string,
+          name: row.name as string,
+          product_type: row.product_type as string,
+          status: row.status as string,
+          business_id: row.business_id as string,
           business_name: business
             ? ((business.display_name as string | null) ?? (business.legal_name as string | null))
             : null,
-          destination_id: business ? ((business.destination_id as string | null) ?? null) : null,
-          conversion_mode: r.conversion_mode as string,
-          price_amount: (r.price_amount as number | null) ?? null,
-          price_currency: (r.price_currency as string) ?? "MXN",
-          direct_sale_enabled: Boolean(r.direct_sale_enabled),
-          direct_sale_price_amount: (r.direct_sale_price_amount as number | null) ?? null,
-          direct_sale_currency: (r.direct_sale_currency as string | null) ?? "MXN",
-          direct_sale_commission_bps: (r.direct_sale_commission_bps as number | null) ?? null,
-          direct_sale_min_lead_hours: (r.direct_sale_min_lead_hours as number | null) ?? null,
-          direct_sale_max_quantity: (r.direct_sale_max_quantity as number | null) ?? null,
-          duration_minutes: (r.duration_minutes as number | null) ?? null,
-          capacity: (r.capacity as number | null) ?? null,
-          requires_availability: Boolean(r.requires_availability),
-          updated_at: r.updated_at as string,
-          warnings: buildWarnings(r, business),
-          sold_orders: s?.orders ?? 0,
-          sold_amount: s?.amount ?? 0,
+          destination_id: destinationId,
+          conversion_mode: row.conversion_mode as string,
+          price_amount: (row.price_amount as number | null) ?? null,
+          price_currency: (row.price_currency as string) ?? "MXN",
+          direct_sale_enabled: Boolean(row.direct_sale_enabled),
+          direct_sale_price_amount: (row.direct_sale_price_amount as number | null) ?? null,
+          direct_sale_currency: (row.direct_sale_currency as string | null) ?? "MXN",
+          direct_sale_commission_bps: (row.direct_sale_commission_bps as number | null) ?? null,
+          direct_sale_min_lead_hours: (row.direct_sale_min_lead_hours as number | null) ?? null,
+          direct_sale_max_quantity: (row.direct_sale_max_quantity as number | null) ?? null,
+          direct_sale_stock: (row.direct_sale_stock as number | null) ?? null,
+          is_demo_seed: Boolean(row.is_demo_seed),
+          duration_minutes: (row.duration_minutes as number | null) ?? null,
+          capacity: (row.capacity as number | null) ?? null,
+          requires_availability: Boolean(row.requires_availability),
+          updated_at: row.updated_at as string,
+          photo_count: photoCount,
+          upcoming_count: upcomingCount,
+          warnings: buildWarnings({
+            status: row.status as string,
+            product_type: row.product_type as string,
+            direct_sale_price_amount: (row.direct_sale_price_amount as number | null) ?? null,
+            price_amount: (row.price_amount as number | null) ?? null,
+            commission: (row.direct_sale_commission_bps as number | null) ?? null,
+            cancellation: (row.direct_sale_cancellation_policy as string | null) ?? null,
+            duration_minutes: (row.duration_minutes as number | null) ?? null,
+            capacity: (row.capacity as number | null) ?? null,
+            max_quantity: (row.direct_sale_max_quantity as number | null) ?? null,
+            photoCount,
+            upcomingCount,
+            destinationId,
+            business,
+          }),
+          sold_orders: sale?.orders ?? 0,
+          sold_amount: sale?.amount ?? 0,
         };
       });
-
-      return {
-        rows: mapped,
-        total: count ?? mapped.length,
-        limit: data.limit,
-        offset: data.offset,
-      };
+      return { rows: mapped, total: count ?? mapped.length, limit: data.limit, offset: data.offset };
     },
   );
-
-// ------------------------ ficha ------------------------
 
 export interface CommerceExperienceDetail extends CommerceExperienceRow {
   description: string | null;
@@ -243,6 +317,10 @@ export interface CommerceExperienceDetail extends CommerceExperienceRow {
   direct_sale_terms: string | null;
   accepts_online_payment: boolean;
   published_at: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  approved_photo_count: number;
+  public_photo_count: number;
   recent_orders: Array<{
     order_id: string;
     folio: string | null;
@@ -260,38 +338,65 @@ export const getCommerceExperience = createServerFn({ method: "POST" })
   .inputValidator((raw) => z.object({ productId: z.string().uuid() }).parse(raw))
   .handler(async ({ data, context }): Promise<CommerceExperienceDetail> => {
     await assertStaff(context);
-
     const { data: row, error } = await context.supabase
       .from("products")
       .select(
         `id, slug, name, product_type, status, business_id, conversion_mode, description, tagline,
          price_amount, price_currency, duration_minutes, capacity, requires_availability,
-         accepts_online_payment, published_at, updated_at,
+         accepts_online_payment, published_at, updated_at, is_demo_seed,
          direct_sale_enabled, direct_sale_price_amount, direct_sale_currency,
          direct_sale_commission_bps, direct_sale_min_lead_hours, direct_sale_max_quantity,
-         direct_sale_cancellation_policy, direct_sale_terms,
-         business:businesses(id, display_name, legal_name, destination_id)`,
+         direct_sale_cancellation_policy, direct_sale_terms, direct_sale_stock,
+         business:businesses(id, display_name, legal_name, destination_id),
+         location:business_locations(latitude, longitude)`,
       )
       .eq("id", data.productId)
+      .is("deleted_at", null)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!row) throw new Error("not_found");
+    const raw = row as unknown as RawRow;
+    const business = (raw.business as RawRow | null) ?? null;
+    let location = (raw.location as RawRow | null) ?? null;
+    if (!location && raw.business_id) {
+      const { data: inherited, error: locationError } = await context.supabase
+        .from("business_locations")
+        .select("latitude, longitude")
+        .eq("business_id", raw.business_id as string)
+        .eq("is_primary", true)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (locationError) throw new Error(locationError.message);
+      location = (inherited as RawRow | null) ?? null;
+    }
 
-    const r = row as unknown as RawRow;
-    const business = (r.business as RawRow | null) ?? null;
+    const [itemsResult, mediaResult, departuresResult] = await Promise.all([
+      context.supabase
+        .from("concierge_order_items")
+        .select(
+          `quantity, subtotal_amount, currency, scheduled_for,
+           order:concierge_orders!inner(id, folio, status, paid_at)`,
+        )
+        .eq("entity_kind", "product")
+        .eq("entity_id", data.productId)
+        .order("created_at", { ascending: false })
+        .limit(20),
+      context.supabase
+        .from("product_media")
+        .select("media_asset:media_assets(review_state)")
+        .eq("product_id", data.productId),
+      context.supabase
+        .from("commerce_departures")
+        .select("starts_at")
+        .eq("product_id", data.productId)
+        .eq("status", "scheduled")
+        .gte("starts_at", new Date().toISOString()),
+    ]);
+    if (itemsResult.error) throw new Error(itemsResult.error.message);
+    if (mediaResult.error) throw new Error(mediaResult.error.message);
+    if (departuresResult.error) throw new Error(departuresResult.error.message);
 
-    const { data: items } = await context.supabase
-      .from("concierge_order_items")
-      .select(
-        `quantity, subtotal_amount, currency, scheduled_for,
-         order:concierge_orders!inner(id, folio, status, paid_at)`,
-      )
-      .eq("entity_kind", "product")
-      .eq("entity_id", data.productId)
-      .order("created_at", { ascending: false })
-      .limit(20);
-
-    const recent = ((items ?? []) as unknown as RawRow[]).map((item) => {
+    const recent = ((itemsResult.data ?? []) as unknown as RawRow[]).map((item) => {
       const order = (item.order as RawRow | null) ?? {};
       return {
         order_id: (order.id as string) ?? "",
@@ -304,42 +409,215 @@ export const getCommerceExperience = createServerFn({ method: "POST" })
         scheduled_for: (item.scheduled_for as string | null) ?? null,
       };
     });
-
-    const paid = recent.filter((o) => o.paid_at);
+    const paid = recent.filter((order) => order.paid_at);
+    const mediaRows = (mediaResult.data ?? []) as unknown as RawRow[];
+    const approvedPhotoCount = mediaRows.filter((media) => {
+      const asset = (media.media_asset as RawRow | null) ?? null;
+      return asset?.review_state === "approved";
+    }).length;
+    const upcomingCount = departuresResult.data?.length ?? 0;
+    const destinationId = business ? ((business.destination_id as string | null) ?? null) : null;
 
     return {
-      id: r.id as string,
-      slug: r.slug as string,
-      name: r.name as string,
-      product_type: r.product_type as string,
-      status: r.status as string,
-      business_id: r.business_id as string,
+      id: raw.id as string,
+      slug: raw.slug as string,
+      name: raw.name as string,
+      product_type: raw.product_type as string,
+      status: raw.status as string,
+      business_id: raw.business_id as string,
       business_name: business
         ? ((business.display_name as string | null) ?? (business.legal_name as string | null))
         : null,
-      destination_id: business ? ((business.destination_id as string | null) ?? null) : null,
-      conversion_mode: r.conversion_mode as string,
-      price_amount: (r.price_amount as number | null) ?? null,
-      price_currency: (r.price_currency as string) ?? "MXN",
-      direct_sale_enabled: Boolean(r.direct_sale_enabled),
-      direct_sale_price_amount: (r.direct_sale_price_amount as number | null) ?? null,
-      direct_sale_currency: (r.direct_sale_currency as string | null) ?? "MXN",
-      direct_sale_commission_bps: (r.direct_sale_commission_bps as number | null) ?? null,
-      direct_sale_min_lead_hours: (r.direct_sale_min_lead_hours as number | null) ?? null,
-      direct_sale_max_quantity: (r.direct_sale_max_quantity as number | null) ?? null,
-      duration_minutes: (r.duration_minutes as number | null) ?? null,
-      capacity: (r.capacity as number | null) ?? null,
-      requires_availability: Boolean(r.requires_availability),
-      updated_at: r.updated_at as string,
-      warnings: buildWarnings(r, business),
+      destination_id: destinationId,
+      conversion_mode: raw.conversion_mode as string,
+      price_amount: (raw.price_amount as number | null) ?? null,
+      price_currency: (raw.price_currency as string) ?? "MXN",
+      direct_sale_enabled: Boolean(raw.direct_sale_enabled),
+      direct_sale_price_amount: (raw.direct_sale_price_amount as number | null) ?? null,
+      direct_sale_currency: (raw.direct_sale_currency as string | null) ?? "MXN",
+      direct_sale_commission_bps: (raw.direct_sale_commission_bps as number | null) ?? null,
+      direct_sale_min_lead_hours: (raw.direct_sale_min_lead_hours as number | null) ?? null,
+      direct_sale_max_quantity: (raw.direct_sale_max_quantity as number | null) ?? null,
+      direct_sale_stock: (raw.direct_sale_stock as number | null) ?? null,
+      is_demo_seed: Boolean(raw.is_demo_seed),
+      duration_minutes: (raw.duration_minutes as number | null) ?? null,
+      capacity: (raw.capacity as number | null) ?? null,
+      requires_availability: Boolean(raw.requires_availability),
+      updated_at: raw.updated_at as string,
+      photo_count: approvedPhotoCount,
+      upcoming_count: upcomingCount,
+      warnings: buildWarnings({
+        status: raw.status as string,
+        product_type: raw.product_type as string,
+        direct_sale_price_amount: (raw.direct_sale_price_amount as number | null) ?? null,
+        price_amount: (raw.price_amount as number | null) ?? null,
+        commission: (raw.direct_sale_commission_bps as number | null) ?? null,
+        cancellation: (raw.direct_sale_cancellation_policy as string | null) ?? null,
+        duration_minutes: (raw.duration_minutes as number | null) ?? null,
+        capacity: (raw.capacity as number | null) ?? null,
+        max_quantity: (raw.direct_sale_max_quantity as number | null) ?? null,
+        photoCount: approvedPhotoCount,
+        upcomingCount,
+        destinationId,
+        business,
+      }),
       sold_orders: paid.length,
-      sold_amount: paid.reduce((acc, o) => acc + o.subtotal_amount, 0),
-      description: (r.description as string | null) ?? null,
-      tagline: (r.tagline as string | null) ?? null,
-      direct_sale_cancellation_policy: (r.direct_sale_cancellation_policy as string | null) ?? null,
-      direct_sale_terms: (r.direct_sale_terms as string | null) ?? null,
-      accepts_online_payment: Boolean(r.accepts_online_payment),
-      published_at: (r.published_at as string | null) ?? null,
+      sold_amount: paid.reduce((total, order) => total + order.subtotal_amount, 0),
+      description: (raw.description as string | null) ?? null,
+      tagline: (raw.tagline as string | null) ?? null,
+      direct_sale_cancellation_policy: (raw.direct_sale_cancellation_policy as string | null) ?? null,
+      direct_sale_terms: (raw.direct_sale_terms as string | null) ?? null,
+      accepts_online_payment: Boolean(raw.accepts_online_payment),
+      published_at: (raw.published_at as string | null) ?? null,
+      latitude: location ? (location.latitude as number | null) : null,
+      longitude: location ? (location.longitude as number | null) : null,
+      approved_photo_count: approvedPhotoCount,
+      public_photo_count: mediaRows.length,
       recent_orders: recent,
     };
+  });
+
+export const archiveCommerceExperience = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw) => z.object({ productId: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    await assertStaff(context);
+    const { error } = await context.supabase.rpc("archive_business_product", {
+      _product_id: data.productId,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+const SaleInput = z.object({
+  productId: z.string().uuid(),
+  enabled: z.boolean(),
+  priceAmount: z.number().int().nonnegative().nullable(),
+  currency: z.enum(["MXN", "USD", "EUR"]),
+  commissionBps: z.number().int().min(0).max(10000).nullable(),
+  minLeadHours: z.number().int().min(0).nullable(),
+  maxQuantity: z.number().int().positive().nullable(),
+  cancellationPolicy: z.string().trim().max(4000).nullable(),
+  terms: z.string().trim().max(4000).nullable(),
+});
+
+/** Guarda condiciones y, al autorizar, conecta también el contrato público de reserva. */
+export const saveCommerceExperienceSale = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw) => SaleInput.parse(raw))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: product, error: productError } = await context.supabase
+      .from("products")
+      .select(
+        `id, status, business_id, product_type, duration_minutes, capacity,
+         location:business_locations(latitude, longitude)`,
+      )
+      .eq("id", data.productId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (productError) throw new Error(productError.message);
+    if (!product) throw new Error("not_found");
+
+    const { data: mediaRows, error: mediaError } = await context.supabase
+      .from("product_media")
+      .select("media_asset:media_assets(review_state)")
+      .eq("product_id", data.productId);
+    if (mediaError) throw new Error(mediaError.message);
+    const photoCount = ((mediaRows ?? []) as unknown as RawRow[]).filter((media) => {
+      const asset = (media.media_asset as RawRow | null) ?? null;
+      return asset?.review_state === "approved";
+    }).length;
+
+    let hasLocation = product.location != null;
+    if (data.enabled && !hasLocation) {
+      const { data: inherited, error: locationError } = await context.supabase
+        .from("business_locations")
+        .select("id")
+        .eq("business_id", product.business_id)
+        .eq("is_primary", true)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (locationError) throw new Error(locationError.message);
+      hasLocation = inherited != null;
+    }
+
+    if (data.enabled) {
+      const blockers = experienceSaleBlockers({
+        status: product.status,
+        businessId: product.business_id,
+        productType: product.product_type,
+        durationMinutes: product.duration_minutes,
+        capacity: product.capacity,
+        photoCount: photoCount ?? 0,
+        hasLocation,
+        priceAmount: data.priceAmount,
+        commissionBps: data.commissionBps,
+        cancellationPolicy: data.cancellationPolicy ?? "",
+        maxQuantity: data.maxQuantity,
+      });
+      if (blockers.length > 0) throw new Error("experience_sale_incomplete");
+
+      const { error: contractError } = await context.supabase
+        .from("products")
+        .update({
+          conversion_mode: "reservar_en_linea",
+          accepts_online_payment: true,
+          requires_availability: true,
+        })
+        .eq("id", data.productId);
+      if (contractError) throw new Error(contractError.message);
+    }
+
+    const { error } = await context.supabase.rpc("update_product_direct_sale_settings", {
+      _product_id: data.productId,
+      _enabled: data.enabled,
+      _price_amount: data.priceAmount ?? undefined,
+      _currency: data.currency,
+      _commission_bps: data.commissionBps ?? undefined,
+      _cancellation_policy: data.cancellationPolicy ?? undefined,
+      _terms: data.terms ?? undefined,
+      _min_lead_hours: data.minLeadHours ?? undefined,
+      _max_quantity: data.maxQuantity ?? undefined,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+/** Eliminación administrativa lógica: conserva ventas y auditoría, pero sale del catálogo. */
+export const deleteCommerceExperience = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw) => z.object({ productId: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: product, error: productError } = await context.supabase
+      .from("products")
+      .select("id, is_demo_seed")
+      .eq("id", data.productId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (productError) throw new Error(productError.message);
+    if (!product) throw new Error("not_found");
+    if (!canDeleteExperience({ isDemoSeed: Boolean(product.is_demo_seed) })) {
+      throw new Error("demo_delete_requires_founder_confirmation");
+    }
+    const { error } = await context.supabase.rpc("archive_business_product", {
+      _product_id: data.productId,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+export const listExperienceBusinesses = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertStaff(context);
+    const { data, error } = await context.supabase
+      .from("businesses")
+      .select("id, display_name, legal_name, slug")
+      .is("deleted_at", null)
+      .order("display_name")
+      .limit(1000);
+    if (error) throw new Error(error.message);
+    return data ?? [];
   });

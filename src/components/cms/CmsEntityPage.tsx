@@ -34,6 +34,8 @@ interface Props<Row> {
   filters?: ReactNode;
   /** Tamaño de página; por defecto 50. */
   pageSize?: number;
+  /** Al cambiar, limpia búsqueda y paginación guardadas por este listado. */
+  resetToken?: number;
   /** Presentación compacta de herramientas para superficies de alta densidad. */
   toolbarVariant?: "default" | "compact";
   /** Tarjetas opcionales para celular; la tabla de escritorio se conserva. */
@@ -49,6 +51,11 @@ export function CmsEntityPage<Row>(props: Props<Row>) {
   const { set } = memory;
   const setSearch = useCallback((next: string) => set("search", next), [set]);
   const setPage = useCallback((next: number) => set("page", next), [set]);
+  useEffect(() => {
+    if (!props.resetToken) return;
+    set("search", "");
+    set("page", 1);
+  }, [props.resetToken, set]);
   const pageSize = props.pageSize ?? 50;
   const params = props.extraParams ?? {};
   const paramsKey = JSON.stringify(params);

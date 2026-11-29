@@ -1,15 +1,33 @@
 /**
  * /cms/experiencias/$productId — Ficha comercial de una experiencia.
  *
- * Sólo lectura comercial + accesos al editor editorial existente y a las
- * solicitudes de venta en línea, más el calendario de salidas y el cupo real
- * (paso 4 del plan).
+ * Revisión comercial, acceso al contenido y las fotos, condiciones de venta,
+ * calendario, historial y eliminación administrativa confirmada.
  */
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { StatusBadge } from "@/components/cms/EntityListView";
-import { getCommerceExperience } from "@/lib/commerce/experiences-admin.functions";
+import {
+  deleteCommerceExperience,
+  getCommerceExperience,
+} from "@/lib/commerce/experiences-admin.functions";
+import { ExperienceSaleSettings } from "@/components/commerce/ExperienceSaleSettings";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { portalErrorMessage } from "@/lib/portal/error-messages";
+import { toast } from "@/lib/toast";
 import {
   DIRECT_SALE_REQUEST_LABEL,
   listDirectSaleRequests,
@@ -70,6 +88,26 @@ function ExperienciaFichaPage() {
   const { productId } = Route.useParams();
   const getDetail = useServerFn(getCommerceExperience);
   const listRequests = useServerFn(listDirectSaleRequests);
+  const deleteFn = useServerFn(deleteCommerceExperience);
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { roles } = useAuth();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const canManage = roles.includes("admin") || roles.includes("super_admin");
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteFn({ data: { productId } }),
+    onSuccess: async () => {
+      toast.success("Experiencia eliminada del catálogo. Sus ventas e historial se conservan.");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["cms", "commerce-experiences"] }),
+        queryClient.invalidateQueries({ queryKey: ["cms", "products"] }),
+      ]);
+      setDeleteOpen(false);
+      navigate({ to: "/cms/experiencias" });
+    },
+    onError: (error: Error) => toast.error(portalErrorMessage(error)),
+  });
 
   const detail = useQuery({
     queryKey: ["cms", "commerce-experience", productId],
@@ -121,8 +159,13 @@ function ExperienciaFichaPage() {
             search={{ from: "experiencias" }}
             className="inline-flex h-9 items-center rounded-md border px-3 text-xs font-semibold hover:bg-muted"
           >
-            Editar contenido
+            Editar textos y fotos
           </Link>
+          {canManage && !d.is_demo_seed ? (
+            <Button type="button" variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
+              Eliminar
+            </Button>
+          ) : null}
         </div>
       </header>
 
@@ -135,6 +178,14 @@ function ExperienciaFichaPage() {
             ))}
           </ul>
         </div>
+      )}
+
+      {canManage ? (
+        <ExperienceSaleSettings key={`${d.id}-${d.updated_at}`} detail={d} />
+      ) : (
+        <p className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+          Puedes editar el contenido; sólo Administración puede autorizar ventas o eliminar fichas.
+        </p>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -290,6 +341,28 @@ function ExperienciaFichaPage() {
           Ir a solicitudes de venta en línea
         </Link>
       </Card>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar «{d.name}»?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Saldrá del catálogo público y de esta lista. Las ventas, los pagos y el historial se
+              conservan. Esta acción no se puede deshacer desde esta pantalla.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Conservar experiencia</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteMutation.mutate()}
+            >
+              {deleteMutation.isPending ? "Eliminando…" : "Sí, eliminar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

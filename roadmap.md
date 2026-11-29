@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Catálogo de experiencias · 2026-11-29
+- [x] Mostrar todas y añadir eliminación administrativa confirmada; conservar demos protegidas y no borrar ventas.
+- [x] Dejar cada experiencia rescatable con edición de textos, fotos, ubicación, atributos, calendario y condiciones de venta hasta poder publicarla.
+- [x] Verificar 24 fichas con «Ver todas», búsqueda limpiada en móvil, ficha real y demo, cancelación sin borrar y accesos a textos/portada/galería; reglas de venta y precio con pruebas automatizadas.
 - [x] Corregir administración: tarjetas móviles, filtros plegables y por destino, editar, archivar/restaurar y nueva experiencia con regreso a la sección.
 - [x] Auditar 20 experiencias/tours: 9 públicas, 4 platillos mal clasificados, 1 demo pública, 3 experiencias reales sin fotos; ninguna página pública rota ni foto dañada en la revisión móvil.
 - [ ] Archivar los 4 platillos de Yerbabuena y/o la caminata DEMO de Izamal: espera selección del Founder; no se borran datos ni ventas.

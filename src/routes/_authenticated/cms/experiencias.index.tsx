@@ -159,13 +159,14 @@ function ExperienceMobileRow({ row }: { row: CommerceExperienceRow }) {
 
 function ExperienciasCmsPage() {
   const options = useCmsTerritoryOptions();
-  const { territory } = useCmsTerritory();
+  const { territory, clear: clearTerritory } = useCmsTerritory();
   const listMemory = useCmsListMemory("experiences.filters");
   const [businessId, setBusinessId] = useCmsListField(listMemory, "businessId");
   const [productType, setProductType] = useCmsListField(listMemory, "productType");
   const [status, setStatus] = useCmsListField(listMemory, "status");
   const [sellable, setSellable] = useCmsListField(listMemory, "sellable");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [resetToken, setResetToken] = useState(0);
 
   const businesses = useMemo(
     () =>
@@ -175,13 +176,22 @@ function ExperienciasCmsPage() {
     [options.businesses, territory.destinationId],
   );
   const activeFilters = [businessId, productType, status, sellable].filter(Boolean).length;
+  const showAll = () => {
+    setBusinessId("");
+    setProductType("");
+    setStatus("");
+    setSellable("");
+    clearTerritory();
+    setResetToken((value) => value + 1);
+  };
 
   return (
     <CmsEntityPage<CommerceExperienceRow>
       queryKey="commerce-experiences"
+      resetToken={resetToken}
       fn={listCommerceExperiences}
       title="Experiencias"
-      description="Publicación, venta en línea, precio, comisión, cupo y ventas recientes. Archivar no borra información ni ventas."
+      description="Todo el catálogo vendible. Revisa cada ficha, edita su contenido y activa sólo las que estén completas."
       rowKey={(r) => r.id}
       extraParams={{
         destinationId: territory.destinationId || null,
@@ -191,13 +201,22 @@ function ExperienciasCmsPage() {
         sellable: sellable || "all",
       }}
       headerActions={
-        <Link
-          to="/cms/productos/nueva"
-          search={{ from: "experiencias" }}
-          className="inline-flex h-9 items-center rounded-md bg-primary px-3 text-xs font-semibold uppercase tracking-wider text-primary-foreground hover:bg-primary/90"
-        >
-          + Nueva experiencia
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={showAll}
+            className="inline-flex h-9 items-center rounded-md border border-border px-3 text-xs font-semibold hover:bg-accent"
+          >
+            Ver todas
+          </button>
+          <Link
+            to="/cms/productos/nueva"
+            search={{ from: "experiencias" }}
+            className="inline-flex h-9 items-center rounded-md bg-primary px-3 text-xs font-semibold uppercase tracking-wider text-primary-foreground hover:bg-primary/90"
+          >
+            + Nueva experiencia
+          </Link>
+        </div>
       }
       filters={
         <>
