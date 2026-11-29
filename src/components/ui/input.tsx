@@ -70,6 +70,12 @@ function useNumericBehavior(props: InputProps): InputProps {
     },
     onBlur: (e) => {
       focusValue.current = null;
+      // Campo vaciado: al salir se avisa el vacío (p. ej. «sin límite»),
+      // igual que un campo numérico nativo; mientras se escribe no se fuerza 0.
+      if (draft === "" && value !== undefined && value !== null && String(value) !== "") {
+        e.currentTarget.value = "";
+        onChange?.(e as unknown as React.ChangeEvent<HTMLInputElement>);
+      }
       setDraft(null);
       onBlur?.(e);
     },
