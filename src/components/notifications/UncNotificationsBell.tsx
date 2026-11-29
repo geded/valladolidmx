@@ -23,6 +23,8 @@ import {
 import {
   uncEventTitle,
   uncEventGroup,
+  uncDeliveryDetail,
+  uncDeliveryUrl,
   UNC_GROUP_LABELS,
   type UncGroup,
 } from "@/lib/notifications/event-titles";
@@ -42,23 +44,11 @@ function titleFor(row: DeliveryRow): string {
 }
 
 function detailFor(row: DeliveryRow): string {
-  const alt = row.payload_ref?.["alt_text"];
-  if (typeof alt === "string" && alt.trim()) return alt;
-  const name = row.payload_ref?.["display_name"];
-  if (typeof name === "string" && name.trim()) return name;
-  return "Abre para revisar el detalle.";
+  return uncDeliveryDetail(row);
 }
 
 function urlFor(row: DeliveryRow): string | null {
-  const url = row.payload_ref?.["url"];
-  if (typeof url === "string" && url.startsWith("/")) return url;
-  // Destinos acreditados por tipo de evento cuando el aviso no trae URL.
-  const caseId = row.payload_ref?.["case_id"];
-  if (row.event_type.startsWith("Concierge.") && typeof caseId === "string" && caseId) {
-    return `/concierge/expedientes/${caseId}`;
-  }
-  if (row.event_type === "Traveler.SignedUp") return "/admin/turistas";
-  return null;
+  return uncDeliveryUrl(row);
 }
 
 function relative(iso: string): string {

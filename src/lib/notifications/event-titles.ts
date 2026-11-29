@@ -55,3 +55,30 @@ export function uncEventGroup(eventType: string): UncGroup {
   if (eventType.startsWith("Concierge.")) return "viajeros";
   return "otros";
 }
+
+/** Fila mínima del Delivery Ledger que necesitan las vistas de avisos. */
+export interface UncDeliveryView {
+  event_type: string;
+  payload_ref?: Record<string, unknown> | null;
+}
+
+/** Detalle legible del aviso; nunca muestra canales ni identificadores. */
+export function uncDeliveryDetail(row: UncDeliveryView): string {
+  const alt = row.payload_ref?.["alt_text"];
+  if (typeof alt === "string" && alt.trim()) return alt;
+  const name = row.payload_ref?.["display_name"];
+  if (typeof name === "string" && name.trim()) return name;
+  return "Abre para revisar el detalle.";
+}
+
+/** Destino interno acreditado del aviso, si existe. */
+export function uncDeliveryUrl(row: UncDeliveryView): string | null {
+  const url = row.payload_ref?.["url"];
+  if (typeof url === "string" && url.startsWith("/")) return url;
+  const caseId = row.payload_ref?.["case_id"];
+  if (row.event_type.startsWith("Concierge.") && typeof caseId === "string" && caseId) {
+    return `/concierge/expedientes/${caseId}`;
+  }
+  if (row.event_type === "Traveler.SignedUp") return "/admin/turistas";
+  return null;
+}

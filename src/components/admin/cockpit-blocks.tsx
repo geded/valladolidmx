@@ -7,9 +7,16 @@
  * directamente; la composición del Cockpit pasa por el Block Registry.
  */
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { getFounderKpis, type FounderKpis } from "@/lib/admin/founder.functions";
 import { listMyNotificationDeliveries } from "@/lib/notifications/notifications.functions";
+import {
+  uncDeliveryDetail,
+  uncDeliveryUrl,
+  uncEventTitle,
+  type UncDeliveryView,
+} from "@/lib/notifications/event-titles";
 
 function CockpitCard({
   title,
@@ -115,7 +122,10 @@ export function CockpitAlerts({ title, limit }: { title: string; limit: number }
     queryFn: () => fn({ data: { limit, onlyUnread: true } }),
     staleTime: 30_000,
   });
-  const items = (data?.items ?? []) as Array<Record<string, unknown>>;
+  // Igual que la campana: sólo avisos del canal en la app, con el título
+  // legible del evento (nunca el nombre técnico del canal).
+  const items = ((data?.items ?? []) as Array<UncDeliveryView & { id?: string; channel?: string }>)
+    .filter((item) => item.channel === "in_app");
 
   return (
     <CockpitCard title={title} meta={`${items.length} sin leer`}>
@@ -123,23 +133,35 @@ export function CockpitAlerts({ title, limit }: { title: string; limit: number }
         <p className="text-sm text-muted-foreground">Cargando alertas…</p>
       ) : error ? (
         <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {(error as Error).message}
+          No pudimos cargar las alertas. Desliza hacia abajo para intentarlo de nuevo.
         </p>
       ) : items.length === 0 ? (
         <p className="text-sm text-muted-foreground">Sin alertas activas.</p>
       ) : (
         <ul className="space-y-2">
-          {items.slice(0, limit).map((item, idx) => (
-            <li
-              key={String(item.id ?? idx)}
-              className="rounded-lg border border-border/60 bg-background px-3 py-2 text-sm"
-            >
-              <p className="font-medium">{String(item.title ?? item.channel ?? "Notificación")}</p>
-              <p className="text-xs text-muted-foreground">
-                {String(item.body ?? item.payload ?? "")}
-              </p>
-            </li>
-          ))}
+          {items.slice(0, limit).map((item, idx) => {
+            const target = uncDeliveryUrl(item);
+            const content = (
+              <>
+                <p className="font-medium">{uncEventTitle(item.event_type)}</p>
+                <p className="text-xs text-muted-foreground">{uncDeliveryDetail(item)}</p>
+              </>
+            );
+            return (
+              <li
+                key={String(item.id ?? idx)}
+                className="rounded-lg border border-border/60 bg-background text-sm"
+              >
+                {target ? (
+                  <Link to={target} className="block px-3 py-2 hover:bg-muted/40">
+                    {content}
+                  </Link>
+                ) : (
+                  <div className="px-3 py-2">{content}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </CockpitCard>
