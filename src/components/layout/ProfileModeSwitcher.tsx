@@ -16,6 +16,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Briefcase, Check, Compass, Headphones, Shield } from "lucide-react";
 import { setActiveMode, type ProfileMode } from "@/lib/profile-mode/mode.functions";
 import { PROFILE_MODE_QUERY_KEY, useProfileModeState } from "@/lib/profile-mode/use-profile-mode";
+import type { ProfileModeState } from "@/lib/profile-mode/mode.functions";
+import { useAuth } from "@/hooks/useAuth";
 
 const MODE_META: Record<ProfileMode, { label: string; description: string; Icon: typeof Compass }> =
   {
@@ -57,14 +59,23 @@ export function ProfileModeSwitcher({ onSwitched }: { onSwitched?: () => void })
   const persist = useServerFn(setActiveMode);
 
   const state = useProfileModeState();
+  const { role } = useAuth();
 
+  // El cambio explícito manda: primero se fija el modo elegido y se navega a
+  // su panel, y después se guarda. Así el panel anterior (p. ej. /portal) no
+  // vuelve a imponer su perfil mientras la pantalla todavía no cambia.
   const mutate = useMutation({
-    mutationFn: (mode: ProfileMode) => persist({ data: { mode } }),
-    onSuccess: (next, mode) => {
-      qc.setQueryData(PROFILE_MODE_QUERY_KEY, next);
+    mutationFn: async (mode: ProfileMode) => {
+      const target = mode === "staff" && role !== "editor" ? "/admin" : MODE_LANDING[mode];
       onSwitched?.();
-      const target = MODE_LANDING[mode];
-      if (target) navigate({ to: target }).catch(() => undefined);
+      await navigate({ to: target }).catch(() => undefined);
+      qc.setQueryData<ProfileModeState>(PROFILE_MODE_QUERY_KEY, (prev) =>
+        prev ? { ...prev, active: mode } : prev,
+      );
+      return persist({ data: { mode } });
+    },
+    onSuccess: (next) => {
+      qc.setQueryData(PROFILE_MODE_QUERY_KEY, next);
     },
   });
 
