@@ -110,6 +110,60 @@ function reloadedRecently(): boolean {
   return false;
 }
 
+/**
+ * Copia vieja tras una actualización: el iPhone a veces activa la versión
+ * nueva sin avisar a la pantalla abierta (no llega `controllerchange`), y la
+ * app sigue mostrando la copia anterior hasta reinstalarla. La pantalla
+ * compara su propio archivo principal con el que guarda la versión activa;
+ * si es de una versión anterior, recarga una sola vez por versión.
+ */
+const ENTRY_RE = /^\/assets\/index-[\w-]+\.js$/;
+const HEALED_MARK = "vmx:sw-stale-copy-healed";
+
+export function pageIsFromOlderVersion(pageEntry: string | null, liveEntries: string[]): boolean {
+  if (!pageEntry || liveEntries.length === 0) return false;
+  return !liveEntries.includes(pageEntry);
+}
+
+function currentPageEntry(): string | null {
+  const scripts = document.querySelectorAll<HTMLScriptElement>('script[type="module"][src]');
+  for (const el of Array.from(scripts)) {
+    try {
+      const path = new URL(el.src, window.location.href).pathname;
+      if (ENTRY_RE.test(path)) return path;
+    } catch {
+      /* sigue */
+    }
+  }
+  return null;
+}
+
+async function activeVersionEntries(): Promise<string[]> {
+  if (typeof caches === "undefined") return [];
+  const names = await caches.keys();
+  const precache = names.find((n) => n.includes("precache"));
+  if (!precache) return [];
+  const keys = await (await caches.open(precache)).keys();
+  return keys.map((r) => new URL(r.url).pathname).filter((p) => ENTRY_RE.test(p));
+}
+
+async function healStaleCopy(reg: ServiceWorkerRegistration): Promise<void> {
+  try {
+    if (reg.installing || reg.waiting || reg.active?.state !== "activated") return;
+    if (!navigator.serviceWorker.controller || navigator.onLine === false) return;
+    if (hasUnsavedWork()) return;
+    const live = await activeVersionEntries();
+    if (!pageIsFromOlderVersion(currentPageEntry(), live)) return;
+    const version = live.slice().sort().join(",");
+    if (sessionStorage.getItem(HEALED_MARK) === version) return;
+    sessionStorage.setItem(HEALED_MARK, version);
+    emit("update-applied", { reason: "stale-copy" });
+    window.location.reload();
+  } catch {
+    /* no crítico: se reintenta al volver a la app */
+  }
+}
+
 let registrationPromise: Promise<void> | null = null;
 let currentRegistration: ServiceWorkerRegistration | null = null;
 let waitingWorker: ServiceWorker | null = null;
@@ -200,9 +254,18 @@ export function registerServiceWorker(): Promise<void> {
       // la app instalada se pregunta de inmediato por la versión publicada
       // (sw.js pesa ~5 KB y nunca se guarda en caché) en vez de esperar a que
       // el teléfono decida revisarlo. También al volver desde segundo plano.
-      if (hadController) void reg.update().catch(() => undefined);
+      const updateThenHeal = () =>
+        void reg
+          .update()
+          .catch(() => undefined)
+          .then(() => healStaleCopy(reg));
+      if (hadController) updateThenHeal();
+      else void healStaleCopy(reg);
       window.addEventListener("pageshow", (e) => {
-        if ((e as PageTransitionEvent).persisted) void reg.update().catch(() => undefined);
+        if ((e as PageTransitionEvent).persisted) updateThenHeal();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") void healStaleCopy(reg);
       });
 
       navigator.serviceWorker.addEventListener("controllerchange", () => {
@@ -244,6 +307,11 @@ function trackInstalling(worker: ServiceWorker): void {
       }
     } else if (worker.state === "activated") {
       emit("activated");
+      // Respaldo si el teléfono no avisa del cambio de versión a la pantalla.
+      if (currentRegistration) {
+        const reg = currentRegistration;
+        window.setTimeout(() => void healStaleCopy(reg), 2_000);
+      }
     } else if (worker.state === "redundant") {
       emit("error", { phase: "install", message: "redundant" });
     }
