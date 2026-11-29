@@ -18,9 +18,11 @@ import { listBusinessesForProductSelect } from "@/lib/cms/products-media.functio
 
 interface Props {
   id?: string;
+  backTo?: "/cms/productos" | "/cms/experiencias";
+  defaultProductType?: "experiencia";
 }
 
-export function ProductEditor({ id }: Props) {
+export function ProductEditor({ id, backTo = "/cms/productos", defaultProductType }: Props) {
   const bizFn = useServerFn(listBusinessesForProductSelect);
   const businesses = useQuery({
     queryKey: ["cms", "businesses", "select"],
@@ -46,9 +48,12 @@ export function ProductEditor({ id }: Props) {
       table="products"
       id={id}
       title="Producto"
-      backTo="/cms/productos"
-      listQueryKey="products"
+      backTo={backTo}
+      listQueryKey={backTo === "/cms/experiencias" ? "commerce-experiences" : "products"}
       fields={fields}
+      {...(!id && defaultProductType
+        ? { defaults: { product_type: defaultProductType, price_currency: "MXN" } }
+        : {})}
       renderExtras={({ id: entityId }) =>
         entityId ? (
           <>

@@ -118,6 +118,7 @@ function ExperienciaFichaPage() {
           <Link
             to="/cms/productos/$productId/editar"
             params={{ productId: d.id }}
+            search={{ from: "experiencias" }}
             className="inline-flex h-9 items-center rounded-md border px-3 text-xs font-semibold hover:bg-muted"
           >
             Editar contenido

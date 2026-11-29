@@ -36,6 +36,8 @@ interface Props<Row> {
   pageSize?: number;
   onPageChange?: (next: number) => void;
   toolbarVariant?: "default" | "compact";
+  /** Tarjetas opcionales para celular; la tabla de escritorio se conserva. */
+  renderMobileRow?: (row: Row) => ReactNode;
 }
 
 export function EntityListView<Row>(props: Props<Row>) {
@@ -194,7 +196,20 @@ export function EntityListView<Row>(props: Props<Row>) {
         }
       >
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          {props.renderMobileRow ? (
+            <div className="divide-y divide-border sm:hidden">
+              {rows.length === 0 ? (
+                <p className="px-3 py-8 text-center text-sm text-muted-foreground">{emptyMessage}</p>
+              ) : (
+                rows.map((row) => (
+                  <article key={rowKey(row)} className="p-4">
+                    {props.renderMobileRow!(row)}
+                  </article>
+                ))
+              )}
+            </div>
+          ) : null}
+          <table className={props.renderMobileRow ? "hidden w-full text-sm sm:table" : "w-full text-sm"}>
             <thead className="bg-muted/40 text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
                 {columns.map((c) => (

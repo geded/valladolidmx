@@ -144,7 +144,7 @@ export const listCommerceExperiences = createServerFn({ method: "POST" })
         .range(data.offset, data.offset + data.limit - 1);
 
       if (data.destinationId) {
-        query = query.eq("businesses.destination_id", data.destinationId);
+        query = query.eq("business.destination_id", data.destinationId);
       }
       if (data.businessId) query = query.eq("business_id", data.businessId);
       if (data.productType)

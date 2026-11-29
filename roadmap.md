@@ -1,5 +1,13 @@
 # Roadmap
 
+## Catálogo de experiencias · 2026-11-29
+- [x] Corregir administración: tarjetas móviles, filtros plegables y por destino, editar, archivar/restaurar y nueva experiencia con regreso a la sección.
+- [x] Auditar 20 experiencias/tours: 9 públicas, 4 platillos mal clasificados, 1 demo pública, 3 experiencias reales sin fotos; ninguna página pública rota ni foto dañada en la revisión móvil.
+- [ ] Archivar los 4 platillos de Yerbabuena y/o la caminata DEMO de Izamal: espera selección del Founder; no se borran datos ni ventas.
+- [ ] Completar fotos de Ceremonia Maya y Nado en el Cenote Sagrado y revisar imágenes conceptuales: requiere fotos reales con derechos o selección editorial explícita.
+- [ ] Crear nuevas experiencias: espera nombres, empresa operadora, datos y fotos autorizadas; no se inventan precios ni ofertas.
+- [x] Verificar administración en 390/1440, filtro Valladolid, ciclo archivar/restaurar y alta/regreso; 15 pruebas PASS, typecheck y build OK. Catálogo público y plantillas sin cambios.
+
 ## Portal empresarial · ubicaciones y avisos claros · 2026-11-28
 - [x] Conectar «Editar ubicación» al guardado existente, sin borrar datos ante errores.
 - [x] Revisar avisos técnicos en las pantallas y herramientas del Portal; explicar el problema y la acción siguiente en español.

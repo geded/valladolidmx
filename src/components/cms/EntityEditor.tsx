@@ -83,14 +83,19 @@ interface Props {
 type ContentStatus = "draft" | "in_review" | "approved" | "published" | "archived";
 
 const NEXT_ACTIONS: Record<ContentStatus, { to: ContentStatus; label: string }[]> = {
-  draft: [{ to: "in_review", label: "Enviar a revisión" }],
+  draft: [
+    { to: "in_review", label: "Enviar a revisión" },
+    { to: "archived", label: "Archivar" },
+  ],
   in_review: [
     { to: "approved", label: "Aprobar" },
     { to: "draft", label: "Devolver a borrador" },
+    { to: "archived", label: "Archivar" },
   ],
   approved: [
     { to: "published", label: "Publicar" },
     { to: "draft", label: "Devolver a borrador" },
+    { to: "archived", label: "Archivar" },
   ],
   published: [{ to: "archived", label: "Archivar" }],
   archived: [{ to: "draft", label: "Restaurar a borrador" }],

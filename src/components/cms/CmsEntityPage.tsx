@@ -36,6 +36,8 @@ interface Props<Row> {
   pageSize?: number;
   /** Presentación compacta de herramientas para superficies de alta densidad. */
   toolbarVariant?: "default" | "compact";
+  /** Tarjetas opcionales para celular; la tabla de escritorio se conserva. */
+  renderMobileRow?: (row: Row) => ReactNode;
 }
 
 export function CmsEntityPage<Row>(props: Props<Row>) {
@@ -114,6 +116,7 @@ export function CmsEntityPage<Row>(props: Props<Row>) {
       pageSize={pageSize}
       onPageChange={setPage}
       toolbarVariant={props.toolbarVariant}
+      renderMobileRow={props.renderMobileRow}
     />
   );
 }
