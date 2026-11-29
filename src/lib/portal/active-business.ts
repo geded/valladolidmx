@@ -8,3 +8,10 @@ export function resolveActivePortalBusiness(
   if (activeId && businesses.some((b) => b.business_id === activeId)) return activeId;
   return businesses[0]?.business_id ?? null;
 }
+
+/** Una cuenta interna sin empresas debe poder salir del Portal vacío a su panel. */
+export function portalEmptyStateTarget(role: string | null): "/admin" | "/cms" | null {
+  if (role === "admin" || role === "super_admin") return "/admin";
+  if (role === "editor") return "/cms";
+  return null;
+}

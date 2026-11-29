@@ -29,7 +29,7 @@ import { listMyTableBookingShortcuts } from "@/lib/commerce/table-booking.functi
 import { activeTableBookingShortcut } from "@/lib/commerce/table-booking";
 import { contributeNavItem, removeNavItem } from "@/lib/workspace/navigation-registry";
 import { PORTAL_TABLE_BOOKING_NAV_ITEM } from "@/lib/workspace/definitions";
-import { resolveActivePortalBusiness } from "@/lib/portal/active-business";
+import { portalEmptyStateTarget, resolveActivePortalBusiness } from "@/lib/portal/active-business";
 
 const STORAGE_KEY = "valladolidmx.portal.activeBusinessId";
 
@@ -54,7 +54,7 @@ export const Route = createFileRoute("/_authenticated/portal")({
 });
 
 function PortalLayout() {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const { businessId: detailBusinessId } = useParams({ strict: false });
   const navigate = useNavigate();
   const fetchBusinesses = useServerFn(listMyBusinesses);
@@ -165,9 +165,15 @@ function PortalLayout() {
     );
   }
 
+  const internalPanel = portalEmptyStateTarget(role);
+
   if (error) {
     return (
-      <PortalShellMessage title="No pudimos cargar tus empresas" body={portalErrorMessage(error)} />
+      <PortalShellMessage
+        title="No pudimos cargar tus empresas"
+        body={portalErrorMessage(error)}
+        internalPanel={internalPanel}
+      />
     );
   }
 
@@ -176,6 +182,7 @@ function PortalLayout() {
       <PortalShellMessage
         title="Aún no tienes empresas asignadas"
         body="Cuando una empresa te invite como propietario, gerente, editor o lector, aparecerá aquí para que puedas administrarla."
+        internalPanel={internalPanel}
       />
     );
   }
@@ -273,7 +280,15 @@ function formatRole(role: PortalBusinessSummary["role"]): string {
   return labels[role] ?? role;
 }
 
-function PortalShellMessage({ title, body }: { title: string; body: string }) {
+function PortalShellMessage({
+  title,
+  body,
+  internalPanel,
+}: {
+  title: string;
+  body: string;
+  internalPanel?: "/admin" | "/cms" | null;
+}) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -282,12 +297,22 @@ function PortalShellMessage({ title, body }: { title: string; body: string }) {
         </p>
         <h1 className="mt-2 text-3xl">{title}</h1>
         <p className="mt-3 text-sm text-muted-foreground">{body}</p>
-        <Link
-          to="/"
-          className="mt-6 inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-95"
-        >
-          Volver al inicio
-        </Link>
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          {internalPanel ? (
+            <Link
+              to={internalPanel}
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-95"
+            >
+              {internalPanel === "/admin" ? "Entrar a Administración" : "Entrar al CMS"}
+            </Link>
+          ) : null}
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-accent"
+          >
+            Volver al inicio
+          </Link>
+        </div>
       </div>
     </main>
   );
