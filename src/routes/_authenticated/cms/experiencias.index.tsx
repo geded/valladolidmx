@@ -81,8 +81,8 @@ function ExperienceRowActions({ row }: { row: CommerceExperienceRow }) {
     onError: () =>
       toast.error(
         archived
-          ? "No se pudo restaurar. Inténtalo otra vez desde Editar contenido."
-          : "No se pudo archivar. Inténtalo otra vez desde Editar contenido.",
+          ? "No se pudo restaurar. Inténtalo otra vez desde Editar experiencia."
+          : "No se pudo archivar. Inténtalo otra vez desde Editar experiencia.",
       ),
   });
 
@@ -105,15 +105,7 @@ function ExperienceRowActions({ row }: { row: CommerceExperienceRow }) {
         params={{ productId: row.id }}
         className="text-xs font-medium text-primary hover:underline"
       >
-        Ver ficha
-      </Link>
-      <Link
-        to="/cms/productos/$productId/editar"
-        params={{ productId: row.id }}
-        search={{ from: "experiencias" }}
-        className="text-xs font-medium text-primary hover:underline"
-      >
-        Editar
+        Editar experiencia
       </Link>
       <button
         type="button"

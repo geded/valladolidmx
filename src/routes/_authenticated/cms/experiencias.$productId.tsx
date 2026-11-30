@@ -15,6 +15,7 @@ import {
 } from "@/lib/commerce/experiences-admin.functions";
 import { ExperienceSaleSettings } from "@/components/commerce/ExperienceSaleSettings";
 import { ExperienceDetailsEditor } from "@/components/commerce/ExperienceDetailsEditor";
+import { ProductEditor } from "@/components/cms/ProductEditor";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import {
@@ -154,14 +155,6 @@ function ExperienciaFichaPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge value={d.status} />
-          <Link
-            to="/cms/productos/$productId/editar"
-            params={{ productId: d.id }}
-            search={{ from: "experiencias" }}
-            className="inline-flex h-9 items-center rounded-md border px-3 text-xs font-semibold hover:bg-muted"
-          >
-            Editar textos y fotos
-          </Link>
           {canManage && !d.is_demo_seed ? (
             <Button type="button" variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
               Eliminar
@@ -188,6 +181,16 @@ function ExperienciaFichaPage() {
           Puedes editar el contenido; sólo Administración puede autorizar ventas o eliminar fichas.
         </p>
       )}
+
+      <details className="group rounded-xl border border-border bg-card" open={d.warnings.length > 0}>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold">
+          <span>Información general, fotos y ubicación</span>
+          <span className="text-xs font-normal text-muted-foreground group-open:hidden">Tocar para abrir</span>
+        </summary>
+        <div className="border-t border-border p-2 sm:p-4">
+          <ProductEditor id={d.id} backTo="/cms/experiencias" />
+        </div>
+      </details>
 
       <ExperienceDetailsEditor
         key={`details-${d.id}-${d.updated_at}`}
