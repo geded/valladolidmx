@@ -1,5 +1,11 @@
 # Roadmap
 
+## Formas de pago activables · 2026-11-30
+- [x] Identificado el flujo compartido: /cuenta/checkout/$orderId ya utiliza efectivo con el concierge y startConciergeOnlinePayment; /cms/pagos informa configuración Stripe. Extensión localizada sobre estas autoridades, sin un segundo motor.
+- [ ] Reutilizar Pagos de Valladolid.mx y el cobro compartido: elegir efectivo o tarjeta, con activación administrativa de las formas disponibles; conservar reservas, importes, políticas y acceso por empresa.
+- [ ] Aclarar si «tarjeta» es terminal al llegar o Stripe y si «en línea» es una modalidad distinta: pregunta enviada al Founder; las reglas de cobro y confirmación quedan detenidas hasta su respuesta. No habilitar cobros reales ni crear otra cuenta.
+- [ ] Incorporar configuración y validación tanto en pantalla como en servidor, pruebas concretas y recorrido de reserva sin cargos reales; preservar plantillas completas.
+
 ## Reservación de experiencias con tarjeta y pase · 2026-11-30
 - [x] Conexión del catálogo real autorizada 05:08 UTC: portada propia desde Experience Builder → Experiencias → Portada del listado con biblioteca/subida/Alux compartidos. Bloque existente conectado y guardado en el borrador previamente vacío; ninguna publicación ni imagen temporal retenida.
 - [x] Buscador público localizado y comprobado en /experiencias; mismos contenidos, enlaces y diseño en 1440/834/430/390.
