@@ -13,6 +13,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FloorGrid, tableShapeClass } from "@/components/commerce/TableFloorTools";
+import type { FloorTable } from "@/lib/commerce/table-floor";
 import { sendTableBookingNotices } from "@/lib/commerce/table-booking.functions";
 import {
   formatTableDate,
@@ -127,6 +129,7 @@ export function TableBookingWidget({
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState(false);
   const [zone, setZone] = useState("");
+  const [tableId, setTableId] = useState<string | null>(null);
   const pickVersion = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{
@@ -158,7 +161,7 @@ export function TableBookingWidget({
     ? Math.max(0, Math.floor((new Date(hold.expires_at).getTime() - now) / 1000))
     : 0;
 
-  async function pickSlot(s: Slot | null, selectedZone = "") {
+  async function pickSlot(s: Slot | null, selectedZone = "", pickedTable: string | null = null) {
     const version = ++pickVersion.current;
     setError(null);
     if (!s) {
@@ -166,25 +169,32 @@ export function TableBookingWidget({
       setHold(null);
       setSlot(null);
       setZone("");
+      setTableId(null);
       setPicking(false);
       return;
     }
-    if (new Date(s.starts_at).getTime() <= Date.now() || !tableZoneAvailable(s, selectedZone))
+    if (new Date(s.starts_at).getTime() <= Date.now() || (!pickedTable && !tableZoneAvailable(s, selectedZone)))
       return;
     setPicking(true);
     setZone(selectedZone);
+    setTableId(pickedTable);
     setSlot(s);
     window.setTimeout(
       () => detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
       150,
     );
-    const { data, error: err } = await rpc("restaurant_hold_slot", {
-      _business_id: businessId,
-      _starts_at: s.starts_at,
-      _party: party,
-      _replace: hold?.token ?? null,
-      _zone: selectedZone || null,
-    });
+    const { data, error: err } = pickedTable
+      ? await rpc("restaurant_hold_table", {
+          _business_id: businessId, _starts_at: s.starts_at, _party: party,
+          _replace: hold?.token ?? null, _table_id: pickedTable,
+        })
+      : await rpc("restaurant_hold_slot", {
+          _business_id: businessId,
+          _starts_at: s.starts_at,
+          _party: party,
+          _replace: hold?.token ?? null,
+          _zone: selectedZone || null,
+        });
     if (version !== pickVersion.current) {
       const stale = data as { token?: string } | null;
       if (stale?.token) void rpc("restaurant_release_hold", { _token: stale.token });
@@ -194,8 +204,10 @@ export function TableBookingWidget({
     if (err) {
       setSlot(null);
       setHold(null);
-      setError("Alguien acaba de tomar esa hora. Elige otra.");
+      setTableId(null);
+      setError(pickedTable ? "Alguien acaba de tomar esa mesa. Elige otra." : "Alguien acaba de tomar esa hora. Elige otra.");
       void slots.refetch();
+      void tablesQ.refetch();
       return;
     }
     setHold(data as { token: string; expires_at: string });
@@ -225,6 +237,17 @@ export function TableBookingWidget({
   const [prefTime, setPrefTime] = useState("");
   const available = useMemo(() => futureTableSlots(slots.data ?? [], now), [slots.data, now]);
   const chosen = available.find((s) => s.slot_time.slice(0, 5) === prefTime);
+  const tablesQ = useQuery({
+    queryKey: ["table-booking-tables", businessId, chosen?.starts_at, party, hold?.token],
+    enabled: Boolean(chosen),
+    queryFn: async () => {
+      const { data, error } = await rpc("restaurant_public_tables", {
+        _business_id: businessId, _starts_at: chosen!.starts_at, _party: party, _hold: hold?.token ?? null,
+      });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as (FloorTable & { free: boolean })[];
+    },
+  });
   useEffect(() => {
     if (!available.some((s) => s.slot_time.slice(0, 5) === prefTime)) {
       setPrefTime(available[0]?.slot_time.slice(0, 5) ?? "");
@@ -263,13 +286,13 @@ export function TableBookingWidget({
     if (!slot) return;
     setBusy(true);
     setError(null);
-    const { data, error: err } = await rpc("restaurant_book", {
+    const { data, error: err } = await rpc(tableId ? "restaurant_book_table" : "restaurant_book", {
       _business_id: businessId,
       _starts_at: slot.starts_at,
       _party: party,
       _name: name,
       _phone: phone,
-      _zone: zone || null,
+      ...(tableId ? { _table_id: tableId } : { _zone: zone || null }),
       _email: email || null,
       _occasion: occasion || null,
       _note: note || null,
@@ -466,8 +489,8 @@ export function TableBookingWidget({
               <Button
                 key={z}
                 type="button"
-                variant={slot && zone === z ? "default" : "outline"}
-                aria-pressed={Boolean(slot && zone === z)}
+                variant={slot && !tableId && zone === z ? "default" : "outline"}
+                aria-pressed={Boolean(slot && !tableId && zone === z)}
                 className="h-auto min-h-10 whitespace-normal rounded-md px-3 py-2 text-sm"
                 disabled={picking || !chosen || !tableZoneAvailable(chosen, z)}
                 onClick={() => {
@@ -479,6 +502,30 @@ export function TableBookingWidget({
             ))}
           </div>
         )}
+        {chosen && (tablesQ.data?.length ?? 0) > 0 ? (
+          <div className="mt-4">
+            <p className="text-sm font-semibold">O elige tu mesa en el plano</p>
+            <p className="mb-2 text-xs text-muted-foreground">Toca una mesa libre para {party} {party === 1 ? "persona" : "personas"}.</p>
+            <FloorGrid plan={tablesQ.data!} render={(t) => {
+              const ft = t as FloorTable & { free: boolean };
+              const mine = tableId === t.id;
+              return (
+                <button type="button" disabled={picking || (!ft.free && !mine)}
+                  aria-pressed={mine} aria-label={`${t.label}, ${t.seats} lugares${ft.free || mine ? "" : ", ocupada"}`}
+                  onClick={() => void pickSlot(chosen, "", t.id)}
+                  className={`flex h-full w-full flex-col items-center justify-center border text-[11px] leading-tight shadow-soft ${tableShapeClass(t)} ${mine ? "bg-primary text-primary-foreground" : ft.free ? "border-success/60 bg-success/15" : "bg-muted text-muted-foreground opacity-50"}`}>
+                  <span className="font-semibold">{t.label}</span>
+                  <span>{t.seats} lug.</span>
+                </button>
+              );
+            }} />
+            <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1"><i className="size-3 rounded border border-success/60 bg-success/15" />Libre</span>
+              <span className="flex items-center gap-1"><i className="size-3 rounded bg-muted opacity-50" />No disponible</span>
+              <span className="flex items-center gap-1"><i className="size-3 rounded bg-primary" />Tu mesa</span>
+            </div>
+          </div>
+        ) : null}
         {error && !slot ? (
           <p className="mt-2 text-sm text-destructive" role="alert">
             {error}
@@ -488,7 +535,7 @@ export function TableBookingWidget({
           <p className="mt-3 rounded-md bg-muted px-3 py-2 text-sm">
             {party} {party === 1 ? "persona" : "personas"} · {formatTableDate(slot.starts_at)} ·{" "}
             {to12h(slot.slot_time)}
-            {zone ? ` · ${zone}` : ""}
+            {tableId ? ` · ${tablesQ.data?.find((t) => t.id === tableId)?.label ?? "Mesa elegida"}` : zone ? ` · ${zone}` : ""}
             {hold ? (
               holdLeft > 0 ? (
                 <span className="block text-xs text-muted-foreground">

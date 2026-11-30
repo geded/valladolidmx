@@ -463,6 +463,13 @@
       "when": 1796058395718,
       "tag": "0065_experience_price_tiers_and_non_refundable",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796077373316,
+      "tag": "0066_restaurant_public_table_choice",
+      "breakpoints": true
     }
   ]
 }

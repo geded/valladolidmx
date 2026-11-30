@@ -9677,6 +9677,16 @@ export type Database = {
         Returns: undefined
       }
       _restaurant_staff: { Args: { _business_id: string }; Returns: boolean }
+      _restaurant_table_free: {
+        Args: {
+          _business_id: string
+          _exclude: string
+          _party: number
+          _start: string
+          _table_id: string
+        }
+        Returns: boolean
+      }
       _taxi_notify: {
         Args: {
           _audience: string
@@ -11892,6 +11902,22 @@ export type Database = {
             }
             Returns: Json
           }
+      restaurant_book_table: {
+        Args: {
+          _business_id: string
+          _email: string
+          _hold: string
+          _name: string
+          _note: string
+          _occasion: string
+          _party: number
+          _phone: string
+          _source: string
+          _starts_at: string
+          _table_id: string
+        }
+        Returns: Json
+      }
       restaurant_booking_policies_save: {
         Args: { _business_id: string; _min_party: number; _policies: string }
         Returns: undefined
@@ -11963,6 +11989,16 @@ export type Database = {
             }
             Returns: Json
           }
+      restaurant_hold_table: {
+        Args: {
+          _business_id: string
+          _party: number
+          _replace: string
+          _starts_at: string
+          _table_id: string
+        }
+        Returns: Json
+      }
       restaurant_manage_cancel: { Args: { _token: string }; Returns: undefined }
       restaurant_manage_get: { Args: { _token: string }; Returns: Json }
       restaurant_manage_modify: {
@@ -12000,6 +12036,15 @@ export type Database = {
               zones: string[]
             }[]
           }
+      restaurant_public_tables: {
+        Args: {
+          _business_id: string
+          _hold?: string
+          _party: number
+          _starts_at: string
+        }
+        Returns: Json
+      }
       restaurant_release_hold: { Args: { _token: string }; Returns: undefined }
       restaurant_reservation_update: {
         Args: {
