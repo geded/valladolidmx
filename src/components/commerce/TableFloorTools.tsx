@@ -121,7 +121,7 @@ export function FloorPlanView({ businessId, date, reservations, canManage }: {
   );
 }
 
-function FloorGrid({ plan, render, zones: only, gridRef }: { plan: FloorTable[]; render: (t: FloorTable) => React.ReactNode; zones?: string[]; gridRef?: (zone: string, el: HTMLDivElement | null) => void }) {
+export function FloorGrid({ plan, render, zones: only, gridRef }: { plan: FloorTable[]; render: (t: FloorTable) => React.ReactNode; zones?: string[]; gridRef?: (zone: string, el: HTMLDivElement | null) => void }) {
   const zones = only ?? floorZones(plan);
   return (
     <div className="space-y-3">

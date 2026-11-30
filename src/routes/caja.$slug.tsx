@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { buildPublicHead } from "@/lib/discovery/seo";
 import { SITE } from "@/config/site";
 import { formatTableTime } from "@/lib/commerce/table-booking";
+import { FloorGrid, tableShapeClass } from "@/components/commerce/TableFloorTools";
+import { floorFromGroups, type FloorTable } from "@/lib/commerce/table-floor";
 import {
   cashierTables, cashierTableState, isValidCashierPin,
   type CashierReservation, type CashierTable, type CashierTableState,
@@ -23,7 +25,7 @@ const rpc = (supabase.rpc as unknown as Rpc).bind(supabase);
 
 type Board = {
   name: string;
-  floor_plan: CashierTable[];
+  floor_plan: FloorTable[];
   tables: { seats: number; count: number }[];
   reservations: CashierReservation[];
 };
@@ -118,6 +120,7 @@ function BoardView({ token, onExit }: { token: string; onExit: () => void }) {
   });
   useEffect(() => { if (q.error && String(q.error.message).includes("session_expired")) onExit(); }, [q.error, onExit]);
   const tables = useMemo(() => (q.data ? cashierTables(q.data.floor_plan, q.data.tables) : []), [q.data]);
+  const plan = useMemo<FloorTable[]>(() => (q.data ? (q.data.floor_plan.length ? q.data.floor_plan : floorFromGroups(q.data.tables)) : []), [q.data]);
 
   const act = async (fn: string, args: Record<string, unknown>) => {
     setErr(null);
@@ -147,17 +150,21 @@ function BoardView({ token, onExit }: { token: string; onExit: () => void }) {
       </header>
       {err ? <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm">{err}</p> : null}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {states.map(({ t, s }) => (
-          <button
-            key={t.id} type="button" onClick={() => setPicked(t)}
-            className={`min-h-24 rounded-xl border p-3 text-left transition ${tone(s)}`}
-          >
-            <span className="block font-semibold">{t.label}</span>
-            <span className="block text-xs opacity-80">{t.seats} lugares · {t.zone}</span>
-            <span className="mt-2 block text-sm font-medium">{label(s)}</span>
+      <FloorGrid plan={plan} render={(t) => {
+        const ct = tables.find((x) => x.id === t.id) ?? { id: t.id, label: t.label, seats: t.seats, zone: t.zone };
+        const s = cashierTableState(ct, q.data.reservations, now);
+        return (
+          <button type="button" onClick={() => setPicked(ct)} aria-label={`${t.label}: ${label(s)}`}
+            className={`flex h-full w-full flex-col items-center justify-center border-2 text-[11px] leading-tight shadow-soft ${tableShapeClass(t)} ${tone(s)}`}>
+            <span className="font-semibold">{t.label}</span>
+            <span className="opacity-80">{s.kind === "libre" ? `${t.seats} lug.` : s.kind === "ocupada" ? `${s.reservation.party_size} pers.` : formatTableTime(s.reservation.starts_at)}</span>
           </button>
-        ))}
+        );
+      }} />
+      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1"><i className="size-3 rounded border border-success/50 bg-success/10" />Libre</span>
+        <span className="flex items-center gap-1"><i className="size-3 rounded border border-warning/60 bg-warning/15" />Reservada pronto</span>
+        <span className="flex items-center gap-1"><i className="size-3 rounded border border-destructive/50 bg-destructive/10" />Ocupada</span>
       </div>
 
       {upcoming.length > 0 ? (
