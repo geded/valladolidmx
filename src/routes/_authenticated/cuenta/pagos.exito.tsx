@@ -5,12 +5,23 @@ import { getConciergeOrder, getMyConfirmedTravel } from "@/lib/concierge/orders.
 import { useEffect } from "react";
 import { settleCheckoutOrigin } from "@/lib/navigation/session-context";
 import { CalendarCheck, Compass, LifeBuoy, MessageCircle, Sparkles, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { reservationIsConfirmed } from "@/lib/commerce/reservation-pass";
 
 interface S {
   order?: string;
 }
 
 export const Route = createFileRoute("/_authenticated/cuenta/pagos/exito")({
+  head: () => ({ meta: [
+    { title: "Estado de tu reservación · Valladolid.mx" },
+    { name: "description", content: "Comprueba la confirmación de tu reservación y consulta los próximos pasos de tu experiencia." },
+    { property: "og:title", content: "Estado de tu reservación · Valladolid.mx" },
+    { property: "og:description", content: "Consulta el estado de tu reservación en Valladolid.mx." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   validateSearch: (s: Record<string, unknown>): S => ({
     order: typeof s.order === "string" ? s.order : undefined,
   }),
@@ -83,6 +94,27 @@ function ExitoPage() {
 
   const total = currencyFmt(orderData?.total_amount, orderData?.currency);
   const items = orderData?.items ?? [];
+
+  // Returning from a checkout or requesting cash is not proof of payment.
+  // Never display a different, previously confirmed trip for this reservation.
+  if (order && !reservationIsConfirmed(orderData?.status)) {
+    const unavailable = orderData && ["cancelled", "expired", "refunded"].includes(orderData.status);
+    return <section className="mx-auto max-w-3xl space-y-4 pb-16">
+      <h1 className="font-serif text-3xl">
+        {orderQ.isLoading ? "Revisando tu reservación…" : unavailable ? "Esta reservación no está confirmada" : "Tu confirmación está pendiente"}
+      </h1>
+      <p className="text-sm text-muted-foreground">
+        {orderQ.isError ? "No pudimos verificar el pago. Revisa de nuevo con conexión; no hace falta pagar otra vez."
+          : unavailable ? "Consulta el estado y las opciones de tu reservación en Mi Viaje."
+          : "La reservación se confirma cuando se acredita el pago. Si ya pagaste con tarjeta, revisa de nuevo; si elegiste efectivo, espera a que el equipo registre su recepción."}
+      </p>
+      {orderData?.folio ? <p className="text-sm">Folio <strong>{orderData.folio}</strong></p> : null}
+      <div className="flex flex-wrap gap-3">
+        <Button variant="outline" onClick={() => void orderQ.refetch()} disabled={orderQ.isFetching}>Revisar estado</Button>
+        <Button asChild><Link to="/cuenta/checkout/$orderId" params={{ orderId: order }}>Ver mi reservación</Link></Button>
+      </div>
+    </section>;
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 pb-16">

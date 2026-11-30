@@ -14,6 +14,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { ReservationPassDetails } from "@/lib/commerce/reservation-pass";
 
 // ---------- tipos públicos ----------
 
@@ -28,6 +29,7 @@ export interface ConciergeOrderItemView {
   business_id: string | null;
   entity_kind: string;
   entity_id: string | null;
+  reservation?: ReservationPassDetails;
 }
 
 export interface ConciergeOrderView {
@@ -111,7 +113,7 @@ export const createDirectSaleOrder = createServerFn({ method: "POST" })
 
 // ---------- leer orden ----------
 
-const GetInput = z.object({ orderId: z.string().uuid() });
+const GetInput = z.object({ orderId: z.string().uuid(), includePass: z.boolean().optional() });
 
 export const getConciergeOrder = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -130,7 +132,7 @@ export const getConciergeOrder = createServerFn({ method: "GET" })
     const { data: items, error: iErr } = await context.supabase
       .from("concierge_order_items")
       .select(
-        "id, title, description, quantity, unit_amount, currency, subtotal_amount, business_id, entity_kind, entity_id, metadata",
+        "id, title, description, quantity, unit_amount, currency, subtotal_amount, business_id, entity_kind, entity_id, scheduled_for, metadata",
       )
       .eq("order_id", data.orderId)
       .order("created_at", { ascending: true });
@@ -158,9 +160,14 @@ export const getConciergeOrder = createServerFn({ method: "GET" })
             hostNote: (meta["host_note"] as string | undefined) ?? null,
           }
         : null;
+    let visibleItems = rows.map(({ metadata: _m, ...item }) => item);
+    if (data.includePass) {
+      const { attachReservationPass } = await import("@/lib/commerce/reservation-pass.server");
+      visibleItems = await attachReservationPass(context.supabase, data.orderId, visibleItems);
+    }
     return {
       ...orderRest,
-      items: rows.map(({ metadata: _m, ...item }) => item),
+      items: visibleItems,
       pickup,
       stay,
     };

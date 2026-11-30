@@ -20,6 +20,10 @@ import {
   type OfflineDocumentSnapshot,
 } from "@/lib/traveler/offline-documents";
 import { TripQrCode } from "@/components/traveler/TripQrCode";
+import { Button } from "@/components/ui/button";
+import { useBrandLogo } from "@/lib/brand/brand-context";
+import { EditorialMediaFrame } from "@/components/omxds/EditorialMediaFrame";
+import { reservationIsConfirmed, reservationTimeLabel } from "@/lib/commerce/reservation-pass";
 
 const searchSchema = z.object({
   doc: z.enum(["voucher", "recibo"]).default("voucher"),
@@ -27,6 +31,15 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/_authenticated/cuenta/documentos/$orderId")({
   validateSearch: (s) => searchSchema.parse(s),
+  head: () => ({ meta: [
+    { title: "Pase y recibo de reservación · Valladolid.mx" },
+    { name: "description", content: "Pase de tus experiencias con folio, horario, empresa operadora y condiciones de la reservación." },
+    { property: "og:title", content: "Pase y recibo de reservación · Valladolid.mx" },
+    { property: "og:description", content: "Consulta tu pase de llegada y recibo de reservación en Valladolid.mx." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex, nofollow" },
+  ] }),
   component: DocumentoRoute,
 });
 
@@ -34,6 +47,7 @@ export const Route = createFileRoute("/_authenticated/cuenta/documentos/$orderId
 function fromSnapshot(snapshot: OfflineDocumentSnapshot) {
   return {
     folio: snapshot.folio,
+    status: snapshot.status ?? (snapshot.paid_at ? "paid" : "awaiting_payment"),
     paid_at: snapshot.paid_at,
     destination_name: snapshot.destination_name,
     editorial_title: snapshot.editorial_title,
@@ -56,7 +70,7 @@ function DocumentoRoute() {
 
   const q = useQuery({
     queryKey: ["concierge-order", orderId, "document", doc],
-    queryFn: () => fetchOrder({ data: { orderId } }),
+    queryFn: () => fetchOrder({ data: { orderId, includePass: true } }),
     staleTime: 60_000,
     retry: 1,
   });
@@ -94,37 +108,39 @@ function DocumentoRoute() {
           Si estás sin señal, abre este documento una vez con conexión y quedará disponible en tu
           dispositivo para el resto de tu viaje.
         </p>
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={() => navigate({ to: "/cuenta/mi-viaje", search: { vista: "documentos" } })}
           className="mt-4 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
         >
           <ArrowLeft className="size-4" aria-hidden />
           Volver a Mi Viaje
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
     <div className="mx-auto min-h-screen max-w-3xl px-6 py-8">
-      <div className="mb-6 flex items-center justify-between print:hidden">
-        <button
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2 print:hidden">
+        <Button
           type="button"
+          variant="ghost"
           onClick={() => navigate({ to: "/cuenta/mi-viaje", search: { vista: "documentos" } })}
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="size-4" aria-hidden />
           Mi Viaje
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={() => window.print()}
           className="inline-flex items-center gap-1.5 rounded-pill bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-soft hover:shadow-elevated"
         >
           <Printer className="size-4" aria-hidden />
           Imprimir / Guardar PDF
-        </button>
+        </Button>
       </div>
 
       {usingOffline ? (
@@ -135,11 +151,11 @@ function DocumentoRoute() {
         </p>
       ) : null}
 
-      <div className="mb-6 flex justify-center print:mb-4">
-        <div className="rounded-xl border border-border/60 bg-white p-3">
+      {reservationIsConfirmed(order.status) ? <div className="mb-6 flex justify-center print:mb-4">
+        <div className="rounded-xl border border-border/60 bg-background p-3">
           <TripQrCode folio={order.folio} size={132} className="block size-[132px]" />
         </div>
-      </div>
+      </div> : <p className="mb-4 text-sm text-muted-foreground">Esta reservación aún no tiene un pase de llegada confirmado. Revisa su estado en Mi Viaje.</p>}
 
       {doc === "voucher" ? <VoucherDocument order={order} /> : <ReciboDocument order={order} />}
     </div>
@@ -176,9 +192,11 @@ function DocShell({
   children: React.ReactNode;
   order: { folio: string; destination_name: string | null; editorial_title: string | null };
 }) {
+  const brandLogo = useBrandLogo();
   return (
-    <article className="rounded-2xl border border-border/70 bg-card p-8 shadow-soft print:border-0 print:shadow-none">
+    <article className="rounded-2xl border border-border/70 bg-card p-5 sm:p-8 shadow-soft print:border-0 print:shadow-none">
       <header className="border-b border-border/60 pb-6">
+        <img src={brandLogo.src} alt={brandLogo.alt} className="mb-4 h-16 max-w-full object-contain object-left" />
         <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{eyebrow}</p>
         <h1 className="mt-2 font-serif text-2xl leading-tight text-foreground">
           {order.editorial_title ??
@@ -205,6 +223,7 @@ function VoucherDocument({
 }: {
   order: {
     folio: string;
+    status: string;
     paid_at: string | null;
     destination_name: string | null;
     editorial_title: string | null;
@@ -213,7 +232,7 @@ function VoucherDocument({
   };
 }) {
   return (
-    <DocShell eyebrow="Voucher de viaje" order={order}>
+    <DocShell eyebrow={reservationIsConfirmed(order.status) ? "Pase de reservación" : "Reservación pendiente"} order={order}>
       {order.editorial_summary ? (
         <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
           {order.editorial_summary}
@@ -221,7 +240,7 @@ function VoucherDocument({
       ) : null}
       <dl className="mb-6 grid grid-cols-2 gap-3 text-sm">
         <div>
-          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Confirmado</dt>
+          <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Fecha de confirmación</dt>
           <dd className="font-serif text-base text-foreground">{formatDate(order.paid_at)}</dd>
         </div>
         <div>
@@ -237,7 +256,7 @@ function VoucherDocument({
         {order.items.map((it) => (
           <li key={it.id} className="py-3">
             <div className="flex items-baseline justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="font-serif text-[15px] text-foreground">{it.title}</p>
                 {it.description ? (
                   <p className="mt-0.5 text-[12px] text-muted-foreground">{it.description}</p>
@@ -247,13 +266,15 @@ function VoucherDocument({
                 {it.quantity > 1 ? `× ${it.quantity}` : ""}
               </div>
             </div>
+            <ReservationDetails item={it} />
           </li>
         ))}
       </ul>
 
       <p className="mt-6 text-[12px] text-muted-foreground">
-        Presenta este voucher o comparte tu folio en cada experiencia. Los proveedores del Oriente
-        Maya reconocen tu folio como confirmación.
+        {reservationIsConfirmed(order.status)
+          ? "Presenta este pase y su QR al llegar. La empresa operadora verificará tu reservación y registrará tu llegada."
+          : "El folio identifica tu solicitud; no acredita un pago ni confirma tu llegada."}
       </p>
     </DocShell>
   );
@@ -310,7 +331,7 @@ function ReciboDocument({
         <tbody>
           {order.items.map((it) => (
             <tr key={it.id} className="border-b border-border/40 align-top">
-              <td className="py-3 font-serif text-[14px] text-foreground">{it.title}</td>
+              <td className="py-3 font-serif text-[14px] text-foreground">{it.title}<ReservationDetails item={it} compact /></td>
               <td className="py-3 text-right text-muted-foreground">{it.quantity}</td>
               <td className="py-3 text-right text-muted-foreground">
                 {formatMoney(it.unit_amount, it.currency)}
@@ -341,4 +362,27 @@ function ReciboDocument({
       </div>
     </DocShell>
   );
+}
+
+function ReservationDetails({ item, compact = false }: { item: ConciergeOrderItemView; compact?: boolean }) {
+  const details = item.reservation;
+  if (!details) return null;
+  const time = reservationTimeLabel(details);
+  return <div className="mt-3 space-y-2 text-xs text-muted-foreground break-words">
+    <div className="flex flex-wrap items-center gap-3">
+      {details.operatorLogoUrl ? <EditorialMediaFrame
+        media={{ url: details.operatorLogoUrl, alt: details.operatorName ?? "Empresa operadora" }}
+        context="logo" loading="eager" className="h-14 w-24 shrink-0 object-contain"
+      /> : null}
+      <p><span className="font-medium text-foreground">Operado por: </span>{details.operatorName ?? "Empresa por confirmar"}</p>
+    </div>
+    {!compact ? <>
+      <p><strong className="text-foreground">Fecha y hora: </strong>{time ?? "Por confirmar con la empresa"} · hora del destino</p>
+      <p><strong className="text-foreground">Participantes: </strong>{item.quantity}</p>
+      <p><strong className="text-foreground">Punto de encuentro: </strong>{details.meetingPoint ?? "Por confirmar con la empresa"}</p>
+      {details.address ? <p>{details.address}</p> : null}
+      <p className="whitespace-pre-line"><strong className="text-foreground">Política vigente de cancelación: </strong>{details.cancellationPolicy ?? "Consulta con la empresa antes de confirmar."}</p>
+      {details.terms ? <p className="whitespace-pre-line"><strong className="text-foreground">Condiciones: </strong>{details.terms}</p> : null}
+    </> : null}
+  </div>;
 }

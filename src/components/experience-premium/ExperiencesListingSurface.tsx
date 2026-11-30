@@ -47,6 +47,7 @@ import { cn } from "@/lib/utils";
 import { resolveMediaSource } from "@/lib/media/resolve-source";
 import { CATEGORY_ICON_SLUGS } from "@/lib/omxds/category-icon-registry";
 import { resolveExperienceThemeCategory } from "@/lib/experiences/experience-attributes";
+import type { EditorialMedia } from "@/components/omxds/editorial-media";
 
 /* El mapa sólo se descarga cuando la vista lo necesita. */
 const LazyInteractiveMap = lazy(() =>
@@ -234,6 +235,8 @@ function durationLabelOf(vm: StoreCardVM, valueLabels: Record<string, string>): 
 
 export interface ExperiencesListingSurfaceProps {
   dto: PublicListingDTO;
+  heroMedia?: EditorialMedia | null;
+  heroCredit?: string | null;
   /** Tema editorial recibido desde los enlaces públicos `?tema=`. */
   theme?: string | null;
   /** Aviso de superficie de revisión interna (preview noindex). */
@@ -247,6 +250,8 @@ export interface ExperiencesListingSurfaceProps {
 
 export function ExperiencesListingSurface({
   dto,
+  heroMedia: configuredHero = null,
+  heroCredit = null,
   theme = null,
   reviewNotice = null,
   attributeAxes = [],
@@ -453,7 +458,7 @@ export function ExperiencesListingSurface({
         eyebrow={dto.hero.eyebrow}
         title={dto.hero.title}
         subtitle={dto.hero.subtitle}
-        media={
+        media={configuredHero ?? (
           heroMedia?.mediaUrl
             ? {
                 url: heroMedia.mediaUrl,
@@ -461,8 +466,8 @@ export function ExperiencesListingSurface({
                 asset: heroMedia.mediaAsset,
               }
             : null
-        }
-        caption={dto.destinationLabel ? `Experiencias en ${dto.destinationLabel}` : undefined}
+        )}
+        caption={heroCredit ?? (dto.destinationLabel ? `Experiencias en ${dto.destinationLabel}` : undefined)}
         searchSlot={
           <HeroSearchPill
             maxWidth="full"

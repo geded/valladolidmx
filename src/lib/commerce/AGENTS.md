@@ -1,5 +1,7 @@
 # Commerce rules
 
+- Experience passes enrich the existing order/document read only on `includePass`, using the operator's approved logo, stored departure or scheduled item time, and current CMS location/policies; document copies retain these details without payment identifiers. Why: one reservation authority, no invented policy or parallel ticket model.
+
 - Experience arrivals reuse `concierge_order_events` (`experience_arrived`, unique per order/item) through authenticated agenda/arrival RPCs; business viewer reads, editor-or-higher and admins mark, paid/fulfilled only, with order lock and immutable actor/time. The shared panel lives in the existing Portal sales route and admin reservation detail; QR reuses `VMX:<folio>`. Why: one reservation/audit authority, no payment mutation or parallel check-in model.
 
 - Online sales per business: `business_online_sales` (one row per business, written only by the admin RPC `admin_set_business_online_sales`) gates every non-experience online sale; `online-sales-rules.ts` (`businessAllowsOnlineSale`) and the SQL `business_online_sale_allows` apply the same rule to the product page button (`pagina`), Alux (`alux_pagina`), the product-enable trigger and `concierge_create_direct_sale_order`. Experiences never depend on the switch. Delivery, booking and calendar lists exist with only pilot values active. Why: one switch per business, the same answer in every channel, and room to grow without rework.

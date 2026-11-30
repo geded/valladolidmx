@@ -68,7 +68,7 @@ export function TravelDocumentsList({ orderId, folio, paidAt }: Props) {
 
   const q = useQuery({
     queryKey: ["concierge-order", orderId, "offline-snapshot"],
-    queryFn: () => fetchOrder({ data: { orderId } }),
+    queryFn: () => fetchOrder({ data: { orderId, includePass: true } }),
     staleTime: 5 * 60_000,
     retry: 1,
   });

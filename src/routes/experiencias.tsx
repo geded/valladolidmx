@@ -10,6 +10,8 @@ import {
 } from "@/lib/destinations/destination-labels";
 import { defineRouteContext, type RouteContextDeclaration } from "@/lib/context-engine";
 import { ExperiencesListingSurface } from "@/components/experience-premium/ExperiencesListingSurface";
+import { getPublishedCompositionBySlug } from "@/lib/experience-builder/public-reads.functions";
+import { experienceCatalogConfig, experienceCatalogHero } from "@/lib/experiences/experience-catalog-hero";
 
 /**
  * H-02 · I5 — Declaración de contexto (patrón I4).
@@ -44,7 +46,11 @@ export const Route = createFileRoute("/experiencias")({
   loader: async ({ deps, context }) => {
     // Lote 3B — Nombres de destino reales disponibles en SSR.
     await context.queryClient.ensureQueryData(publishedDestinationsQueryOptions).catch(() => []);
-    return await getExperiencesListing({ data: { destino: deps.destino ?? null } });
+    const [listing, composition] = await Promise.all([
+      getExperiencesListing({ data: { destino: deps.destino ?? null } }),
+      getPublishedCompositionBySlug({ data: { slug: "experiencias" } }),
+    ]);
+    return { ...listing, catalogHero: experienceCatalogHero(experienceCatalogConfig(composition?.snapshot)) };
   },
   head: () =>
     buildPublicHead({
@@ -58,7 +64,7 @@ export const Route = createFileRoute("/experiencias")({
 
 function ExperienciasRoute() {
   const destinationLabel = useDestinationLabel();
-  const { dto, axes, valueLabels } = Route.useLoaderData();
+  const { dto, axes, valueLabels, catalogHero } = Route.useLoaderData();
   const { destino, tema } = Route.useSearch();
   const humanTema = tema ? tema.replace(/-/g, " ") : null;
   const contextDeclaration = buildExperienciasContext(destino, destinationLabel);
@@ -81,6 +87,8 @@ function ExperienciasRoute() {
         theme={tema ?? null}
         attributeAxes={axes}
         attributeValueLabels={valueLabels}
+        heroMedia={catalogHero.media}
+        heroCredit={catalogHero.credit}
       />
     </PublicShell>
   );

@@ -16,6 +16,7 @@
  */
 
 import { NumberInput } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useServerFn } from "@tanstack/react-start";
@@ -530,7 +531,7 @@ const SITE_PAGES: SitePage[] = [
     page_type: "landing",
     title: "Experiencias",
     description: "Catálogo de experiencias turísticas.",
-    publicPath: "/p/experiencias",
+    publicPath: "/experiencias",
     status: "editable",
   },
   {
@@ -648,7 +649,7 @@ export function VisualStudio({
           title: row.title,
           description: row.description ?? "",
           page_type: row.page_type,
-          publicPath: `/p/${row.slug}`,
+          publicPath: row.slug === "experiencias" ? "/experiencias" : `/p/${row.slug}`,
           status: "editable",
           custom: true,
           compositionId: row.id,
@@ -687,7 +688,7 @@ export function VisualStudio({
           title: p.title,
           description: p.description,
           page_type: p.page_type,
-          publicPath: p.publicPath,
+          publicPath: p.slug === "experiencias" ? "/experiencias" : p.publicPath,
           status: "editable",
           custom: p.custom,
           compositionId: p.id,
@@ -1603,7 +1604,13 @@ function PageVisualEditor({
     if (selectedChrome === "header") return headerChromeContract;
     if (selectedChrome === "footer") return footerChromeContract;
     if (selectedChrome === "seo") return seoChromeContract;
-    return selectedNode ? (getBlock(selectedNode.type) ?? null) : null;
+    const contract = selectedNode ? (getBlock(selectedNode.type) ?? null) : null;
+    if (contract && selectedNode?.type === "vmx.listing.premium-g5" && selectedNode.config["family"] === "experiencias") {
+      return { ...contract, display_name: "Portada del catálogo de experiencias", schema: Object.fromEntries(
+        Object.entries(contract.schema).filter(([field]) => field === "hero_media_url" || field === "hero_media_alt"),
+      ) };
+    }
+    return contract;
   }, [selectedChrome, selectedNode]);
   const selectedConfig = useMemo(() => {
     if (!tree) return null;
@@ -2734,6 +2741,15 @@ function PageVisualEditor({
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto p-2">
+                {pageDef.slug === "experiencias" && tree.root.children.length === 0 ? <Button
+                  variant="outline" className="mb-3 w-full whitespace-normal h-auto min-h-11"
+                  onClick={() => {
+                    const node: CompositionNode = { id: newNodeId(), type: "vmx.listing.premium-g5", version: "1.0.0",
+                      config: { family: "experiencias", variant: "listado-premium-g5-approved", hero_media_url: "", hero_media_alt: "" } };
+                    commitTree({ ...tree, root: { children: [node] } });
+                    selectUnit(node.id, "hero");
+                  }}
+                ><Plus aria-hidden /> Conectar catálogo real</Button> : null}
                 <ChromeItem
                   label="Encabezado"
                   note="Menú, enlaces y botón destacado"

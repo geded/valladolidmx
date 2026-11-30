@@ -17,6 +17,8 @@
  * Cero infraestructura nueva: no hay tablas, RPCs ni server functions.
  */
 
+import type { ReservationPassDetails } from "@/lib/commerce/reservation-pass";
+
 const PREFIX = "vll:trip-docs:v1:";
 const TTL_MS = 45 * 24 * 60 * 60 * 1000;
 
@@ -28,10 +30,12 @@ export interface OfflineDocumentItem {
   unit_amount: number;
   subtotal_amount: number;
   currency: string;
+  reservation?: ReservationPassDetails;
 }
 
 export interface OfflineDocumentSnapshot {
   order_id: string;
+  status?: string;
   folio: string;
   paid_at: string | null;
   editorial_title: string | null;
@@ -50,6 +54,7 @@ export interface OfflineDocumentSnapshot {
 type OrderLike = {
   id: string;
   folio: string;
+  status?: string;
   paid_at: string | null;
   editorial_title: string | null;
   editorial_summary: string | null;
@@ -67,6 +72,7 @@ type OrderLike = {
     unit_amount: number;
     subtotal_amount: number;
     currency: string;
+    reservation?: ReservationPassDetails;
   }>;
 };
 
@@ -118,6 +124,7 @@ export function saveOfflineDocuments(order: OrderLike): OfflineDocumentSnapshot 
   if (!store) return null;
   const snapshot: OfflineDocumentSnapshot = {
     order_id: order.id,
+    ...(order.status ? { status: order.status } : {}),
     folio: order.folio,
     paid_at: order.paid_at,
     editorial_title: order.editorial_title,
@@ -136,6 +143,7 @@ export function saveOfflineDocuments(order: OrderLike): OfflineDocumentSnapshot 
       unit_amount: it.unit_amount,
       subtotal_amount: it.subtotal_amount,
       currency: it.currency,
+      ...(it.reservation ? { reservation: it.reservation } : {}),
     })),
     saved_at: new Date().toISOString(),
   };

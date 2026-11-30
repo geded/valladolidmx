@@ -35,6 +35,7 @@ import { HomePremiumSurface } from "@/components/home-premium/HomePremiumSurface
 import { DestinationPremiumSurface } from "@/components/destination-premium/DestinationPremiumSurface";
 import { resolveDestinationPremiumG4 } from "@/components/destination-premium/destination-premium-config";
 import { ListingPremiumSurface } from "@/components/listing-premium/ListingPremiumSurface";
+import { ExperienceCatalogBlock } from "@/components/experience-premium/ExperienceCatalogBlock";
 import { resolveListingPremiumG5 } from "@/components/listing-premium/listing-premium-config";
 import { PlacePremiumSurface } from "@/components/place-premium/PlacePremiumSurface";
 import { resolvePlacePremiumQ2d } from "@/components/place-premium/place-premium-config";
@@ -494,6 +495,7 @@ function DestinationPremiumG4Render({ node }: BlockPreviewProps): ReactNode {
  * turísticos. Autoridad visual: `TourismListingSurface`.
  */
 function ListingPremiumG5Render({ node }: BlockPreviewProps): ReactNode {
+  if (node.config["family"] === "experiencias") return <ExperienceCatalogBlock config={node.config} />;
   const resolved = resolveListingPremiumG5(node.config as Record<string, unknown>);
   return (
     <ListingPremiumSurface
