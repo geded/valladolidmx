@@ -12,6 +12,7 @@ import {
   LISTING_PUBLIC_CONTRACT_VERSION,
   buildPublicListing,
   emptyPublicListing,
+  experiencesCatalogHref,
   isListingFamilyId,
   listingFamilyContract,
 } from "../../../src/lib/listings/listing-public-contract";
@@ -84,7 +85,7 @@ const destination = (over: Record<string, unknown> = {}) =>
     ...over,
   }) as never;
 
-describe("G8-R1 · R1-A · contrato de listados (casos 1-7)", () => {
+describe("G8-R1 · R1-A · contrato de listados (casos 1-9)", () => {
   test("1 · las ocho familias autorizadas están declaradas", () => {
     expect([...LISTING_FAMILY_IDS].sort()).toEqual(
       [
@@ -167,7 +168,22 @@ describe("G8-R1 · R1-A · contrato de listados (casos 1-7)", () => {
     expect(queHacer.hero.title).toBe("¿Qué hacer en el Oriente Maya de Yucatán?");
   });
 
-  test("7 · lugares proyecta el feed real de points_of_interest", () => {
+  test("7 · el acceso desde Valladolid abre sólo sus experiencias reservables", () => {
+    expect(experiencesCatalogHref("valladolid")).toBe("/experiencias?destino=valladolid");
+
+    const queHacer = buildPublicListing({ family: "que-hacer", destino: "valladolid" });
+    const rail = queHacer.discoveryRails?.find((item) => item.id === "experiences");
+    expect(rail?.seeAllHref).toBe("/experiencias?destino=valladolid");
+  });
+
+  test("8 · el enlace de experiencias codifica el destino y conserva el acceso regional", () => {
+    expect(experiencesCatalogHref("Río Lagartos")).toBe(
+      "/experiencias?destino=R%C3%ADo%20Lagartos",
+    );
+    expect(experiencesCatalogHref()).toBe("/experiencias");
+  });
+
+  test("9 · lugares proyecta el feed real de points_of_interest", () => {
     const lugares = buildPublicListing({ family: "lugares", places: [place()] });
     expect(lugares.source).toBe("places");
     expect(lugares.items).toHaveLength(1);

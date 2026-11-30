@@ -65,6 +65,7 @@ import {
 import { AddToTravelPlanButton } from "@/components/traveler/AddToTravelPlanButton";
 import type { EditorialRouteCardDTO } from "@/lib/routes-editorial/route-public-contract";
 import {
+  experiencesCatalogHref,
   isListingFamilyId,
   listingFamilyContract,
   type ListingFamilyId,
@@ -291,6 +292,11 @@ export function DestinationSurfaceContractBoundary({
           return [
             [service.key, `/oriente-maya/${encodeURIComponent(destinationSlug)}/lugares`],
           ] as [string, string][];
+        }
+        // Experiencias son productos reservables, no empresas de una categoría.
+        // Reutilizamos el catálogo comercial existente con su filtro territorial.
+        if (service.key === "experiencias") {
+          return [[service.key, experiencesCatalogHref(destinationSlug)]];
         }
         const family: ListingFamilyId | null = isListingFamilyId(service.key) ? service.key : null;
         if (!family) return [];
@@ -591,7 +597,7 @@ export function DestinationSurface({
                       heading: "Experiencias y rutas",
                       maxItems: 6,
                       variant: "grid",
-                      seeAllHref: `/oriente-maya/${encodeURIComponent(slug ?? "")}/experiencias`,
+                      seeAllHref: experiencesCatalogHref(slug),
                       seeAllLabel: "Ver experiencias",
                     },
                     {

@@ -224,6 +224,12 @@ export function listingFamilyContract(id: unknown): ListingFamilyContract {
   return LISTING_FAMILY_CONTRACTS[isListingFamilyId(id) ? id : "hoteles"];
 }
 
+/** Catálogo comercial de productos-experiencia, acotado al destino de origen. */
+export function experiencesCatalogHref(destinationSlug?: string | null): string {
+  const slug = destinationSlug?.trim();
+  return slug ? `/experiencias?destino=${encodeURIComponent(slug)}` : "/experiencias";
+}
+
 /** DTO público único que consumen ruta pública, Studio y preview. */
 export interface PublicListingDTO {
   readonly contractVersion: string;
@@ -360,8 +366,7 @@ export function arrangeBusinessListing(
       item: business,
       businessId: business.id,
       weight: business.visibility_boost ?? 0,
-      pinned:
-        (business.spotlight_boost ?? 0) > 0 || Boolean(business.spotlight_headline),
+      pinned: (business.spotlight_boost ?? 0) > 0 || Boolean(business.spotlight_headline),
     })),
     seed,
   );
@@ -519,7 +524,7 @@ export function buildPublicListing(input: BuildPublicListingInput): PublicListin
             id: "experiences",
             title: "Experiencias para vivir el territorio",
             subtitle: "Actividades auténticas operadas por anfitriones locales.",
-            seeAllHref: destino ? `/oriente-maya/${destino}/experiencias` : "/experiencias",
+            seeAllHref: experiencesCatalogHref(destino),
             items: (input.businesses ?? [])
               .filter((business) => !destino || business.destination_slug === destino)
               .map((business) =>
