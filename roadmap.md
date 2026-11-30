@@ -3,7 +3,7 @@
 ## Reservación de experiencias con tarjeta y pase · 2026-11-30
 - [x] Conexión del catálogo real autorizada 05:08 UTC: portada propia desde Experience Builder → Experiencias → Portada del listado con biblioteca/subida/Alux compartidos. Bloque existente conectado y guardado en el borrador previamente vacío; ninguna publicación ni imagen temporal retenida.
 - [x] Buscador público localizado y comprobado en /experiencias; mismos contenidos, enlaces y diseño en 1440/834/430/390.
-- [ ] Cobro real: no hay proveedor conectado; pendiente respuesta sobre Stripe integrado y verificación de cuenta. No se habilitaron cobros ni se sustituyó integración anterior.
+- [ ] Cobro real: Stripe integrado autorizado 06:41 UTC; el Founder indica alta existente en la pestaña de pagos y pide configurar desde ahí. Pendiente identificar si se refiere a Pagos de Lovable o /cms/pagos; este último solo informa estado y no captura configuración. Alta integrada cancelada antes de ejecución; no se habilitaron cobros, guardaron claves ni sustituyó integración anterior.
 - [x] Comprobante existente con ambas marcas, horario del destino, participantes, punto de encuentro y política vigente CMS; QR solo para pagadas/cumplidas. Reserva DEMO existente verificada en cuatro tamaños.
 - [x] Retorno de pago ya no afirma confirmación mientras la reserva sigue pendiente; 37 pruebas PASS, lint localizado y build automático OK, integridad Governance PASS.
 - [ ] Publicación manual, aceptación visual, prueba física iPhone y pago real completo pendientes; copia offline del pase cubierta por pruebas de persistencia, reapertura sin señal no certificada en el entorno de desarrollo. Informe: docs/experience-pass-catalog-2026-11-30.md.
