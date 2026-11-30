@@ -133,7 +133,9 @@ function BoardView({ token, onExit }: { token: string; onExit: () => void }) {
   if (q.isLoading || !q.data) return <p className="p-6 text-sm text-muted-foreground">Cargando mesas…</p>;
   const states = tables.map((t) => ({ t, s: cashierTableState(t, q.data.reservations, now) }));
   const free = states.filter((x) => x.s.kind === "libre").length;
-  const upcoming = q.data.reservations.filter((r) => ["pendiente", "confirmada", "llego"].includes(r.status) && !r.table_id);
+  const today = q.data.reservations.filter((r) => ["pendiente", "confirmada", "llego"].includes(r.status) && new Date(r.ends_at).getTime() > now.getTime());
+  const upcoming = today.filter((r) => !r.table_id);
+  const tableName = (id: string | null) => (id ? plan.find((t) => t.id === id)?.label ?? null : null);
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 p-4">
@@ -167,16 +169,19 @@ function BoardView({ token, onExit }: { token: string; onExit: () => void }) {
         <span className="flex items-center gap-1"><i className="size-3 rounded border border-destructive/50 bg-destructive/10" />Ocupada</span>
       </div>
 
-      {upcoming.length > 0 ? (
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold">Reservas de hoy sin mesa</h2>
-          {upcoming.map((r) => (
-            <p key={r.id} className="rounded-lg border border-border p-2 text-sm">
-              {formatTableTime(r.starts_at)} · {r.guest} · {r.party_size} personas
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold">Próximas reservaciones de hoy ({today.length})</h2>
+        {today.length === 0 ? <p className="text-sm text-muted-foreground">No hay más reservaciones hoy.</p> : null}
+        {today.map((r) => {
+          const t = tableName(r.table_id);
+          return (
+            <p key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-2 text-sm">
+              <span>{formatTableTime(r.starts_at)} · {r.guest} · {r.party_size} personas</span>
+              <span className={t ? "font-semibold text-primary" : "text-warning"}>{t ? `Mesa: ${t}` : "Sin mesa"}</span>
             </p>
-          ))}
-        </section>
-      ) : null}
+          );
+        })}
+      </section>
 
       <details className="rounded-xl border border-border p-3 text-sm">
         <summary className="cursor-pointer font-medium">Conectar con Soft Restaurant (automático)</summary>
