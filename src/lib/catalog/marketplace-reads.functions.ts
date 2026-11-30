@@ -1,3 +1,4 @@
+import { readExperienceDetails } from "@/lib/experiences/experience-details";
 /**
  * marketplace/marketplace-reads.functions.ts — Lecturas públicas SSR
  * para la Vitrina del Marketplace (Ola 4 · Etapa 1).
@@ -378,6 +379,8 @@ export interface MarketplaceProductDetail {
   attributes: ProductAttributeItem[];
   /** Etiqueta editorial de tipo (`metadata.category_label`) si la empresa la capturó. */
   category_label: string | null;
+  /** Detalles de confianza capturados en el CMS (`metadata.experience_details`). */
+  experience_details?: import("@/lib/experiences/experience-details").ExperienceDetails;
   effective_location: ProductBusinessContext["primary_location"];
 }
 
@@ -968,6 +971,7 @@ export const getMarketplaceProductBySlug = createServerFn({ method: "GET" })
       })),
       attributes,
       category_label: categoryLabel,
+      experience_details: readExperienceDetails(rawMetadata),
     };
   });
 

@@ -75,7 +75,7 @@ export function ExperiencePremiumSurface({
   const anchors = [
     { id: "resumen", label: "Resumen", iconKey: "info" },
     ...(galleryItems.length > 1 ? [{ id: "galeria", label: "Galería", iconKey: "camera" }] : []),
-    ...(vm.includes.length || vm.itinerary.length || vm.requirements.length
+    ...(vm.includes.length || vm.excludes.length || vm.itinerary.length || vm.requirements.length
       ? [{ id: "detalles", label: "Detalles", iconKey: "badge-check" }]
       : []),
     ...(vm.location?.latitude != null && vm.location.longitude != null
@@ -344,6 +344,16 @@ export function ExperiencePremiumSurface({
               ) : null}
             </div>
 
+            {vm.trustBadges.length > 0 ? (
+              <ul className="mt-3 space-y-1.5" aria-label="Garantías de la reserva">
+                {vm.trustBadges.map((badge) => (
+                  <li key={badge} className="flex items-center gap-2 text-xs font-semibold text-success">
+                    <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-pill bg-success" />
+                    {badge}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             {commerce.saleGapNotice ? (
               <p className="mt-3 rounded-2xl border border-dashed border-border bg-muted/40 p-3 text-xs text-muted-foreground">
                 {commerce.saleGapNotice}
@@ -381,6 +391,27 @@ export function ExperiencePremiumSurface({
       </section>
 
       {aluxSlot}
+
+      {vm.highlights.length > 0 ? (
+        <section aria-labelledby="experiencia-destacados">
+          <PremiumSectionHead
+            id="experiencia-destacados"
+            kicker="Por qué vale la pena"
+            title="Lo más destacado"
+          />
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {vm.highlights.map((item) => (
+              <li
+                key={item}
+                className="flex gap-2 rounded-2xl border border-border bg-card p-3 text-sm"
+              >
+                <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-pill bg-primary" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {vm.description ? (
         <section aria-labelledby="experiencia-relato">
@@ -466,7 +497,10 @@ export function ExperiencePremiumSurface({
         </section>
       ) : null}
 
-      {vm.requirements.length > 0 || vm.languages.length > 0 || vm.accessibility.length > 0 ? (
+      {vm.requirements.length > 0 ||
+      vm.languages.length > 0 ||
+      vm.accessibility.length > 0 ||
+      vm.whatToBring.length > 0 ? (
         <section aria-labelledby="experiencia-condiciones">
           <PremiumSectionHead
             id="experiencia-condiciones"
@@ -478,6 +512,7 @@ export function ExperiencePremiumSurface({
               { label: "Requisitos", values: vm.requirements },
               { label: "Idiomas", values: vm.languages },
               { label: "Accesibilidad", values: vm.accessibility },
+              { label: "Qué llevar", values: vm.whatToBring },
             ]
               .filter((group) => group.values.length > 0)
               .map((group) => (

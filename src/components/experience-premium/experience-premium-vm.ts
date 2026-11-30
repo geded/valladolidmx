@@ -21,6 +21,13 @@ import {
   EXPERIENCE_LANGUAGE_ATTRIBUTE_KEY,
   EXPERIENCE_TYPE_ATTRIBUTE_KEY,
 } from "@/lib/experiences/experience-attributes";
+import {
+  EMPTY_EXPERIENCE_DETAILS,
+  FITNESS_LABELS,
+  PRICE_TIER_LABELS,
+  cancellationBadge,
+  confirmationLabel,
+} from "@/lib/experiences/experience-details";
 import { resolveCanonicalPath } from "@/lib/navigation/canonical-paths";
 
 export interface ExperienceMediaVM {
@@ -75,6 +82,12 @@ export interface ExperiencePremiumVM {
   readonly gallery: readonly ExperienceMediaVM[];
   readonly facts: readonly ExperienceFactVM[];
   readonly faqs: readonly { readonly question: string; readonly answer: string }[];
+  /** Puntos destacados («por qué vale la pena»). */
+  readonly highlights: readonly string[];
+  /** Qué llevar. */
+  readonly whatToBring: readonly string[];
+  /** Señales de confianza: cancelación gratuita, confirmación, empresa verificada. */
+  readonly trustBadges: readonly string[];
   /** Qué incluye / no incluye — sólo si la empresa lo publicó. */
   readonly includes: readonly string[];
   readonly excludes: readonly string[];
@@ -138,8 +151,24 @@ export function buildExperienceVMFromProduct(
     attributeLabels(EXPERIENCE_TYPE_ATTRIBUTE_KEY)[0] ??
     product.category_label ??
     (product.product_type ? humanize(product.product_type) : "Experiencia");
-  const languages = attributeLabels(EXPERIENCE_LANGUAGE_ATTRIBUTE_KEY);
-  const accessibility = attributeLabels(EXPERIENCE_ACCESSIBILITY_ATTRIBUTE_KEY);
+  const details = product.experience_details ?? EMPTY_EXPERIENCE_DETAILS;
+  const uniq = (values: string[]) => [...new Set(values)];
+  const languages = uniq([...attributeLabels(EXPERIENCE_LANGUAGE_ATTRIBUTE_KEY), ...details.languages]);
+  const accessibility = uniq([
+    ...attributeLabels(EXPERIENCE_ACCESSIBILITY_ATTRIBUTE_KEY),
+    ...details.accessibility,
+  ]);
+  const requirements = [
+    ...(details.min_age != null && details.min_age > 0 ? [`Edad mínima: ${details.min_age} años`] : []),
+    ...(details.fitness_level ? [`Condición física: ${FITNESS_LABELS[details.fitness_level]}`] : []),
+    ...details.requirements,
+  ];
+  const cancelBadge = cancellationBadge(details.free_cancellation_hours);
+  const trustBadges = [
+    cancelBadge,
+    confirmationLabel(details.confirmation),
+    product.business.verified ? "Empresa verificada" : null,
+  ].filter((value): value is string => Boolean(value));
   const FACT_ATTRIBUTE_KEYS = new Set<string>([
     EXPERIENCE_TYPE_ATTRIBUTE_KEY,
     EXPERIENCE_LANGUAGE_ATTRIBUTE_KEY,
@@ -149,9 +178,12 @@ export function buildExperienceVMFromProduct(
   const facts: ExperienceFactVM[] = [];
   facts.push({ label: "Tipo", value: typeLabel });
   if (destinationSlug) facts.push({ label: "Destino", value: humanize(destinationSlug) });
-  if (product.business.primary_location?.label) {
+  if (details.meeting_point) {
+    facts.push({ label: "Punto de encuentro", value: details.meeting_point });
+  } else if (product.business.primary_location?.label) {
     facts.push({ label: "Punto de encuentro", value: product.business.primary_location.label });
   }
+  if (details.end_point) facts.push({ label: "Termina en", value: details.end_point });
   if (product.requires_availability) {
     facts.push({ label: "Disponibilidad", value: "Sujeta a confirmación del operador" });
   }
@@ -177,6 +209,23 @@ export function buildExperienceVMFromProduct(
   }
 
   const policies: ExperienceListSectionVM[] = [];
+  if (cancelBadge) policies.push({ title: "Cancelación gratuita", items: [cancelBadge] });
+  if (details.meeting_instructions) {
+    policies.push({ title: "Cómo llegar al punto de encuentro", items: [details.meeting_instructions] });
+  }
+  if (details.price_tiers.length) {
+    const fmt = (cents: number | null) =>
+      cents == null || cents === 0
+        ? "Gratis"
+        : new Intl.NumberFormat("es-MX", { style: "currency", currency: product.price_currency || "MXN" }).format(cents / 100);
+    policies.push({
+      title: "Precios por persona",
+      items: details.price_tiers.map(
+        (tier) =>
+          `${PRICE_TIER_LABELS[tier.key]}${tier.age_range ? ` (${tier.age_range})` : ""}: ${fmt(tier.amount)}`,
+      ),
+    });
+  }
   if (product.direct_sale.cancellation_policy) {
     policies.push({
       title: "Política de cancelación",
@@ -264,13 +313,23 @@ export function buildExperienceVMFromProduct(
     cover,
     gallery,
     facts,
-    faqs: product.faqs
-      .filter((faq) => Boolean(faq.question && faq.answer))
-      .map((faq) => ({ question: faq.question, answer: faq.answer })),
-    includes: [],
-    excludes: [],
-    itinerary: [],
-    requirements: [],
+    faqs: [
+      ...details.faqs,
+      ...product.faqs
+        .filter((faq) => Boolean(faq.question && faq.answer))
+        .map((faq) => ({ question: faq.question, answer: faq.answer })),
+    ],
+    highlights: details.highlights,
+    whatToBring: details.what_to_bring,
+    trustBadges,
+    includes: details.includes,
+    excludes: details.excludes,
+    itinerary: details.itinerary.map((step) => ({
+      title: [step.time, step.title].filter(Boolean).join(" · "),
+      detail:
+        [step.minutes ? `${step.minutes} min` : "", step.detail].filter(Boolean).join(" — ") || null,
+    })),
+    requirements,
     languages,
     accessibility,
     policies,

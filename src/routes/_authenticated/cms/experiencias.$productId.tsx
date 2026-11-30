@@ -14,6 +14,7 @@ import {
   getCommerceExperience,
 } from "@/lib/commerce/experiences-admin.functions";
 import { ExperienceSaleSettings } from "@/components/commerce/ExperienceSaleSettings";
+import { ExperienceDetailsEditor } from "@/components/commerce/ExperienceDetailsEditor";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import {
@@ -187,6 +188,13 @@ function ExperienciaFichaPage() {
           Puedes editar el contenido; sólo Administración puede autorizar ventas o eliminar fichas.
         </p>
       )}
+
+      <ExperienceDetailsEditor
+        key={`details-${d.id}-${d.updated_at}`}
+        productId={d.id}
+        initial={d.experience_details}
+        photoCount={d.approved_photo_count}
+      />
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Resumen">

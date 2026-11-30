@@ -4,6 +4,11 @@
  * sustituir al editor editorial ni crear otra fuente de verdad.
  */
 import { createServerFn } from "@tanstack/react-start";
+import {
+  ExperienceDetailsSchema,
+  readExperienceDetails,
+  type ExperienceDetails,
+} from "@/lib/experiences/experience-details";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { accentInsensitiveOr } from "@/lib/cms/accent-search";
@@ -319,6 +324,7 @@ export interface CommerceExperienceDetail extends CommerceExperienceRow {
   published_at: string | null;
   latitude: number | null;
   longitude: number | null;
+  experience_details: ExperienceDetails;
   approved_photo_count: number;
   public_photo_count: number;
   recent_orders: Array<{
@@ -343,7 +349,7 @@ export const getCommerceExperience = createServerFn({ method: "POST" })
       .select(
         `id, slug, name, product_type, status, business_id, conversion_mode, description, tagline,
          price_amount, price_currency, duration_minutes, capacity, requires_availability,
-         accepts_online_payment, published_at, updated_at, is_demo_seed,
+         accepts_online_payment, published_at, updated_at, is_demo_seed, metadata,
          direct_sale_enabled, direct_sale_price_amount, direct_sale_currency,
          direct_sale_commission_bps, direct_sale_min_lead_hours, direct_sale_max_quantity,
          direct_sale_cancellation_policy, direct_sale_terms, direct_sale_stock,
@@ -471,6 +477,7 @@ export const getCommerceExperience = createServerFn({ method: "POST" })
       published_at: (raw.published_at as string | null) ?? null,
       latitude: location ? (location.latitude as number | null) : null,
       longitude: location ? (location.longitude as number | null) : null,
+      experience_details: readExperienceDetails(raw.metadata),
       approved_photo_count: approvedPhotoCount,
       public_photo_count: mediaRows.length,
       recent_orders: recent,
@@ -620,4 +627,32 @@ export const listExperienceBusinesses = createServerFn({ method: "POST" })
       .limit(1000);
     if (error) throw new Error(error.message);
     return data ?? [];
+  });
+
+/** Guarda los detalles de confianza (destacados, incluye, itinerario…) sin tocar el resto de metadata. */
+export const saveCommerceExperienceDetails = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw) =>
+    z.object({ productId: z.string().uuid(), details: ExperienceDetailsSchema }).parse(raw),
+  )
+  .handler(async ({ data, context }) => {
+    await assertStaff(context);
+    const { data: row, error } = await context.supabase
+      .from("products")
+      .select("metadata")
+      .eq("id", data.productId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) throw new Error("not_found");
+    const current =
+      row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata)
+        ? (row.metadata as Record<string, unknown>)
+        : {};
+    const { error: updateError } = await context.supabase
+      .from("products")
+      .update({ metadata: { ...current, experience_details: data.details } as never })
+      .eq("id", data.productId);
+    if (updateError) throw new Error(updateError.message);
+    return { ok: true as const };
   });

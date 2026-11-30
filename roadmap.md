@@ -778,3 +778,7 @@
 - [x] Botón «Dejar de administrar» en Portal
 - [x] Detección de empresas repetidas, motivo de rechazo y aviso al admin
 - [x] Directorio de anfitriones en Administración
+
+## Fichas de experiencia nivel Viator/GetYourGuide · 2026-11-30
+- [x] Detalles de confianza en el editor (destacados, incluye/no incluye, itinerario, encuentro/regreso, idiomas, accesibilidad, requisitos, qué llevar, cancelación gratis, confirmación, precios por persona, preguntas) y avance 8/8 con mínimo 5 fotos; se muestran en la ficha existente sin cambiar su diseño.
+- [ ] Captura de datos reales por experiencia, publicación y aceptación visual: pendientes del Founder. Cobro por tipo de persona y fotos de viajeros en reseñas: fase siguiente.
