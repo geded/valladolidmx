@@ -8,7 +8,7 @@
  *
  * Sólo accesible a roles super_admin / admin (server-side enforced).
  */
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +16,22 @@ import {
   getPaymentProviderStatus,
   listRecentPaymentEvents,
   getPaymentsSummary,
+  getPaymentMethodsAdmin,
+  setPaymentMethodsAdmin,
 } from "@/lib/payments/admin.functions";
+import { Button } from "@/components/ui/button";
+import { useLocalFormDraft } from "@/lib/cms/use-local-form-draft";
+import { useAuth } from "@/hooks/useAuth";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/lib/toast";
+import { friendlyError } from "@/lib/ui/friendly-error";
+import { readPaymentMethods, type PaymentMethods } from "@/lib/payments/method-rules";
+import {
+  emptyTransferBank,
+  readTransferBank,
+  type TransferBankDetails,
+} from "@/lib/payments/transfer-rules";
 import {
   getPaymentsDemoModeAdmin,
   setPaymentsDemoModeAdmin,
@@ -31,6 +46,13 @@ export const Route = createFileRoute("/_authenticated/cms/pagos")({
         content: "Configuración y auditoría del proveedor de pagos de la plataforma.",
       },
       { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "Pagos · CMS Studio · Valladolid.mx" },
+      {
+        property: "og:description",
+        content: "Formas de pago y estado de Stripe para reservaciones de Valladolid.mx.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PaymentsAdminPage,
@@ -68,6 +90,13 @@ function PaymentsAdminPage() {
           este panel.
         </p>
       </header>
+
+      <section className="mt-8">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          Formas de pago
+        </h2>
+        <PaymentMethodsSettings />
+      </section>
 
       <section className="mt-8">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
@@ -440,6 +469,152 @@ function DemoModeToggle() {
       {m.error ? (
         <p className="mt-3 text-xs text-destructive">No se pudo actualizar el modo demo.</p>
       ) : null}
+    </div>
+  );
+}
+
+function PaymentMethodsSettings() {
+  const fetchMethods = useServerFn(getPaymentMethodsAdmin);
+  const saveMethods = useServerFn(setPaymentMethodsAdmin);
+  const qc = useQueryClient();
+  const [draft, setDraft] = useState<{ methods: PaymentMethods; bank: TransferBankDetails } | null>(
+    null,
+  );
+  const q = useQuery({
+    queryKey: ["admin", "payments", "methods"],
+    queryFn: () => fetchMethods(),
+    staleTime: 0,
+  });
+  const { user } = useAuth();
+  const current = useMemo(
+    () =>
+      draft ?? {
+        methods: q.data?.methods ?? { cash: true, card: false },
+        bank: q.data?.bank ?? emptyTransferBank,
+      },
+    [draft, q.data],
+  );
+  const backup = useLocalFormDraft({
+    key: user ? `cms:payment-methods:${user.id}` : null,
+    value: current,
+    isDirty: () => draft !== null,
+    sanitize: (raw) => {
+      if (!raw || typeof raw !== "object") return null;
+      const row = raw as Record<string, unknown>;
+      return { methods: readPaymentMethods(row["methods"]), bank: readTransferBank(row["bank"]) };
+    },
+  });
+  const takeDraft = backup.take;
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!q.data || restored.current) return;
+    restored.current = true;
+    const recovered = takeDraft({ methods: q.data.methods, bank: q.data.bank });
+    if (recovered) setDraft(recovered);
+  }, [q.data, takeDraft]);
+  const mutation = useMutation({
+    mutationFn: () => saveMethods({ data: current }),
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["admin", "payments", "methods"] }),
+        qc.invalidateQueries({ queryKey: ["payments-ready"] }),
+        qc.invalidateQueries({ queryKey: ["payments", "public-status"] }),
+      ]);
+      backup.clear();
+      setDraft(null);
+      toast.success("Formas de pago guardadas");
+    },
+    onError: (error) =>
+      toast.error(friendlyError(error, "No se pudieron guardar las formas de pago")),
+  });
+  if (q.isLoading)
+    return <p className="mt-3 text-sm text-muted-foreground">Consultando formas de pago…</p>;
+  if (q.isError)
+    return (
+      <p className="mt-3 text-sm text-destructive">
+        {friendlyError(q.error, "No se pudieron consultar las formas de pago")}
+      </p>
+    );
+  const options: { value: keyof PaymentMethods; label: string }[] = [
+    { value: "cash", label: "Efectivo" },
+    { value: "card", label: "Tarjeta de débito o crédito en línea" },
+    { value: "transfer", label: "Transferencia bancaria con comprobante" },
+  ];
+  return (
+    <div className="mt-3 border-y border-border py-5">
+      <div role="group" aria-label="Formas de pago disponibles">
+        {options.map((option) => (
+          <label
+            key={option.value}
+            htmlFor={`payment-${option.value}`}
+            className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"
+          >
+            <Checkbox
+              id={`payment-${option.value}`}
+              checked={current.methods[option.value] === true}
+              disabled={mutation.isPending}
+              onCheckedChange={(checked) =>
+                setDraft({
+                  ...current,
+                  methods: { ...current.methods, [option.value]: checked === true },
+                })
+              }
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Efectivo y transferencia quedan pendientes hasta que el equipo registre la recepción del
+        dinero.
+      </p>
+      {current.methods.card && !q.data?.providerReady ? (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Stripe está pendiente de configuración. La tarjeta no se ofrecerá hasta que esté listo.
+        </p>
+      ) : null}
+      {current.methods.transfer || current.bank.bank ? (
+        <fieldset className="mt-4 grid gap-3 sm:grid-cols-2">
+          <legend className="mb-3 text-sm font-semibold">Datos para transferir</legend>
+          {(
+            [
+              ["bank", "Banco"],
+              ["holder", "Beneficiario"],
+              ["clabe", "CLABE"],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key} className="space-y-1 text-sm">
+              <span>{label}</span>
+              <Input
+                aria-label={label}
+                value={current.bank[key]}
+                maxLength={key === "clabe" ? 18 : 150}
+                inputMode={key === "clabe" ? "numeric" : "text"}
+                disabled={mutation.isPending}
+                onChange={(event) =>
+                  setDraft({
+                    ...current,
+                    bank: {
+                      ...current.bank,
+                      [key]:
+                        key === "clabe"
+                          ? event.target.value.replace(/[^0-9]/g, "")
+                          : event.target.value,
+                    },
+                  })
+                }
+              />
+            </label>
+          ))}
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            El viajero usará el folio de su reserva como referencia. No se confirma el pago solo por
+            subir el archivo.
+          </p>
+        </fieldset>
+      ) : null}
+      <Button className="mt-4" onClick={() => mutation.mutate()} disabled={mutation.isPending}>
+        {mutation.isPending ? "Guardando…" : "Guardar formas de pago"}
+      </Button>
     </div>
   );
 }

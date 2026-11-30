@@ -15,6 +15,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ReservationPassDetails } from "@/lib/commerce/reservation-pass";
+import { assertPaymentMethodAllowed } from "@/lib/payments/method-rules";
 
 // ---------- tipos públicos ----------
 
@@ -141,8 +142,13 @@ export const getConciergeOrder = createServerFn({ method: "GET" })
     const rows = (items ?? []) as unknown as Array<ConciergeOrderItemView & { metadata?: unknown }>;
     const pickup =
       rows.length > 0 &&
-      rows.every((r) => (r.metadata as { fulfillment?: unknown } | null)?.fulfillment === "recoger");
-    const { metadata: orderMeta, ...orderRest } = order as unknown as Omit<ConciergeOrderView, "items"> & {
+      rows.every(
+        (r) => (r.metadata as { fulfillment?: unknown } | null)?.fulfillment === "recoger",
+      );
+    const { metadata: orderMeta, ...orderRest } = order as unknown as Omit<
+      ConciergeOrderView,
+      "items"
+    > & {
       metadata?: Record<string, unknown> | null;
     };
     const meta = orderMeta ?? {};
@@ -399,16 +405,36 @@ export const markConciergeOrderPaidCash = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => CashInput.parse(data))
   .handler(async ({ data, context }) => {
-    const roles = await Promise.all(["admin", "super_admin", "concierge", "concierge_lead"].map(
-      (role) => context.supabase.rpc("has_role", { _user_id: context.userId, _role: role as "admin" | "super_admin" | "concierge" | "concierge_lead" }),
-    ));
+    const roles = await Promise.all(
+      ["admin", "super_admin", "concierge", "concierge_lead"].map((role) =>
+        context.supabase.rpc("has_role", {
+          _user_id: context.userId,
+          _role: role as "admin" | "super_admin" | "concierge" | "concierge_lead",
+        }),
+      ),
+    );
     const canConfirmReceipt = roles.some((role) => !role.error && role.data === true);
+    // Staff may still acknowledge cash already received before a setting change.
+    // A traveler choosing cash must use the currently authorized method.
+    if (!canConfirmReceipt) {
+      const { readConfiguredPaymentMethods } = await import("@/lib/payments/methods.server");
+      assertPaymentMethodAllowed(
+        "cash",
+        await readConfiguredPaymentMethods(context.supabase),
+        false,
+      );
+    }
     const { data: res, error } = await context.supabase.rpc("concierge_order_mark_paid_cash", {
       _order_id: data.orderId,
       _note: data.note ?? undefined,
     });
     if (error) throw new Error(error.message);
-    const result = res as { ok: boolean; status: string; folio: string; travel_plan_id: string | null };
+    const result = res as {
+      ok: boolean;
+      status: string;
+      folio: string;
+      travel_plan_id: string | null;
+    };
     // Sólo un pago registrado por el equipo (estado «paid») confirma lugares y avisa.
     if (!canConfirmReceipt || result?.status !== "paid") return result;
     // Los lugares apartados quedan confirmados al registrarse el pago.
@@ -699,6 +725,13 @@ export const startConciergeOnlinePayment = createServerFn({ method: "POST" })
     clientRequestId: z.string().max(80).optional().parse(data.clientRequestId),
   }))
   .handler(async ({ data, context }) => {
+    const { readConfiguredPaymentMethods, isCardProviderReady } =
+      await import("@/lib/payments/methods.server");
+    assertPaymentMethodAllowed(
+      "card",
+      await readConfiguredPaymentMethods(context.supabase),
+      isCardProviderReady(),
+    );
     const { data: order, error } = await context.supabase
       .from("concierge_orders")
       .select("id, folio, user_id, status, total_amount, currency, traveler_email")
@@ -718,7 +751,10 @@ export const startConciergeOnlinePayment = createServerFn({ method: "POST" })
     const provider = getActiveProvider();
     const { getRequestHost } = await import("@tanstack/react-start/server");
     // Sólo dominios propios de la plataforma; cualquier otro vuelve al principal.
-    const reqHost = String(getRequestHost() ?? "").toLowerCase().split(":")[0] ?? "";
+    const reqHost =
+      String(getRequestHost() ?? "")
+        .toLowerCase()
+        .split(":")[0] ?? "";
     const trusted =
       /(^|\.)quehacerenvalladolid\.com$/.test(reqHost) ||
       /(^|\.)valladolid\.(mx|com\.mx)$/.test(reqHost) ||
@@ -749,6 +785,7 @@ export const startConciergeOnlinePayment = createServerFn({ method: "POST" })
       _order_id: order.id,
       _provider: provider.id,
       _intent_id: intent.providerIntentId,
+      _actor: context.userId,
     });
     if (startError) throw new Error(startError.message);
     return {

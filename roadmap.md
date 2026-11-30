@@ -1,10 +1,12 @@
 # Roadmap
 
 ## Formas de pago activables · 2026-11-30
+- [ ] Ampliación 13:23 UTC: transferencia activable, datos bancarios administrados, comprobante privado del viajero y revisión/aceptación por personal autorizado; no acreditar pago por subir un archivo. Revisar referencia real con MCP de Zazil Tunich sin copiar datos bancarios ni reservas.
 - [x] Identificado el flujo compartido: /cuenta/checkout/$orderId ya utiliza efectivo con el concierge y startConciergeOnlinePayment; /cms/pagos informa configuración Stripe. Extensión localizada sobre estas autoridades, sin un segundo motor.
-- [ ] Reutilizar Pagos de Valladolid.mx y el cobro compartido: elegir efectivo o tarjeta, con activación administrativa de las formas disponibles; conservar reservas, importes, políticas y acceso por empresa.
-- [ ] Aclarar si «tarjeta» es terminal al llegar o Stripe y si «en línea» es una modalidad distinta: pregunta enviada al Founder; las reglas de cobro y confirmación quedan detenidas hasta su respuesta. No habilitar cobros reales ni crear otra cuenta.
-- [ ] Incorporar configuración y validación tanto en pantalla como en servidor, pruebas concretas y recorrido de reserva sin cargos reales; preservar plantillas completas.
+- [x] Reutilizar Pagos de Valladolid.mx y el cobro compartido: efectivo, tarjeta en línea y transferencia combinables; banco privado, subida privada y revisión en detalle de reservación. Tarjeta y transferencia permanecen apagadas; sin nuevas cuentas ni cargos.
+- [x] Founder confirma 13:17 UTC: tarjeta significa pago en línea con débito/crédito por Stripe; no terminal al llegar. Tres configuraciones: efectivo, efectivo + tarjeta en línea, solo tarjeta en línea. No habilitar cobros reales ni crear otra cuenta.
+- [x] Configuración y validación en pantalla/servidor, 26 pruebas PASS, lint localizado y compilación automática OK; Pagos 1440/834/430/390, borrador y reserva DEMO leída sin modificar. Integridad Governance PASS. Informe: docs/payment-methods-2026-11-30.md.
+- [ ] Recorrido completo de transferencia pendiente de datos bancarios autorizados y reserva propia; Stripe pendiente de credenciales, publicación y aceptación visual pendientes; autorización global requiere manifiestos exactos/reconciliación histórica. No se certifica un pago completo ni se activa cobro real.
 
 ## Reservación de experiencias con tarjeta y pase · 2026-11-30
 - [x] Conexión del catálogo real autorizada 05:08 UTC: portada propia desde Experience Builder → Experiencias → Portada del listado con biblioteca/subida/Alux compartidos. Bloque existente conectado y guardado en el borrador previamente vacío; ninguna publicación ni imagen temporal retenida.

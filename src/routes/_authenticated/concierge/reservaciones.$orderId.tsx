@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { getConciergeReservation } from "@/lib/concierge/orders.functions";
 import { ReservationRefundPanel } from "@/components/commerce/ReservationRefundPanel";
 import { ExperienceArrivalPanel } from "@/components/commerce/ExperienceArrivalPanel";
+import { TransferPaymentPanel } from "@/components/commerce/TransferPaymentPanel";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_authenticated/concierge/reservaciones/$orderId")({
@@ -35,6 +36,8 @@ const eventLabels: Record<string, string> = {
   paid_demo: "Pago de demostración",
   cancelled_by_traveler: "Cancelada por el viajero",
   payment_refunded: "Reembolso registrado",
+  transfer_proof_submitted: "Comprobante de transferencia enviado",
+  transfer_proof_reviewed: "Comprobante de transferencia revisado",
   experience_arrived: "Llegada a la experiencia registrada",
 };
 function ReservationDetailPage() {
@@ -79,7 +82,9 @@ function ReservationDetailPage() {
             order.paid_at
               ? order.payment_provider === "cash"
                 ? "Efectivo"
-                : "En línea"
+                : order.payment_provider === "bank_transfer"
+                  ? "Transferencia"
+                  : "En línea"
               : "Sin pago",
           ],
           [
@@ -151,6 +156,7 @@ function ReservationDetailPage() {
       {roles.some((role) => role === "admin" || role === "super_admin") && (
         <ExperienceArrivalPanel orderId={order.id} />
       )}
+      <TransferPaymentPanel orderId={order.id} reviewOnly />
       <ReservationRefundPanel
         orderId={order.id}
         folio={order.folio}

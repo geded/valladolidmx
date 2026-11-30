@@ -9,6 +9,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getRequestHost } from "@tanstack/react-start/server";
+import { assertPaymentMethodAllowed } from "./method-rules";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -49,6 +50,12 @@ export const startPayment = createServerFn({ method: "POST" })
   }))
   .handler(async ({ context, data }): Promise<StartPaymentResult> => {
     const { supabase, userId } = context;
+    const { readConfiguredPaymentMethods, isCardProviderReady } = await import("./methods.server");
+    assertPaymentMethodAllowed(
+      "card",
+      await readConfiguredPaymentMethods(supabase),
+      isCardProviderReady(),
+    );
 
     const { data: order, error: oErr } = await supabase
       .from("orders")

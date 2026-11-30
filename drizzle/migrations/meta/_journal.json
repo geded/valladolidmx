@@ -435,6 +435,27 @@
       "when": 1796010463724,
       "tag": "0061_experience_arrival_agenda",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796045346197,
+      "tag": "0062_payment_transfer_proofs",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796045699283,
+      "tag": "0063_payment_intent_verified_owner",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796045970043,
+      "tag": "0064_cash_payment_method_guard",
+      "breakpoints": true
     }
   ]
 }

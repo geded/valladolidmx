@@ -12,6 +12,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHost } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  readTransferBank,
+  isTransferBankReady,
+  TRANSFER_BANK_KEY,
+  type TransferBankDetails,
+} from "./transfer-rules";
+import {
+  PAYMENT_METHODS_KEY,
+  methodsForMode,
+  type PaymentMode,
+  type PaymentMethods,
+} from "./method-rules";
 
 async function assertAdmin(context: {
   supabase: ReturnType<typeof Object>;
@@ -95,6 +107,82 @@ export const getPaymentProviderStatus = createServerFn({ method: "GET" })
       mode: "unknown",
       ready: false,
     };
+  });
+
+export const getPaymentMethodsAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { readConfiguredPaymentMethods, isCardProviderReady } = await import("./methods.server");
+    const methods = await readConfiguredPaymentMethods(context.supabase);
+    const { data: bankRow, error } = await context.supabase
+      .from("platform_settings")
+      .select("value")
+      .eq("key", TRANSFER_BANK_KEY)
+      .maybeSingle();
+    if (error) throw new Error("No se pudieron consultar los datos bancarios.");
+    return {
+      methods,
+      bank: readTransferBank(bankRow?.value),
+      providerReady: isCardProviderReady(),
+    };
+  });
+
+export const setPaymentMethodsAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (input: { mode?: PaymentMode; methods?: PaymentMethods; bank?: TransferBankDetails }) => {
+      const methods =
+        input.methods ??
+        (input.mode && ["cash_only", "cash_and_card", "card_only"].includes(input.mode)
+          ? methodsForMode(input.mode)
+          : null);
+      if (
+        !methods ||
+        typeof methods.cash !== "boolean" ||
+        typeof methods.card !== "boolean" ||
+        (methods.transfer !== undefined && typeof methods.transfer !== "boolean") ||
+        !(methods.cash || methods.card || methods.transfer)
+      )
+        throw new Error("Activa al menos una forma de pago.");
+      const bank = input.bank ? readTransferBank(input.bank) : null;
+      if (methods.transfer && (!bank || !isTransferBankReady(bank)))
+        throw new Error(
+          "Completa banco, beneficiario y CLABE de 18 dígitos antes de activar la transferencia.",
+        );
+      return { methods, bank };
+    },
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const methods = data.methods;
+    if (data.bank) {
+      const bankResult = await context.supabase.from("platform_settings").upsert(
+        {
+          key: TRANSFER_BANK_KEY,
+          value: { ...data.bank },
+          is_public: false,
+          description:
+            "Datos bancarios autorizados; solo se muestran al propietario de una reserva y al personal de operación.",
+          updated_by: context.userId,
+        },
+        { onConflict: "key" },
+      );
+      if (bankResult.error) throw new Error("No se pudieron guardar los datos bancarios.");
+    }
+    const { error } = await context.supabase.from("platform_settings").upsert(
+      {
+        key: PAYMENT_METHODS_KEY,
+        value: { cash: methods.cash, card: methods.card, transfer: methods.transfer === true },
+        is_public: true,
+        description:
+          "Formas de pago autorizadas: efectivo, tarjeta en línea y transferencia con revisión del comprobante.",
+        updated_by: context.userId,
+      },
+      { onConflict: "key" },
+    );
+    if (error) throw new Error("No se pudieron guardar las formas de pago. Inténtalo de nuevo.");
+    return { methods };
   });
 
 export interface AdminPaymentEvent {
