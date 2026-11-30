@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -29,8 +29,13 @@ export const Route = createFileRoute("/_authenticated/concierge/reservaciones")(
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: ReservationsPage,
+  component: ReservationsRoute,
 });
+
+function ReservationsRoute() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  return <>{pathname.replace(/\/$/, "") === "/concierge/reservaciones" ? <ReservationsPage /> : null}<Outlet /></>;
+}
 
 const statusLabels: Record<string, string> = {
   draft: "Borrador",

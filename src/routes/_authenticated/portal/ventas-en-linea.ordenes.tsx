@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { ExperienceArrivalPanel } from "@/components/commerce/ExperienceArrivalPanel";
 
 const STORAGE_KEY = "valladolidmx.portal.activeBusinessId";
 
@@ -143,7 +144,7 @@ function MyOnlineSalesPage() {
         <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-primary">
           Portal Empresarial · Ventas en línea
         </p>
-        <h1 className="mt-2 text-3xl font-semibold">Mis ventas en línea</h1>
+        <h1 className="mt-2 text-3xl font-semibold">Reservas y ventas</h1>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
           Consulta las órdenes de venta directa que incluyen tus experiencias. Aquí verás el folio
           del viaje confirmado, el monto que pagó el viajero, la comisión de la plataforma y el neto
@@ -155,6 +156,8 @@ function MyOnlineSalesPage() {
           </Link>
         </div>
       </header>
+
+      <ExperienceArrivalPanel businessId={businessId} />
 
       {/* KPIs */}
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

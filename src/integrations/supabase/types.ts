@@ -10256,6 +10256,35 @@ export type Database = {
         Args: { _departure_id: string; _reason?: string; _status: string }
         Returns: undefined
       }
+      commerce_experience_agenda: {
+        Args: {
+          _business_id?: string
+          _day?: string
+          _limit?: number
+          _offset?: number
+          _order_id?: string
+          _search?: string
+        }
+        Returns: {
+          arrived_at: string
+          arrived_by: string
+          business_id: string
+          can_mark: boolean
+          folio: string
+          item_id: string
+          order_id: string
+          order_status: string
+          quantity: number
+          starts_at: string
+          timezone: string
+          title: string
+          traveler_name: string
+        }[]
+      }
+      commerce_experience_arrive: {
+        Args: { _channel?: string; _item_id: string }
+        Returns: Json
+      }
       commerce_generate_departures: {
         Args: { _template_id: string; _until?: string }
         Returns: number

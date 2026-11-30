@@ -374,12 +374,12 @@ const portal: WorkspaceDefinition = {
     {
       id: "portal.ventas-ordenes",
       workspaceId: "portal",
-      label: "Mis ventas (órdenes)",
+      label: "Reservas y ventas",
       icon: ShoppingBag,
       to: "/portal/ventas-en-linea/ordenes",
       group: "operacion",
       order: 6.55,
-      surfaces: ["sidebar", "palette"],
+      surfaces: ["sidebar", "bottom", "palette"],
     },
     {
       id: "portal.pagos",

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Llegada a experiencias · 2026-11-30
+- [ ] Incorporar agenda y búsqueda por folio en el Portal existente, con fecha, hora y participantes.
+- [ ] Permitir registrar llegada al equipo autorizado y Administración, con fecha y responsable; impedir canceladas y doble registro, sin cambiar pagos.
+- [ ] Verificar permisos, persistencia y Portal en 1440/834/430/390; conservar plantillas públicas y registrar límites de validación.
+
 ## Catálogo de experiencias · 2026-11-29
 - [x] Conectar Guardar y Compartir en las tarjetas y Compartir catálogo debajo de la portada; 390/430/834/1440 sin desbordes, revisión interna con 4 fichas; compartir catálogo/ficha y guardar/quitar PASS. Con sesión: guardado leído tras recargar y estado original restaurado. 7 pruebas PASS y build OK. Sin modificar datos editoriales ni componentes compartidos.
 - [ ] Conservación de Guardar sin cuenta tras recargar: la prueba no recuperó la selección; requiere revisar el guardado anónimo compartido, fuera del delta de controles del catálogo. Con cuenta sí quedó verificado. Publicación e iPhone físico no comprobados.

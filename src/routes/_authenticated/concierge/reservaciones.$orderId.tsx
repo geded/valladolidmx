@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft } from "lucide-react";
 import { getConciergeReservation } from "@/lib/concierge/orders.functions";
 import { ReservationRefundPanel } from "@/components/commerce/ReservationRefundPanel";
+import { ExperienceArrivalPanel } from "@/components/commerce/ExperienceArrivalPanel";
+import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_authenticated/concierge/reservaciones/$orderId")({
   head: () => ({
@@ -33,8 +35,10 @@ const eventLabels: Record<string, string> = {
   paid_demo: "Pago de demostración",
   cancelled_by_traveler: "Cancelada por el viajero",
   payment_refunded: "Reembolso registrado",
+  experience_arrived: "Llegada a la experiencia registrada",
 };
 function ReservationDetailPage() {
+  const { roles } = useAuth();
   const { orderId } = Route.useParams();
   const getReservation = useServerFn(getConciergeReservation);
   const query = useQuery({
@@ -144,6 +148,7 @@ function ReservationDetailPage() {
           ))}
         </div>
       </section>
+      {roles.some((role) => role === "admin" || role === "super_admin") && <ExperienceArrivalPanel orderId={order.id} />}
       <ReservationRefundPanel
         orderId={order.id}
         folio={order.folio}

@@ -428,6 +428,13 @@
       "when": 1795917632217,
       "tag": "0060_fix_restaurant_cashier_display_name",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796010463724,
+      "tag": "0061_experience_arrival_agenda",
+      "breakpoints": true
     }
   ]
 }

@@ -10,7 +10,7 @@ import { BusinessOnlineSalesPanel } from "@/components/commerce/BusinessOnlineSa
 import { StayRequestsPanel } from "@/components/commerce/StayRequestsPanel";
 import { BusinessRatesCalendar } from "@/components/commerce/RatesCalendar";
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "@/lib/toast";
@@ -54,8 +54,13 @@ export const Route = createFileRoute("/_authenticated/portal/ventas-en-linea")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: DirectSalesPage,
+  component: DirectSalesRoute,
 });
+
+function DirectSalesRoute() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  return <>{pathname.replace(/\/$/, "") === "/portal/ventas-en-linea" ? <DirectSalesPage /> : null}<Outlet /></>;
+}
 
 function useActiveBusinessId(): string | null {
   const [id, setId] = useState<string | null>(null);
@@ -141,7 +146,7 @@ function DirectSalesPage() {
             to="/portal/ventas-en-linea/ordenes"
             className="ml-auto rounded-md border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20"
           >
-            Ver mis ventas →
+            Reservas y ventas →
           </Link>
         </div>
       </header>
