@@ -378,7 +378,7 @@ const portal: WorkspaceDefinition = {
       icon: ShoppingBag,
       to: "/portal/ventas-en-linea/ordenes",
       group: "operacion",
-      order: 6.55,
+      order: 6.65,
       surfaces: ["sidebar", "bottom", "palette"],
     },
     {

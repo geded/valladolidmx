@@ -1,9 +1,10 @@
 # Roadmap
 
 ## Llegada a experiencias · 2026-11-30
-- [ ] Incorporar agenda y búsqueda por folio en el Portal existente, con fecha, hora y participantes.
-- [ ] Permitir registrar llegada al equipo autorizado y Administración, con fecha y responsable; impedir canceladas y doble registro, sin cambiar pagos.
-- [ ] Verificar permisos, persistencia y Portal en 1440/834/430/390; conservar plantillas públicas y registrar límites de validación.
+- [x] Agenda en «Reservas y ventas», fecha/hora/participantes y búsqueda por folio/viajero; lectura del QR existente. Corregidos los accesos a órdenes y detalle administrativo, sin sustituir pantallas.
+- [x] Llegada para editor/encargado/propietario y Administración, responsable y hora en bitácora existente; solo pagadas/cumplidas, idempotencia bajo bloqueo, sin cambiar pagos.
+- [x] Persistencia real en reserva DEMO, QR con cámara simulada, cancelada rechazada por servidor, cuenta ajena y anónimo bloqueados; Portal y detalle administrativo en 1440/834/430/390 sin desbordes. Informe: docs/experience-arrivals-2026-11-30.md.
+- [ ] Publicación y cámara en iPhone físico: requieren publicación por Founder y dispositivo; autorización global conserva reconciliaciones históricas y permisos superpuestos; cobertura de rutas tiene dos pendientes previos ajenos al delta. No se modificaron evidencias protegidas.
 
 ## Catálogo de experiencias · 2026-11-29
 - [x] Conectar Guardar y Compartir en las tarjetas y Compartir catálogo debajo de la portada; 390/430/834/1440 sin desbordes, revisión interna con 4 fichas; compartir catálogo/ficha y guardar/quitar PASS. Con sesión: guardado leído tras recargar y estado original restaurado. 7 pruebas PASS y build OK. Sin modificar datos editoriales ni componentes compartidos.

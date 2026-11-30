@@ -59,7 +59,12 @@ export const Route = createFileRoute("/_authenticated/portal/ventas-en-linea")({
 
 function DirectSalesRoute() {
   const pathname = useLocation({ select: (location) => location.pathname });
-  return <>{pathname.replace(/\/$/, "") === "/portal/ventas-en-linea" ? <DirectSalesPage /> : null}<Outlet /></>;
+  return (
+    <>
+      {pathname.replace(/\/$/, "") === "/portal/ventas-en-linea" ? <DirectSalesPage /> : null}
+      <Outlet />
+    </>
+  );
 }
 
 function useActiveBusinessId(): string | null {

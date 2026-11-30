@@ -148,7 +148,9 @@ function ReservationDetailPage() {
           ))}
         </div>
       </section>
-      {roles.some((role) => role === "admin" || role === "super_admin") && <ExperienceArrivalPanel orderId={order.id} />}
+      {roles.some((role) => role === "admin" || role === "super_admin") && (
+        <ExperienceArrivalPanel orderId={order.id} />
+      )}
       <ReservationRefundPanel
         orderId={order.id}
         folio={order.folio}

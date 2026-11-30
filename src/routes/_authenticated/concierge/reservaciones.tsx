@@ -34,7 +34,12 @@ export const Route = createFileRoute("/_authenticated/concierge/reservaciones")(
 
 function ReservationsRoute() {
   const pathname = useLocation({ select: (location) => location.pathname });
-  return <>{pathname.replace(/\/$/, "") === "/concierge/reservaciones" ? <ReservationsPage /> : null}<Outlet /></>;
+  return (
+    <>
+      {pathname.replace(/\/$/, "") === "/concierge/reservaciones" ? <ReservationsPage /> : null}
+      <Outlet />
+    </>
+  );
 }
 
 const statusLabels: Record<string, string> = {

@@ -14,7 +14,9 @@ export interface ExperienceAgendaRow {
   can_mark: boolean;
 }
 
-export function canMarkExperienceArrival(row: Pick<ExperienceAgendaRow, "can_mark" | "arrived_at" | "order_status">): boolean {
+export function canMarkExperienceArrival(
+  row: Pick<ExperienceAgendaRow, "can_mark" | "arrived_at" | "order_status">,
+): boolean {
   return row.can_mark && !row.arrived_at && ["paid", "fulfilled"].includes(row.order_status);
 }
 
@@ -26,8 +28,11 @@ export function experiencePassFolio(payload: string): string | null {
 
 export function experienceArrivalError(error: unknown): string | null {
   const message = error instanceof Error ? error.message : String(error);
-  if (message.includes("reservation_not_confirmed")) return "Esta reservación no está confirmada o fue cancelada. Revisa su estado antes de recibir al viajero.";
-  if (message.includes("not_experience")) return "Este pase no corresponde a una experiencia. Revisa el folio.";
-  if (message.includes("forbidden")) return "Tu cuenta no puede registrar esta llegada. Revisa la empresa activa o pide ayuda a Administración.";
+  if (message.includes("reservation_not_confirmed"))
+    return "Esta reservación no está confirmada o fue cancelada. Revisa su estado antes de recibir al viajero.";
+  if (message.includes("not_experience"))
+    return "Este pase no corresponde a una experiencia. Revisa el folio.";
+  if (message.includes("forbidden"))
+    return "Tu cuenta no puede registrar esta llegada. Revisa la empresa activa o pide ayuda a Administración.";
   return null;
 }

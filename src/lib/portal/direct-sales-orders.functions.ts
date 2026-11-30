@@ -55,11 +55,11 @@ async function assertBusinessAccess(
   businessId: string,
 ): Promise<void> {
   const client = context.supabase as unknown as {
-      rpc: (
-        fn: string,
-        args: Record<string, unknown>,
-      ) => Promise<{ data: boolean | null; error: { message: string } | null }>;
-    };
+    rpc: (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: boolean | null; error: { message: string } | null }>;
+  };
   const { data, error } = await client.rpc("has_business_access", {
     _user_id: context.userId,
     _business_id: businessId,
