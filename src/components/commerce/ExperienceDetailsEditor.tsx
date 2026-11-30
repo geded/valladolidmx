@@ -214,8 +214,9 @@ export function ExperienceDetailsEditor({
       <Section title="Qué llevar">{list("what_to_bring", "Qué llevar", "Traje de baño\nBloqueador biodegradable\nEfectivo")}</Section>
 
       <Section title="Cancelación y confirmación" hint="Se muestra en verde junto al botón de reservar">
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={form.non_refundable} onChange={(e) => patch({ non_refundable: e.target.checked, ...(e.target.checked ? { free_cancellation_hours: null } : {}) })} />No acepta cancelaciones ni reembolsos (el viajero no podrá cancelar una vez pagada)</label>
         <div className="grid grid-cols-2 gap-2">
-          <label className="block"><Label>Cancelación gratis hasta (horas antes)</Label><NumberInput className="h-10 w-full rounded-md border bg-background px-3 text-sm" placeholder="24" value={form.free_cancellation_hours ?? ""} onChange={(e) => patch({ free_cancellation_hours: num(e.target.value) })} /></label>
+          <label className="block"><Label>Cancelación gratis hasta (horas antes)</Label><NumberInput className="h-10 w-full rounded-md border bg-background px-3 text-sm" placeholder="24" disabled={form.non_refundable} value={form.free_cancellation_hours ?? ""} onChange={(e) => patch({ free_cancellation_hours: num(e.target.value) })} /></label>
           <label className="block"><Label>Confirmación</Label>
             <select className="h-10 w-full rounded-md border bg-background px-2 text-sm" value={form.confirmation} onChange={(e) => patch({ confirmation: e.target.value as ExperienceDetails["confirmation"] })}>
               <option value="">Sin indicar</option><option value="instantanea">Inmediata</option><option value="24h">En menos de 24 h</option>
@@ -224,7 +225,7 @@ export function ExperienceDetailsEditor({
         </div>
       </Section>
 
-      <Section title="Precios por tipo de persona" hint="Referencia visible; el cobro usa el precio de venta">
+      <Section title="Precios por tipo de persona" hint="Si activas al menos uno, el viajero elige cuántos de cada tipo y se cobra con estos precios. Sin activar, se cobra el precio de venta igual para todos.">
         {PRICE_TIER_KEYS.map((key) => {
           const tier = form.price_tiers.find((t) => t.key === key);
           const set = (next: { age_range: string; amount: number | null } | null) =>

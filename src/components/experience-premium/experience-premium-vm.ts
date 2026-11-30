@@ -163,7 +163,7 @@ export function buildExperienceVMFromProduct(
     ...(details.fitness_level ? [`Condición física: ${FITNESS_LABELS[details.fitness_level]}`] : []),
     ...details.requirements,
   ];
-  const cancelBadge = cancellationBadge(details.free_cancellation_hours);
+  const cancelBadge = details.non_refundable ? null : cancellationBadge(details.free_cancellation_hours);
   const trustBadges = [
     cancelBadge,
     confirmationLabel(details.confirmation),
@@ -210,6 +210,12 @@ export function buildExperienceVMFromProduct(
 
   const policies: ExperienceListSectionVM[] = [];
   if (cancelBadge) policies.push({ title: "Cancelación gratuita", items: [cancelBadge] });
+  if (details.non_refundable) {
+    policies.push({
+      title: "Sin cancelaciones",
+      items: ["Esta experiencia no acepta cancelaciones ni reembolsos una vez pagada."],
+    });
+  }
   if (details.meeting_instructions) {
     policies.push({ title: "Cómo llegar al punto de encuentro", items: [details.meeting_instructions] });
   }

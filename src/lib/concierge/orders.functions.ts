@@ -270,7 +270,12 @@ export const cancelConciergeOrder = createServerFn({ method: "POST" })
       })
       .eq("id", data.orderId)
       .eq("user_id", context.userId);
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (error.message.includes("non_refundable")) {
+        throw new Error("Esta experiencia no acepta cancelaciones ni reembolsos una vez pagada.");
+      }
+      throw new Error(error.message);
+    }
 
     // Devuelve al cupo los lugares apartados de esta reservación.
     try {

@@ -12,6 +12,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
+import { readExperienceDetails, type ExperienceDetails } from "@/lib/experiences/experience-details";
 import { onlineSaleModeFor } from "@/lib/commerce/online-sales-rules";
 import { MENU_ORDER_MAX_LINES, MENU_ORDER_MAX_PER_ITEM, MENU_ORDER_NOTE_MAX } from "@/lib/commerce/store-catalog";
 
@@ -111,6 +112,9 @@ export interface ProductSaleInfo {
   currency: string;
   /** Huéspedes por habitación (hoteles). */
   capacity: number | null;
+  /** Precios por tipo de persona (experiencias); vacío = precio único. */
+  priceTiers: ExperienceDetails["price_tiers"];
+  nonRefundable: boolean;
 }
 
 export const getProductSaleInfo = createServerFn({ method: "POST" })
@@ -121,10 +125,11 @@ export const getProductSaleInfo = createServerFn({ method: "POST" })
     });
     const { data: row } = await supabase
       .from("products")
-      .select("product_type, direct_sale_stock, direct_sale_max_quantity, direct_sale_price_amount, direct_sale_currency, capacity")
+      .select("product_type, direct_sale_stock, direct_sale_max_quantity, direct_sale_price_amount, direct_sale_currency, capacity, metadata")
       .eq("id", data.productId)
       .maybeSingle();
     if (!row) return null;
+    const details = readExperienceDetails(row.metadata);
     return {
       mode: onlineSaleModeFor(row.product_type),
       stock: row.direct_sale_stock ?? null,
@@ -132,6 +137,8 @@ export const getProductSaleInfo = createServerFn({ method: "POST" })
       priceCents: row.direct_sale_price_amount ?? null,
       currency: row.direct_sale_currency ?? "MXN",
       capacity: row.capacity ?? null,
+      priceTiers: details.price_tiers,
+      nonRefundable: details.non_refundable,
     };
   });
 

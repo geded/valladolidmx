@@ -42,6 +42,8 @@ export const ExperienceDetailsSchema = z.object({
   requirements: list(10),
   what_to_bring: list(12),
   free_cancellation_hours: z.number().int().min(0).max(720).nullable().default(null),
+  /** La empresa no acepta cancelaciones ni reembolsos una vez pagada. */
+  non_refundable: z.boolean().default(false),
   confirmation: z.enum(["", "instantanea", "24h"]).default(""),
   price_tiers: z
     .array(
@@ -100,8 +102,22 @@ export function detailsGaps(d: ExperienceDetails, photoCount: number): string[] 
   if (!d.itinerary.length) gaps.push("Describe el itinerario paso a paso");
   if (!d.meeting_point) gaps.push("Define el punto de encuentro");
   if (!d.languages.length) gaps.push("Indica los idiomas del guía");
-  if (d.free_cancellation_hours == null) gaps.push("Define la cancelación gratuita");
+  if (d.free_cancellation_hours == null && !d.non_refundable) gaps.push("Define la cancelación gratuita");
   if (!d.confirmation) gaps.push("Indica cómo se confirma la reserva");
   if (photoCount < 5) gaps.push("Sube al menos 5 fotos aprobadas");
   return gaps;
+}
+
+export type PriceTierKey = (typeof PRICE_TIER_KEYS)[number];
+
+/** Total en centavos para las cantidades elegidas por tipo de persona (gratis = 0). */
+export function tieredTotalCents(
+  tiers: ExperienceDetails["price_tiers"],
+  counts: Partial<Record<PriceTierKey, number>>,
+): number {
+  return tiers.reduce((sum, t) => sum + (t.amount ?? 0) * Math.max(0, counts[t.key] ?? 0), 0);
+}
+
+export function tieredPeople(counts: Partial<Record<PriceTierKey, number>>): number {
+  return Object.values(counts).reduce((a, b) => a + Math.max(0, b ?? 0), 0);
 }

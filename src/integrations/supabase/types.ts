@@ -10201,6 +10201,15 @@ export type Database = {
         }
         Returns: Json
       }
+      commerce_booking_start_tiered: {
+        Args: {
+          _departure_id: string
+          _idempotency_key: string
+          _product_id: string
+          _tiers: Json
+        }
+        Returns: Json
+      }
       commerce_calendar_set_rooms: {
         Args: { _product_id: string; _rooms: number }
         Returns: number

@@ -11,6 +11,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { PRICE_TIER_KEYS } from "@/lib/experiences/experience-details";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -81,12 +82,24 @@ export const startBooking = createServerFn({ method: "POST" })
         productId: z.string().uuid(),
         departureId: z.string().uuid().nullable().optional(),
         quantity: z.number().int().min(1).max(50).default(1),
+        tiers: z
+          .array(z.object({ key: z.enum(PRICE_TIER_KEYS), quantity: z.number().int().min(0).max(50) }))
+          .max(4)
+          .optional(),
         clientRequestId: z.string().min(8).max(64),
       })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { data: res, error } = await (context.supabase as unknown as AnyClient).rpc(
+    const client = context.supabase as unknown as AnyClient;
+    const { data: res, error } = data.tiers?.length
+      ? await client.rpc("commerce_booking_start_tiered", {
+          _product_id: data.productId,
+          _departure_id: data.departureId ?? null,
+          _tiers: data.tiers,
+          _idempotency_key: data.clientRequestId,
+        })
+      : await client.rpc(
       "commerce_booking_start",
       {
         _product_id: data.productId,
@@ -123,6 +136,10 @@ export const getOrderBooking = createServerFn({ method: "POST" })
   });
 
 export function translateBookingError(message: string): string {
+  if (message.includes("tiers_empty")) return "Elige al menos una persona.";
+  if (message.includes("tiers_invalid") || message.includes("tiers_not_configured")) {
+    return "Los precios de esta experiencia cambiaron. Vuelve a elegir las personas.";
+  }
   if (message.includes("insufficient_capacity")) {
     return "Ya no quedan lugares suficientes en ese horario. Elige otra fecha u hora.";
   }

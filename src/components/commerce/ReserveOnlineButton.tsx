@@ -43,6 +43,12 @@ import {
   groupDeparturesByDay,
 } from "@/lib/commerce/booking-calendar";
 import { friendlyError } from "@/lib/ui/friendly-error";
+import {
+  PRICE_TIER_LABELS,
+  tieredPeople,
+  tieredTotalCents,
+  type PriceTierKey,
+} from "@/lib/experiences/experience-details";
 
 function genId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -135,6 +141,21 @@ export function ReserveOnlineButton({
 
   const selected = departures.find((d) => d.id === departureId) ?? null;
   const maxPeople = selected?.available ?? 10;
+  // Precios por tipo de persona (adulto, niño…); vacío = precio único.
+  const tiers = saleInfoQ.data?.priceTiers ?? [];
+  const tiered = !byPieces && !byNights && tiers.length > 0;
+  const [counts, setCounts] = useState<Partial<Record<PriceTierKey, number>>>({});
+  const tierCounts: Partial<Record<PriceTierKey, number>> =
+    tiered && tieredPeople(counts) === 0 && tiers[0] ? { [tiers[0].key]: 1 } : counts;
+  const tierPeople = tieredPeople(tierCounts);
+  const bumpTier = (key: PriceTierKey, delta: number) =>
+    setCounts(() => {
+      const base = { ...tierCounts };
+      const next = Math.max(0, (base[key] ?? 0) + delta);
+      if (delta > 0 && tierPeople + 1 > maxPeople) return base;
+      base[key] = next;
+      return base;
+    });
 
   function selectDay(date: Date | undefined) {
     if (!date) return;
@@ -211,7 +232,10 @@ export function ReserveOnlineButton({
         data: {
           productId,
           departureId: byPieces ? null : (departureId ?? null),
-          quantity: byPieces ? Math.min(people, maxPieces) : people,
+          quantity: byPieces ? Math.min(people, maxPieces) : tiered ? Math.max(1, tierPeople) : people,
+          ...(tiered
+            ? { tiers: tiers.map((t) => ({ key: t.key, quantity: tierCounts[t.key] ?? 0 })) }
+            : {}),
           clientRequestId: genId(),
         },
       });
@@ -388,7 +412,38 @@ export function ReserveOnlineButton({
                 </div>
               ) : null}
 
-              {departureId ? (
+              {departureId && tiered ? (
+                <div className="space-y-2">
+                  <p className="text-xs font-medium uppercase text-muted-foreground">Personas</p>
+                  {tiers.map((t) => (
+                    <div key={t.key} className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium">
+                          {PRICE_TIER_LABELS[t.key]}
+                          {t.age_range ? <span className="font-normal text-muted-foreground"> · {t.age_range}</span> : null}
+                        </p>
+                        <p className="text-xs text-muted-foreground">{t.amount ? shortPrice(t.amount) : "Gratis"}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button type="button" variant="outline" size="sm" aria-label={`Quitar ${PRICE_TIER_LABELS[t.key]}`} onClick={() => bumpTier(t.key, -1)} disabled={(tierCounts[t.key] ?? 0) < 1}>
+                          −
+                        </Button>
+                        <span className="min-w-6 text-center text-sm font-medium">{tierCounts[t.key] ?? 0}</span>
+                        <Button type="button" variant="outline" size="sm" aria-label={`Agregar ${PRICE_TIER_LABELS[t.key]}`} onClick={() => bumpTier(t.key, 1)} disabled={tierPeople >= maxPeople}>
+                          +
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  <p className="text-xs text-muted-foreground">Máximo {maxPeople} en este horario</p>
+                  <p className="text-sm">
+                    Total: <span className="font-semibold">{shortPrice(tieredTotalCents(tiers, tierCounts))}</span>
+                  </p>
+                  {saleInfoQ.data?.nonRefundable ? (
+                    <p className="text-xs text-muted-foreground">No acepta cancelaciones ni reembolsos una vez pagada.</p>
+                  ) : null}
+                </div>
+              ) : departureId ? (
                 <div>
                   <p className="text-xs font-medium uppercase text-muted-foreground">Personas</p>
                   <div className="mt-2 flex items-center gap-3">
@@ -430,7 +485,7 @@ export function ReserveOnlineButton({
             </Button>
             <Button
               onClick={handleReserve}
-              disabled={busy || (byNights ? !stayReady : byPieces ? maxPieces < 1 : !departureId)}
+              disabled={busy || (byNights ? !stayReady : byPieces ? maxPieces < 1 : !departureId || (tiered && tierPeople < 1))}
             >
               {busy
                 ? byNights
