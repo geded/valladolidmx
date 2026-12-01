@@ -199,6 +199,8 @@ export function formatTableDate(iso: string): string {
 export const TABLE_BOOKING_ERRORS: Record<string, string> = {
   booking_off: "Este restaurante no está recibiendo reservaciones en línea por ahora.",
   slot_unavailable: "Ese horario se acaba de ocupar. Elige otro, por favor.",
+  selected_table_unavailable:
+    "Tu mesa no está disponible para ese horario o grupo. La reservación anterior sigue igual; elige otra hora o contacta al restaurante para cambiar de mesa.",
   invalid_name: "Escribe tu nombre.",
   invalid_phone: "Escribe un teléfono de 10 dígitos.",
   invalid_email: "Revisa tu correo.",

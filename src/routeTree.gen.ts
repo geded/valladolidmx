@@ -265,6 +265,7 @@ import { Route as ApiPublicHooksEbProcessScheduledPublishRouteImport } from './r
 import { Route as ApiPublicHooksMediaSignatureRenewRouteImport } from './routes/api/public/hooks/media-signature-renew'
 import { Route as ApiPublicHooksProposalPaymentRemindersRouteImport } from './routes/api/public/hooks/proposal-payment-reminders'
 import { Route as ApiPublicHooksPublicPageWarmRouteImport } from './routes/api/public/hooks/public-page-warm'
+import { Route as ApiPublicHooksRestaurantReservationsRouteImport } from './routes/api/public/hooks/restaurant-reservations'
 import { Route as ApiPublicHooksTripJourneyEmailsRouteImport } from './routes/api/public/hooks/trip-journey-emails'
 import { Route as ApiPublicHooksVisibilityNotificationsRouteImport } from './routes/api/public/hooks/visibility-notifications'
 import { Route as ApiPublicHooksWhatsappAgentRouteImport } from './routes/api/public/hooks/whatsapp-agent'
@@ -1751,6 +1752,12 @@ const ApiPublicHooksPublicPageWarmRoute =
     path: '/api/public/hooks/public-page-warm',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksRestaurantReservationsRoute =
+  ApiPublicHooksRestaurantReservationsRouteImport.update({
+    id: '/api/public/hooks/restaurant-reservations',
+    path: '/api/public/hooks/restaurant-reservations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksTripJourneyEmailsRoute =
   ApiPublicHooksTripJourneyEmailsRouteImport.update({
     id: '/api/public/hooks/trip-journey-emails',
@@ -2197,6 +2204,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/media-signature-renew': typeof ApiPublicHooksMediaSignatureRenewRoute
   '/api/public/hooks/proposal-payment-reminders': typeof ApiPublicHooksProposalPaymentRemindersRoute
   '/api/public/hooks/public-page-warm': typeof ApiPublicHooksPublicPageWarmRoute
+  '/api/public/hooks/restaurant-reservations': typeof ApiPublicHooksRestaurantReservationsRoute
   '/api/public/hooks/trip-journey-emails': typeof ApiPublicHooksTripJourneyEmailsRoute
   '/api/public/hooks/visibility-notifications': typeof ApiPublicHooksVisibilityNotificationsRoute
   '/api/public/hooks/whatsapp-agent': typeof ApiPublicHooksWhatsappAgentRoute
@@ -2478,6 +2486,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/media-signature-renew': typeof ApiPublicHooksMediaSignatureRenewRoute
   '/api/public/hooks/proposal-payment-reminders': typeof ApiPublicHooksProposalPaymentRemindersRoute
   '/api/public/hooks/public-page-warm': typeof ApiPublicHooksPublicPageWarmRoute
+  '/api/public/hooks/restaurant-reservations': typeof ApiPublicHooksRestaurantReservationsRoute
   '/api/public/hooks/trip-journey-emails': typeof ApiPublicHooksTripJourneyEmailsRoute
   '/api/public/hooks/visibility-notifications': typeof ApiPublicHooksVisibilityNotificationsRoute
   '/api/public/hooks/whatsapp-agent': typeof ApiPublicHooksWhatsappAgentRoute
@@ -2771,6 +2780,7 @@ export interface FileRoutesById {
   '/api/public/hooks/media-signature-renew': typeof ApiPublicHooksMediaSignatureRenewRoute
   '/api/public/hooks/proposal-payment-reminders': typeof ApiPublicHooksProposalPaymentRemindersRoute
   '/api/public/hooks/public-page-warm': typeof ApiPublicHooksPublicPageWarmRoute
+  '/api/public/hooks/restaurant-reservations': typeof ApiPublicHooksRestaurantReservationsRoute
   '/api/public/hooks/trip-journey-emails': typeof ApiPublicHooksTripJourneyEmailsRoute
   '/api/public/hooks/visibility-notifications': typeof ApiPublicHooksVisibilityNotificationsRoute
   '/api/public/hooks/whatsapp-agent': typeof ApiPublicHooksWhatsappAgentRoute
@@ -3065,6 +3075,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/media-signature-renew'
     | '/api/public/hooks/proposal-payment-reminders'
     | '/api/public/hooks/public-page-warm'
+    | '/api/public/hooks/restaurant-reservations'
     | '/api/public/hooks/trip-journey-emails'
     | '/api/public/hooks/visibility-notifications'
     | '/api/public/hooks/whatsapp-agent'
@@ -3346,6 +3357,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/media-signature-renew'
     | '/api/public/hooks/proposal-payment-reminders'
     | '/api/public/hooks/public-page-warm'
+    | '/api/public/hooks/restaurant-reservations'
     | '/api/public/hooks/trip-journey-emails'
     | '/api/public/hooks/visibility-notifications'
     | '/api/public/hooks/whatsapp-agent'
@@ -3638,6 +3650,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/media-signature-renew'
     | '/api/public/hooks/proposal-payment-reminders'
     | '/api/public/hooks/public-page-warm'
+    | '/api/public/hooks/restaurant-reservations'
     | '/api/public/hooks/trip-journey-emails'
     | '/api/public/hooks/visibility-notifications'
     | '/api/public/hooks/whatsapp-agent'
@@ -3816,6 +3829,7 @@ export interface RootRouteChildren {
   ApiPublicHooksMediaSignatureRenewRoute: typeof ApiPublicHooksMediaSignatureRenewRoute
   ApiPublicHooksProposalPaymentRemindersRoute: typeof ApiPublicHooksProposalPaymentRemindersRoute
   ApiPublicHooksPublicPageWarmRoute: typeof ApiPublicHooksPublicPageWarmRoute
+  ApiPublicHooksRestaurantReservationsRoute: typeof ApiPublicHooksRestaurantReservationsRoute
   ApiPublicHooksTripJourneyEmailsRoute: typeof ApiPublicHooksTripJourneyEmailsRoute
   ApiPublicHooksVisibilityNotificationsRoute: typeof ApiPublicHooksVisibilityNotificationsRoute
   ApiPublicHooksWhatsappAgentRoute: typeof ApiPublicHooksWhatsappAgentRoute
@@ -5624,6 +5638,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksPublicPageWarmRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/restaurant-reservations': {
+      id: '/api/public/hooks/restaurant-reservations'
+      path: '/api/public/hooks/restaurant-reservations'
+      fullPath: '/api/public/hooks/restaurant-reservations'
+      preLoaderRoute: typeof ApiPublicHooksRestaurantReservationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/trip-journey-emails': {
       id: '/api/public/hooks/trip-journey-emails'
       path: '/api/public/hooks/trip-journey-emails'
@@ -6631,6 +6652,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksProposalPaymentRemindersRoute:
     ApiPublicHooksProposalPaymentRemindersRoute,
   ApiPublicHooksPublicPageWarmRoute: ApiPublicHooksPublicPageWarmRoute,
+  ApiPublicHooksRestaurantReservationsRoute:
+    ApiPublicHooksRestaurantReservationsRoute,
   ApiPublicHooksTripJourneyEmailsRoute: ApiPublicHooksTripJourneyEmailsRoute,
   ApiPublicHooksVisibilityNotificationsRoute:
     ApiPublicHooksVisibilityNotificationsRoute,

@@ -11952,6 +11952,15 @@ export type Database = {
         Args: { _business_id: string; _pin: string }
         Returns: undefined
       }
+      restaurant_claim_contact_notice: {
+        Args: {
+          _audience: string
+          _event_id: string
+          _payload: Json
+          _user_id: string
+        }
+        Returns: boolean
+      }
       restaurant_day_closed: {
         Args: { _business_id: string; _date: string }
         Returns: boolean

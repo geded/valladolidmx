@@ -470,6 +470,13 @@
       "when": 1796077373316,
       "tag": "0066_restaurant_public_table_choice",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796085492267,
+      "tag": "0067_restaurant_notice_events_and_preserved_table",
+      "breakpoints": true
     }
   ]
 }

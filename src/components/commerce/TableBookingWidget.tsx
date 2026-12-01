@@ -140,6 +140,7 @@ export function TableBookingWidget({
     manage_token?: string;
     zone?: string | null;
   } | null>(null);
+  const [notice, setNotice] = useState("");
   const [hold, setHold] = useState<{ token: string; expires_at: string } | null>(null);
   const holdRef = useRef<string | null>(null);
   const detailsRef = useRef<HTMLDivElement | null>(null);
@@ -173,7 +174,10 @@ export function TableBookingWidget({
       setPicking(false);
       return;
     }
-    if (new Date(s.starts_at).getTime() <= Date.now() || (!pickedTable && !tableZoneAvailable(s, selectedZone)))
+    if (
+      new Date(s.starts_at).getTime() <= Date.now() ||
+      (!pickedTable && !tableZoneAvailable(s, selectedZone))
+    )
       return;
     setPicking(true);
     setZone(selectedZone);
@@ -185,8 +189,11 @@ export function TableBookingWidget({
     );
     const { data, error: err } = pickedTable
       ? await rpc("restaurant_hold_table", {
-          _business_id: businessId, _starts_at: s.starts_at, _party: party,
-          _replace: hold?.token ?? null, _table_id: pickedTable,
+          _business_id: businessId,
+          _starts_at: s.starts_at,
+          _party: party,
+          _replace: hold?.token ?? null,
+          _table_id: pickedTable,
         })
       : await rpc("restaurant_hold_slot", {
           _business_id: businessId,
@@ -205,7 +212,11 @@ export function TableBookingWidget({
       setSlot(null);
       setHold(null);
       setTableId(null);
-      setError(pickedTable ? "Alguien acaba de tomar esa mesa. Elige otra." : "Alguien acaba de tomar esa hora. Elige otra.");
+      setError(
+        pickedTable
+          ? "Alguien acaba de tomar esa mesa. Elige otra."
+          : "Alguien acaba de tomar esa hora. Elige otra.",
+      );
       void slots.refetch();
       void tablesQ.refetch();
       return;
@@ -241,8 +252,12 @@ export function TableBookingWidget({
     queryKey: ["table-booking-tables", businessId, chosen?.starts_at, party, hold?.token],
     enabled: Boolean(chosen),
     queryFn: async () => {
+      if (!chosen) return [];
       const { data, error } = await rpc("restaurant_public_tables", {
-        _business_id: businessId, _starts_at: chosen!.starts_at, _party: party, _hold: hold?.token ?? null,
+        _business_id: businessId,
+        _starts_at: chosen.starts_at,
+        _party: party,
+        _hold: hold?.token ?? null,
       });
       if (error) throw new Error(error.message);
       return (data ?? []) as (FloorTable & { free: boolean })[];
@@ -321,9 +336,22 @@ export function TableBookingWidget({
     holdRef.current = null;
     setHold(null);
     setDone(r);
-    void notify({ data: { reservationId: r.id, manageToken: r.manage_token } }).catch(
-      () => undefined,
-    );
+    setNotice("Preparando los avisos de tu reservación…");
+    void notify({ data: { reservationId: r.id, manageToken: r.manage_token } })
+      .then((result) => {
+        setNotice(
+          result.email === "sent"
+            ? "Enviamos el detalle a tu correo."
+            : result.whatsapp === "accepted"
+              ? "El aviso fue enviado a WhatsApp. Conserva también este enlace."
+              : "Tu reservación está guardada. Conserva el folio y este enlace aunque no recibas un aviso.",
+        );
+      })
+      .catch(() =>
+        setNotice(
+          "Tu reservación está guardada. No pudimos completar los avisos; conserva el folio y este enlace.",
+        ),
+      );
   }
 
   if (done) {
@@ -347,11 +375,14 @@ export function TableBookingWidget({
               {done.zone ? ` · ${done.zone}` : ""}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">Folio {done.folio}</p>
+            <p className="mt-2 text-sm" role="status">
+              {notice}
+            </p>
             {done.status === "pendiente" ? (
-              <p className="mt-2 text-sm">El restaurante te confirmará pronto por WhatsApp.</p>
-            ) : (
-              <p className="mt-2 text-sm">Te mandamos la confirmación por WhatsApp.</p>
-            )}
+              <p className="mt-2 text-sm">
+                Todavía falta que el restaurante confirme tu solicitud.
+              </p>
+            ) : null}
             {done.manage_token ? (
               <Link
                 to="/reservacion-mesa/$token"
@@ -505,24 +536,42 @@ export function TableBookingWidget({
         {chosen && (tablesQ.data?.length ?? 0) > 0 ? (
           <div className="mt-4">
             <p className="text-sm font-semibold">O elige tu mesa en el plano</p>
-            <p className="mb-2 text-xs text-muted-foreground">Toca una mesa libre para {party} {party === 1 ? "persona" : "personas"}.</p>
-            <FloorGrid plan={tablesQ.data!} render={(t) => {
-              const ft = t as FloorTable & { free: boolean };
-              const mine = tableId === t.id;
-              return (
-                <button type="button" disabled={picking || (!ft.free && !mine)}
-                  aria-pressed={mine} aria-label={`${t.label}, ${t.seats} lugares${ft.free || mine ? "" : ", ocupada"}`}
-                  onClick={() => void pickSlot(chosen, "", t.id)}
-                  className={`flex h-full w-full flex-col items-center justify-center border text-[11px] leading-tight shadow-soft ${tableShapeClass(t)} ${mine ? "bg-primary text-primary-foreground" : ft.free ? "border-success/60 bg-success/15" : "bg-muted text-muted-foreground opacity-50"}`}>
-                  <span className="font-semibold">{t.label}</span>
-                  <span>{t.seats} lug.</span>
-                </button>
-              );
-            }} />
+            <p className="mb-2 text-xs text-muted-foreground">
+              Toca una mesa libre para {party} {party === 1 ? "persona" : "personas"}.
+            </p>
+            <FloorGrid
+              plan={tablesQ.data ?? []}
+              render={(t) => {
+                const ft = t as FloorTable & { free: boolean };
+                const mine = tableId === t.id;
+                return (
+                  <button
+                    type="button"
+                    disabled={picking || (!ft.free && !mine)}
+                    aria-pressed={mine}
+                    aria-label={`${t.label}, ${t.seats} lugares${ft.free || mine ? "" : ", ocupada"}`}
+                    onClick={() => void pickSlot(chosen, "", t.id)}
+                    className={`flex h-full w-full flex-col items-center justify-center border text-[11px] leading-tight shadow-soft ${tableShapeClass(t)} ${mine ? "bg-primary text-primary-foreground" : ft.free ? "border-success/60 bg-success/15" : "bg-muted text-muted-foreground opacity-50"}`}
+                  >
+                    <span className="font-semibold">{t.label}</span>
+                    <span>{t.seats} lug.</span>
+                  </button>
+                );
+              }}
+            />
             <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1"><i className="size-3 rounded border border-success/60 bg-success/15" />Libre</span>
-              <span className="flex items-center gap-1"><i className="size-3 rounded bg-muted opacity-50" />No disponible</span>
-              <span className="flex items-center gap-1"><i className="size-3 rounded bg-primary" />Tu mesa</span>
+              <span className="flex items-center gap-1">
+                <i className="size-3 rounded border border-success/60 bg-success/15" />
+                Libre
+              </span>
+              <span className="flex items-center gap-1">
+                <i className="size-3 rounded bg-muted opacity-50" />
+                No disponible
+              </span>
+              <span className="flex items-center gap-1">
+                <i className="size-3 rounded bg-primary" />
+                Tu mesa
+              </span>
             </div>
           </div>
         ) : null}
@@ -535,7 +584,11 @@ export function TableBookingWidget({
           <p className="mt-3 rounded-md bg-muted px-3 py-2 text-sm">
             {party} {party === 1 ? "persona" : "personas"} · {formatTableDate(slot.starts_at)} ·{" "}
             {to12h(slot.slot_time)}
-            {tableId ? ` · ${tablesQ.data?.find((t) => t.id === tableId)?.label ?? "Mesa elegida"}` : zone ? ` · ${zone}` : ""}
+            {tableId
+              ? ` · ${tablesQ.data?.find((t) => t.id === tableId)?.label ?? "Mesa elegida"}`
+              : zone
+                ? ` · ${zone}`
+                : ""}
             {hold ? (
               holdLeft > 0 ? (
                 <span className="block text-xs text-muted-foreground">

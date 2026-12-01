@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { template as tableReservationTemplate } from "./table-reservation";
 import { template as couponIssuedTemplate } from "./coupon-issued";
 import { template as couponRedeemedTemplate } from "./coupon-redeemed";
 import { template as couponReviewReminderTemplate } from "./coupon-review-reminder";
@@ -45,6 +46,7 @@ export interface TemplateEntry {
  *   // then add to TEMPLATES: 'welcome': welcomeTemplate
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
+  "table-reservation": tableReservationTemplate,
   "coupon-issued": couponIssuedTemplate,
   "coupon-redeemed": couponRedeemedTemplate,
   "coupon-review-reminder": couponReviewReminderTemplate,

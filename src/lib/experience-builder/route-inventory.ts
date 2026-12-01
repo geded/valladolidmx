@@ -157,6 +157,16 @@ type Override = Partial<
 > & { notes?: string };
 
 const OVERRIDES: Readonly<Record<string, Override>> = {
+  "src/routes/api/public/hooks/restaurant-reservations.ts": {
+    category: "system",
+    maturity: "L3",
+    businessPriority: "high",
+    migrationStatus: "technical-exception",
+    functionalOwner: "Commerce",
+    dependencies: ["restaurant_reservations", "notification_deliveries", "authenticateCronRequest"],
+    notes:
+      "Recordatorios y atención por reservación de mesa; callback autenticado, sin cola de correo ni otra fuente de reservas.",
+  },
   "src/routes/$categoria.$empresa.tsx": {
     category: "technical",
     businessPriority: "high",
@@ -273,7 +283,8 @@ const OVERRIDES: Readonly<Record<string, Override>> = {
     migrationStatus: "native-studio",
     functionalOwner: "Product",
     dependencies: ["taxi_public_config", "taxi_quote", "taxi_request_ride"],
-    notes: "Taxi Alux — cotización y solicitud con cuenta obligatoria, efectivo y disponibilidad real.",
+    notes:
+      "Taxi Alux — cotización y solicitud con cuenta obligatoria, efectivo y disponibilidad real.",
   },
   "src/routes/taxi_.seguimiento.$token.tsx": {
     businessPriority: "high",
@@ -303,7 +314,8 @@ const OVERRIDES: Readonly<Record<string, Override>> = {
     businessPriority: "high",
     maturity: "L3",
     dependencies: ["taxi_alux.settings", "taxi_driver_invitations", "taxi_rides"],
-    notes: "Taxi Alux — activación, tarifas, invitaciones, aprobación y viajes; sólo administrador.",
+    notes:
+      "Taxi Alux — activación, tarifas, invitaciones, aprobación y viajes; sólo administrador.",
   },
   "src/routes/insertar.alux.tsx": {
     businessPriority: "medium",
@@ -313,17 +325,20 @@ const OVERRIDES: Readonly<Record<string, Override>> = {
   "src/routes/reservacion-mesa.$token.tsx": {
     businessPriority: "high",
     maturity: "L3",
-    notes: "Reservar mesa — enlace privado del cliente para ver, cambiar o cancelar su reservación, noindex.",
+    notes:
+      "Reservar mesa — enlace privado del cliente para ver, cambiar o cancelar su reservación, noindex.",
   },
   "src/routes/caja.$slug.tsx": {
     businessPriority: "high",
     maturity: "L3",
-    notes: "Reservar mesa — pantalla de caja con PIN para marcar mesas ocupadas, sin reservación y libres, noindex.",
+    notes:
+      "Reservar mesa — pantalla de caja con PIN para marcar mesas ocupadas, sin reservación y libres, noindex.",
   },
   "src/routes/continuar.$token.tsx": {
     businessPriority: "high",
     maturity: "L3",
-    notes: "CRM Prospectos · Fase 3 — enlace personal del prospecto (registro o pago de experiencia), noindex.",
+    notes:
+      "CRM Prospectos · Fase 3 — enlace personal del prospecto (registro o pago de experiencia), noindex.",
   },
   "src/routes/offline.tsx": {
     businessPriority: "low",
@@ -701,6 +716,7 @@ export const SCANNED_ROUTE_FILES: readonly string[] = [
   "src/routes/api/public/hooks/eb-process-scheduled-publish.ts",
   "src/routes/api/public/hooks/media-signature-renew.ts",
   "src/routes/api/public/hooks/proposal-payment-reminders.ts",
+  "src/routes/api/public/hooks/restaurant-reservations.ts",
   "src/routes/api/public/hooks/trip-journey-emails.ts",
   "src/routes/api/public/hooks/visibility-notifications.ts",
   "src/routes/api/public/hooks/whatsapp-agent.ts",

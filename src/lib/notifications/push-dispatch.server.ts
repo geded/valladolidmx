@@ -59,7 +59,7 @@ function urlFor(row: DeliveryRow): string {
  * en `pending` y las cierra como `sent`, `failed` o `dead_letter`.
  */
 export async function dispatchPendingPush(
-  options: { limit?: number; recipientUserId?: string } = {},
+  options: { limit?: number; recipientUserId?: string; eventPrefix?: string } = {},
 ): Promise<PushDispatchResult> {
   const result: PushDispatchResult = { candidates: 0, sent: 0, failed: 0, skipped: 0 };
 
@@ -79,6 +79,7 @@ export async function dispatchPendingPush(
     .order("created_at", { ascending: true })
     .limit(limit);
   if (options.recipientUserId) query = query.eq("recipient_user_id", options.recipientUserId);
+  if (options.eventPrefix) query = query.like("event_type", `${options.eventPrefix}%`);
 
   const { data, error } = await query;
   if (error) throw error;
@@ -106,6 +107,15 @@ export async function dispatchPendingPush(
   const nowIso = new Date().toISOString();
 
   for (const row of rows) {
+    const expiresAt = readString(row.payload_ref, "expires_at");
+    if (expiresAt && Date.parse(expiresAt) <= Date.now()) {
+      await supabaseAdmin
+        .from("notification_deliveries")
+        .update({ status: "skipped", last_error: "notice_expired", delivered_at: nowIso })
+        .eq("id", row.id);
+      result.skipped += 1;
+      continue;
+    }
     const targets = byUser.get(row.recipient_user_id) ?? [];
     if (targets.length === 0) {
       await supabaseAdmin

@@ -1,5 +1,12 @@
 # Roadmap
 
+## Avisos de reservaciones de mesas · 2026-12-01
+- [x] Confirmación y cambios por correo administrado, recibos UNC y avisos internos/push al viajero con cuenta y equipo autorizado; WhatsApp existente con aceptación explícita, sin afirmar recepción.
+- [x] Reglas de recordatorios por reserva: viajero 24 h y 2 h, empresa 30 min; atención administrativa tras 15 min pendiente y fallos de envío. Cancelación/reprogramación, claves idempotentes y límites de reintento.
+- [x] Mesa elegida conservada al cambiar si sigue disponible; cambio rechazado sin perder la reserva cuando no cabe/no está libre. Enlaces a empresa/fecha con permisos del Portal existente.
+- [x] 33 pruebas PASS, lint de cambios sin errores, compilación automática OK e integridad Governance PASS. Reserva DEMO MESA-59A98A creada, correo enviado, hora cambiada con Mesa 11 retenida, cancelada y leída en Portal; callback anónimo 401 y autenticado dry-run 200. Informe: docs/table-reservation-notices-2026-12-01.md.
+- [ ] Publicar y después activar el horario de revisiones (creado y pausado para no consultar la versión anterior). WhatsApp espera conexión de la línea existente; push requiere dispositivos autorizados y prueba física. Mapa Google y comparación completa sincronizada pendientes del origen/dispositivo autorizado; dos rutas previas sin inventario no se alteraron.
+
 ## Formas de pago activables · 2026-11-30
 - [ ] Ampliación 13:23 UTC: transferencia activable, datos bancarios administrados, comprobante privado del viajero y revisión/aceptación por personal autorizado; no acreditar pago por subir un archivo. Revisar referencia real con MCP de Zazil Tunich sin copiar datos bancarios ni reservas.
 - [x] Identificado el flujo compartido: /cuenta/checkout/$orderId ya utiliza efectivo con el concierge y startConciergeOnlinePayment; /cms/pagos informa configuración Stripe. Extensión localizada sobre estas autoridades, sin un segundo motor.

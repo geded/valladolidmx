@@ -24,6 +24,8 @@ import {
   endPortalSupport,
   portalBusinessesInput,
   readPortalSupportBusinessId,
+  isValidSupportBusinessId,
+  startPortalSupport,
 } from "@/lib/portal/support-session";
 import { listMyTableBookingShortcuts } from "@/lib/commerce/table-booking.functions";
 import { activeTableBookingShortcut } from "@/lib/commerce/table-booking";
@@ -34,6 +36,9 @@ import { portalEmptyStateTarget, resolveActivePortalBusiness } from "@/lib/porta
 const STORAGE_KEY = "valladolidmx.portal.activeBusinessId";
 
 export const Route = createFileRoute("/_authenticated/portal")({
+  validateSearch: (input: Record<string, unknown>) => ({
+    ...(isValidSupportBusinessId(input["businessId"]) ? { businessId: input["businessId"] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Portal empresarial · Portal Valladolid.mx" },
@@ -54,6 +59,7 @@ export const Route = createFileRoute("/_authenticated/portal")({
 });
 
 function PortalLayout() {
+  const { businessId: linkedBusinessId } = Route.useSearch();
   const { user, role } = useAuth();
   const { businessId: detailBusinessId } = useParams({ strict: false });
   const navigate = useNavigate();
@@ -67,8 +73,11 @@ function PortalLayout() {
     isLoading,
     error,
   } = useQuery({
-    queryKey: ["portal", "my-businesses", user?.id],
-    queryFn: () => fetchBusinesses({ data: portalBusinessesInput() }),
+    queryKey: ["portal", "my-businesses", user?.id, linkedBusinessId],
+    queryFn: () =>
+      fetchBusinesses({
+        data: linkedBusinessId ? { supportBusinessId: linkedBusinessId } : portalBusinessesInput(),
+      }),
     enabled: Boolean(user?.id),
     staleTime: 60_000,
   });
@@ -76,7 +85,8 @@ function PortalLayout() {
   const [activeBusinessId, setActiveBusinessIdState] = useState<string | null>(null);
   const { data: tableShortcuts = [] } = useQuery({
     queryKey: ["portal", "table-booking-shortcuts", [activeBusinessId]],
-    queryFn: () => fetchTableShortcuts({ data: { businessIds: activeBusinessId ? [activeBusinessId] : [] } }),
+    queryFn: () =>
+      fetchTableShortcuts({ data: { businessIds: activeBusinessId ? [activeBusinessId] : [] } }),
     enabled: Boolean(user?.id && activeBusinessId),
     staleTime: 30_000,
     refetchInterval: 60_000,
@@ -104,17 +114,20 @@ function PortalLayout() {
   useEffect(() => {
     if (!businesses.length) return;
     const supportId = readPortalSupportBusinessId();
+    const linked = businesses.find((b) => b.business_id === linkedBusinessId);
+    if (linked?.role === "admin") startPortalSupport(linked.business_id);
     const preferred =
-      supportId && businesses.some((b) => b.business_id === supportId) && !detailBusinessId
+      linked?.business_id ??
+      (supportId && businesses.some((b) => b.business_id === supportId) && !detailBusinessId
         ? supportId
-        : activeBusinessId;
+        : activeBusinessId);
     const next = resolveActivePortalBusiness(businesses, preferred, detailBusinessId);
     if (next && next !== activeBusinessId) {
       window.localStorage.setItem(STORAGE_KEY, next);
       setActiveBusinessIdState(next);
       window.dispatchEvent(new CustomEvent("portal:active-business-changed", { detail: next }));
     }
-  }, [businesses, activeBusinessId, detailBusinessId]);
+  }, [businesses, activeBusinessId, detailBusinessId, linkedBusinessId]);
 
   useEffect(() => {
     const h = (e: Event) => {
@@ -127,6 +140,10 @@ function PortalLayout() {
 
   const setActiveBusinessId = (id: string) => {
     if (!businesses.some((b) => b.business_id === id)) return;
+    if (linkedBusinessId && linkedBusinessId !== id) {
+      void navigate({ to: "/portal/reservaciones-mesa", search: { businessId: id } });
+      return;
+    }
     // En un detalle, cambiar el selector cambia también la empresa de la URL.
     if (detailBusinessId && detailBusinessId !== id) {
       void navigate({ to: "/portal/empresas/$businessId", params: { businessId: id } });
