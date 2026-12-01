@@ -22,6 +22,8 @@ import {
   type TravelPreference,
 } from "@/lib/alux/travel-preferences";
 import { useTravelPreferences } from "@/lib/alux/use-travel-preferences";
+import { usePlanningIntent } from "@/lib/traveler/use-planning-intent";
+import { sanitizePlanningNote, selectedPlanningSlugs } from "@/lib/traveler/planning-intent";
 
 const SURFACE = "arma-tu-viaje:brief";
 
@@ -78,65 +80,64 @@ interface BriefNote {
 const BY_SLUG = new Map(TRAVEL_PREFERENCE_VOCABULARY.map((p) => [p.slug, p] as const));
 
 /** Nota libre saneada: sin cifras, correos, enlaces ni PII, máx. 60 caracteres. */
-function sanitizeNote(raw: string): string {
-  return raw
-    .replace(/https?:\/\/\S+/gi, " ")
-    .replace(/\S+@\S+/g, " ")
-    .replace(/[0-9]+/g, " ")
-    .replace(/[^\p{L}\s,·-]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 60);
-}
-
 export function TripBriefSection() {
   const remembered = useTravelPreferences();
+  const { intent, updateIntent } = usePlanningIntent();
   /** El brief lo controla el viajero: `marked` manda sobre lo recordado. */
-  const [marked, setMarked] = useState<Readonly<Record<string, boolean>>>({});
-  const [notes, setNotes] = useState<readonly BriefNote[]>([]);
+  const notes: readonly BriefNote[] = intent?.notes ?? [];
   const [draft, setDraft] = useState("");
   const [draftGroup, setDraftGroup] = useState<string>("interes");
 
   const selected = useMemo(() => {
-    const slugs = new Set<string>();
-    for (const preference of remembered) slugs.add(preference.slug);
-    for (const [slug, isOn] of Object.entries(marked)) {
-      if (isOn) slugs.add(slug);
-      else slugs.delete(slug);
-    }
-    return slugs;
-  }, [remembered, marked]);
+    return selectedPlanningSlugs(
+      intent,
+      remembered.map((preference) => preference.slug),
+    );
+  }, [remembered, intent]);
 
   const selectedPreferences = useMemo(
-    () =>
-      TRAVEL_PREFERENCE_VOCABULARY.filter((preference) => selected.has(preference.slug)).slice(
-        0,
-        8,
-      ),
+    () => TRAVEL_PREFERENCE_VOCABULARY.filter((preference) => selected.has(preference.slug)),
     [selected],
   );
 
   function toggle(preference: TravelPreference) {
     const isOn = selected.has(preference.slug);
-    setMarked((prev) => ({ ...prev, [preference.slug]: !isOn }));
+    void updateIntent((prev) => ({
+      ...prev,
+      marked: {
+        ...Object.fromEntries([...selected].map((slug) => [slug, true])),
+        ...prev.marked,
+        [preference.slug]: !isOn,
+      },
+    }));
     if (!isOn) rememberTravelPreference(preference.label, SURFACE);
   }
 
   function addNote() {
-    const clean = sanitizeNote(draft);
+    const clean = sanitizePlanningNote(draft);
     if (!clean) return;
     setDraft("");
     const known = normalizeTravelPreference(clean);
     if (known) {
-      setMarked((prev) => ({ ...prev, [known.slug]: true }));
+      void updateIntent((prev) => ({ ...prev, marked: { ...prev.marked, [known.slug]: true } }));
       rememberTravelPreference(known.label, SURFACE);
       return;
     }
-    setNotes((prev) =>
-      prev.some((note) => note.text === clean) || prev.length >= 3
-        ? prev
-        : [...prev, { text: clean, groupId: draftGroup }],
-    );
+    const groupId = GROUPS.find((group) => group.id === draftGroup)?.id;
+    if (
+      groupId !== "compania" &&
+      groupId !== "interes" &&
+      groupId !== "estilo" &&
+      groupId !== "necesidades"
+    )
+      return;
+    void updateIntent((prev) => ({
+      ...prev,
+      notes:
+        prev.notes.some((note) => note.text === clean) || prev.notes.length >= 3
+          ? prev.notes
+          : [...prev.notes, { text: clean, groupId }],
+    }));
   }
 
   return (
@@ -201,7 +202,10 @@ export function TripBriefSection() {
                     type="button"
                     aria-label={`Quitar ${note.text}`}
                     onClick={() =>
-                      setNotes((prev) => prev.filter((item) => item.text !== note.text))
+                      void updateIntent((prev) => ({
+                        ...prev,
+                        notes: prev.notes.filter((item) => item.text !== note.text),
+                      }))
                     }
                     className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary bg-primary px-3 text-[13px] font-medium text-primary-foreground"
                   >

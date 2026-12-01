@@ -66,6 +66,15 @@ import {
 } from "@/components/alux/AluxReviewSummary";
 import { useAluxBrand } from "@/lib/brand/brand-context";
 import { friendlyError } from "@/lib/ui/friendly-error";
+import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
+import { usePlanningIntent } from "@/lib/traveler/use-planning-intent";
+import { declaredPlanningStage, requestsConciergeReview } from "@/lib/traveler/planning-intent";
+import { TRAVEL_PREFERENCE_VOCABULARY } from "@/lib/alux/travel-preferences";
+import { rememberAuthReturnPath } from "@/lib/navigation/session-context";
+import { getMyPersonalProfile } from "@/lib/traveler/profile-personal.functions";
+import { getMyTravelerProfile } from "@/lib/traveler/traveler-account.functions";
+import { useHidesTravelerSurfaces } from "@/lib/profile-mode/use-profile-mode";
 
 /* ─────────────────────────── persistencia local del hilo ─────────────────────────── */
 
@@ -164,6 +173,9 @@ export interface AluxConverseChatProps {
    * la recomendación la tome en cuenta. Cada valor se envía una única vez.
    */
   readonly autoAsk?: string | null;
+  readonly operationalContext?: string;
+  readonly onReview?: () => void;
+  readonly onLeave?: () => void;
   /**
    * Notifica la última secuencia propuesta por Alux (títulos canónicos en
    * orden) para que la superficie invocante pueda ofrecer verla en su mapa.
@@ -178,6 +190,7 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
   const alux = useAluxBrand();
   const { user } = useAuth();
   const isAuthed = Boolean(user?.id);
+  const hidesTraveler = useHidesTravelerSurfaces();
   const queryClient = useQueryClient();
   const converseFn = useServerFn(aluxConverse);
   const prepareSessionFn = useServerFn(prepareAluxSession);
@@ -185,6 +198,34 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
   const removeFn = useServerFn(removePlanItem);
   const reorderFn = useServerFn(reorderPlanItems);
   const anon = useAnonymousTrip();
+  const { intent: planningIntent, updateIntent } = usePlanningIntent();
+  const getPersonal = useServerFn(getMyPersonalProfile);
+  const getTraveler = useServerFn(getMyTravelerProfile);
+  const personalProfile = useQuery({
+    queryKey: ["traveler", "personal", user?.id],
+    queryFn: () => getPersonal(),
+    enabled: isAuthed && !hidesTraveler,
+    staleTime: 60_000,
+  });
+  const travelerProfile = useQuery({
+    queryKey: ["traveler", "profile", user?.id],
+    queryFn: () => getTraveler(),
+    enabled: isAuthed && !hidesTraveler,
+    staleTime: 60_000,
+  });
+  // Contact stays in the existing account cache/UI; never sent to the model.
+  const profileComplete =
+    personalProfile.isSuccess && travelerProfile.isSuccess
+      ? Boolean(
+          personalProfile.data?.first_name &&
+          personalProfile.data.last_name &&
+          personalProfile.data.phone &&
+          personalProfile.data.country &&
+          travelerProfile.data?.travel_style &&
+          travelerProfile.data.budget_range &&
+          travelerProfile.data.interests.length,
+        )
+      : null;
 
   const [sessionKey, setSessionKey] = useState("");
   const [messages, setMessages] = useState<ThreadMessage[]>([]);
@@ -195,6 +236,7 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
   const [liveNote, setLiveNote] = useState("");
   const [contactName, setContactName] = useState<string | null>(null);
   const [dismissedOffer, setDismissedOffer] = useState<string | null>(null);
+  const [reviewRequested, setReviewRequested] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
 
@@ -281,7 +323,7 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
     if (isAuthed) {
       const plan = active?.plan;
       return {
-        items: tripItems,
+        items: tripItems.slice(0, ALUX_CONVERSE_LIMITS.maxTripItems),
         partySize: plan?.party_size ?? null,
         startDate: plan?.start_date ?? null,
         endDate: plan?.end_date ?? null,
@@ -292,7 +334,7 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
     const adults = t?.travelerCount?.adults ?? 0;
     const children = t?.travelerCount?.children ?? 0;
     return {
-      items: tripItems,
+      items: tripItems.slice(0, ALUX_CONVERSE_LIMITS.maxTripItems),
       partySize: adults + children > 0 ? adults + children : null,
       startDate: t?.tentativeDates?.from ?? null,
       endDate: t?.tentativeDates?.to ?? null,
@@ -323,12 +365,37 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
         }));
       setMessages((prev) => [...prev, userMsg]);
       setInput("");
+      if (requestsConciergeReview(message)) {
+        setReviewRequested(!hidesTraveler);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: newId(),
+            role: "assistant",
+            content: hidesTraveler
+              ? "Cambia al modo Viajero para revisar tu viaje y enviarlo al concierge humano."
+              : isAuthed
+                ? "Revisa tu viaje y tus datos antes de confirmar el envío al concierge humano. Todavía no se ha enviado nada."
+                : "Guarda tu viaje en tu cuenta y completa tu perfil; después podrás revisar y confirmar el envío al concierge humano. Todavía no se ha enviado nada.",
+          },
+        ]);
+        setStatus("idle");
+        return;
+      }
       setStatus("thinking");
       setLiveNote(ALUX_CONVERSE_COPY.thinking);
       try {
+        const declaration = declaredPlanningStage(message);
+        if (declaration)
+          await updateIntent((previous) => ({ ...previous, declaredStage: declaration }));
+        const explicitStage = declaration ?? planningIntent?.declaredStage ?? null;
         const prepared = await prepareSessionFn({ data: { sessionKey } });
         setSessionKey(prepared.sessionKey);
-        try { window.localStorage.setItem("alux_public_session_key", prepared.sessionKey); } catch { /* local storage optional */ }
+        try {
+          window.localStorage.setItem("alux_public_session_key", prepared.sessionKey);
+        } catch {
+          /* local storage optional */
+        }
         const res = await converseFn({
           data: {
             sessionKey: prepared.sessionKey,
@@ -353,9 +420,28 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
                   }
                 : undefined,
               stage: props.stage ?? undefined,
+              ...(explicitStage ? { declaredStage: explicitStage } : {}),
+              ...(props.operationalContext
+                ? { guidance: props.operationalContext.slice(0, 1400) }
+                : {}),
             },
-            understood,
-            trip: tripMeta,
+            understood: { ...understood, ...(explicitStage ? { stage: explicitStage } : {}) },
+            trip: {
+              ...tripMeta,
+              ...(planningIntent
+                ? {
+                    planningIntent: {
+                      selected: TRAVEL_PREFERENCE_VOCABULARY.filter(
+                        (p) => planningIntent.marked[p.slug] === true,
+                      ).map((p) => p.label),
+                      excluded: TRAVEL_PREFERENCE_VOCABULARY.filter(
+                        (p) => planningIntent.marked[p.slug] === false,
+                      ).map((p) => p.label),
+                      notes: planningIntent.notes.map((note) => note.text),
+                    },
+                  }
+                : {}),
+            },
             ...(props.coords ? { coords: props.coords } : {}),
           },
         });
@@ -400,6 +486,9 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
       alux.name,
       understood,
       tripMeta,
+      planningIntent,
+      updateIntent,
+      hidesTraveler,
     ],
   );
 
@@ -518,6 +607,63 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
       <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
         {alux.copy("conversationDescription")}
       </p>
+      {!isAuthed ? (
+        <div className="mt-3 border-t border-alux-border pt-3">
+          <p className="text-xs text-muted-foreground">
+            Puedo orientarte sin cuenta. Para acompañar tu viaje, conservarlo y enviarlo a un
+            concierge, regístrate y completa tu perfil.
+          </p>
+          <Button variant="outline" size="sm" className="mt-2" asChild>
+            <Link
+              to="/auth"
+              onClick={() => {
+                rememberAuthReturnPath("/cuenta/perfil");
+                props.onLeave?.();
+              }}
+            >
+              Crear mi cuenta y perfil
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </Button>
+        </div>
+      ) : !hidesTraveler && profileComplete === false ? (
+        <Button variant="outline" size="sm" className="mt-3" asChild>
+          <Link to="/cuenta/perfil" onClick={props.onLeave}>
+            Completar mi perfil
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </Button>
+      ) : null}
+      {reviewRequested ? (
+        <div className="mt-3 border-t border-alux-border pt-3" role="status">
+          {isAuthed ? (
+            <Button
+              size="sm"
+              onClick={props.onReview}
+              disabled={!active?.plan || (!active.items.length && !active.plan.notes?.trim())}
+            >
+              Revisar y enviar al Concierge
+              <ArrowRight className="size-4" aria-hidden />
+            </Button>
+          ) : (
+            <Button size="sm" asChild>
+              <Link
+                to="/auth"
+                onClick={() => {
+                  rememberAuthReturnPath("/cuenta/mi-viaje?vista=concierge");
+                  props.onLeave?.();
+                }}
+              >
+                Guardar mi viaje y registrarme
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </Button>
+          )}
+          {isAuthed && !active?.items.length && !active?.plan.notes?.trim() ? (
+            <p className="mt-2 text-xs">Agrega primero lo que te interesa a Mi Viaje.</p>
+          ) : null}
+        </div>
+      ) : null}
       {/* Resumen oficial de reseñas de la ficha desde la que se abrió Alux. */}
       <AluxReviewSummaryCard entityRef={props.selection?.entityRef} travelerCoords={props.coords} />
       {isAuthed && isPlanPending ? (

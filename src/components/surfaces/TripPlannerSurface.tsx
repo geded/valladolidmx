@@ -43,7 +43,8 @@ import { AluxTravelerPanel } from "@/components/traveler/AluxTravelerPanel";
 import { TripBriefSection } from "@/components/traveler/TripBriefSection";
 import { ProgressiveRegistrationButton } from "@/components/traveler/ProgressiveRegistrationButton";
 import { Button } from "@/components/ui/button";
-import { rememberAuthReturnPath } from "@/lib/navigation/session-context";
+import { rememberAuthReturnPath, usePlannerOrigin } from "@/lib/navigation/session-context";
+import { useNavigationSession } from "@/lib/navigation";
 
 /**
  * Escala tipográfica y de componentes ÚNICA de esta superficie.
@@ -72,6 +73,20 @@ export function TripPlannerSurface({
   returnDestination?: ReturnDestination | null;
 }) {
   const location = useRouterState({ select: (s) => s.location });
+  const navigationSession = useNavigationSession();
+  const search = location.search as Record<string, unknown>;
+  const contextualDestination =
+    returnDestination ??
+    (typeof search["destination"] === "string" && /^[a-z0-9-]+$/.test(search["destination"])
+      ? {
+          slug: search["destination"],
+          label:
+            typeof search["destinationLabel"] === "string"
+              ? search["destinationLabel"].slice(0, 80)
+              : search["destination"],
+        }
+      : (navigationSession?.destination ?? null));
+  const origin = usePlannerOrigin();
   const authReturnPath = `${location.pathname}${location.searchStr ?? ""}`;
   const { user } = useAuth();
   const fetchActive = useServerFn(getMyActivePlan);
@@ -112,8 +127,9 @@ export function TripPlannerSurface({
         loadingPlan={loadingPlan && Boolean(user)}
         aluxReason={alux.hasContext ? alux.reason : null}
         aluxCanonical={alux.canonical ?? null}
-        returnDestination={returnDestination}
+        returnDestination={contextualDestination}
         authReturnPath={authReturnPath}
+        origin={origin}
       />
 
       {state === "guest" ? <GuestSection guestCount={guestCount} /> : null}
@@ -149,6 +165,7 @@ function TripPlannerHero({
   aluxCanonical,
   returnDestination,
   authReturnPath,
+  origin,
 }: {
   state: "empty" | "guest" | "authed-empty" | "authed-active";
   user: boolean;
@@ -160,6 +177,7 @@ function TripPlannerHero({
   aluxCanonical: string | null;
   returnDestination: ReturnDestination | null;
   authReturnPath: string;
+  origin: { path: string; label: string } | null;
 }) {
   const eyebrow =
     state === "authed-active"
@@ -239,6 +257,14 @@ function TripPlannerHero({
           </Button>
         ) : null}
 
+        {origin ? (
+          <Button variant="link" size="sm" asChild>
+            <Link to={origin.path}>
+              Volver a {origin.label}
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </Button>
+        ) : null}
         {!user ? (
           <Link
             to="/auth"

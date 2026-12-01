@@ -7,6 +7,7 @@
  */
 import { useEffect } from "react";
 import type { AnyRouter } from "@tanstack/react-router";
+import { rememberPlannerOrigin, readPlannerOrigin } from "./session-context";
 
 /** Prefijos que responde el servidor, no páginas de la app. */
 const SERVER_ONLY_PREFIXES = [
@@ -31,7 +32,10 @@ export type AnchorLike = {
 
 /** Devuelve la dirección interna a navegar, o null si el navegador debe
  *  encargarse (otro sitio, archivo, nueva pestaña, sólo ancla, servidor). */
-export function inAppPath(anchor: AnchorLike, current: { origin: string; href: string }): string | null {
+export function inAppPath(
+  anchor: AnchorLike,
+  current: { origin: string; href: string },
+): string | null {
   if (anchor.reload || anchor.download) return null;
   if (anchor.target && anchor.target !== "_self") return null;
   if (anchor.rel && /\bexternal\b/i.test(anchor.rel)) return null;
@@ -74,6 +78,41 @@ export function useInAppLinks(router: AnyRouter) {
   useEffect(() => {
     const current = () => ({ origin: window.location.origin, href: window.location.href });
     const preloaded = new Set<string>();
+    let returnScroll: number | null = null;
+    // Capture also sees TanStack Links before their own navigation handler.
+    const onPlannerNavigation = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const anchor = anchorFrom(e.target);
+      if (!anchor) return;
+      const path = inAppPath(describe(anchor), current());
+      if (!path) return;
+      const destination = new URL(path, window.location.origin);
+      if (
+        destination.pathname === "/arma-tu-viaje" ||
+        destination.pathname === "/cuenta/mi-viaje"
+      ) {
+        rememberPlannerOrigin({
+          path: `${window.location.pathname}${window.location.search}${window.location.hash}`,
+          label: document.querySelector("h1")?.textContent?.trim() || "la ficha",
+          scrollY: window.scrollY,
+        });
+      }
+      const origin = readPlannerOrigin();
+      if (
+        origin &&
+        path === origin.path &&
+        /^\/(arma-tu-viaje|cuenta|alux)(\/|$)/.test(window.location.pathname)
+      )
+        returnScroll = origin.scrollY;
+    };
+    const unsubscribe = router.subscribe("onResolved", () => {
+      if (returnScroll == null) return;
+      const y = returnScroll;
+      returnScroll = null;
+      window.requestAnimationFrame(() =>
+        window.requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "instant" })),
+      );
+    });
 
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0) return;
@@ -97,10 +136,13 @@ export function useInAppLinks(router: AnyRouter) {
     };
 
     document.addEventListener("click", onClick);
+    document.addEventListener("click", onPlannerNavigation, true);
     document.addEventListener("mouseover", onIntent, { passive: true });
     document.addEventListener("touchstart", onIntent, { passive: true });
     return () => {
       document.removeEventListener("click", onClick);
+      document.removeEventListener("click", onPlannerNavigation, true);
+      unsubscribe();
       document.removeEventListener("mouseover", onIntent);
       document.removeEventListener("touchstart", onIntent);
     };

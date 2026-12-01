@@ -49,7 +49,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useRouterState } from "@tanstack/react-router";
+import { useRouterState, useNavigate } from "@tanstack/react-router";
 import { logAluxPublicSignal, type AluxPublicSignalAction } from "@/lib/alux/public-signals";
 import {
   onAluxFloatingOpen,
@@ -99,6 +99,7 @@ import { FavoriteButton } from "@/components/commerce/FavoriteButton";
 import { AddToTravelPlanButton } from "@/components/traveler/AddToTravelPlanButton";
 import { useAluxBrand } from "@/lib/brand/brand-context";
 import { getAluxPublicChannels } from "@/lib/alux/channels.functions";
+import { rememberPlannerOrigin } from "@/lib/navigation/session-context";
 
 function ContextChip({ slot }: { slot: AluxContextSlot }) {
   const content = (
@@ -133,6 +134,7 @@ export function AluxFloatingTrigger() {
   const isAuthed = Boolean(user);
   const rawCtx = useAluxContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   // Confiamos en el contexto territorial cuando la ruta pertenece al
   // árbol canónico `/oriente-maya/*` y —Lote 3C · cierre— también en las
@@ -168,6 +170,14 @@ export function AluxFloatingTrigger() {
   );
   const presence = useAluxFloatingPresence();
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    rememberPlannerOrigin({
+      path: `${window.location.pathname}${window.location.search}${window.location.hash}`,
+      label: document.querySelector("h1")?.textContent?.trim() || "la ficha",
+      scrollY: window.scrollY,
+    });
+  }, [open]);
 
   /* Lote 3J.1 · La selección estructurada que entrega la superficie invocante
      se conserva mientras el dock está abierto y se consume como contexto vivo
@@ -175,7 +185,7 @@ export function AluxFloatingTrigger() {
   const [selection, setSelection] = useState<AluxOpenSelection | null>(null);
   /* La instrucción operativa se conserva sólo como contexto interno; nunca se
      muestra al viajero (Founder Concierge Voice). */
-  const [, setSelectionTask] = useState<string | null>(null);
+  const [selectionTask, setSelectionTask] = useState<string | null>(null);
   /* Preferencia marcada por el viajero en la superficie: se envía al chat
      como primer turno real para que la recomendación la considere. */
   const [autoAsk, setAutoAsk] = useState<string | null>(null);
@@ -819,6 +829,12 @@ export function AluxFloatingTrigger() {
             business={ctx.business}
             product={ctx.product}
             selection={selection}
+            {...(selectionTask ? { operationalContext: selectionTask } : {})}
+            onReview={() => {
+              setOpen(false);
+              void navigate({ to: "/cuenta/mi-viaje", search: { vista: "concierge" } });
+            }}
+            onLeave={() => setOpen(false)}
             {...(autoAsk ? { autoAsk } : {})}
             stage={unified.trip.stage}
             coords={geo.status === "granted" && geo.location ? geo.location : null}

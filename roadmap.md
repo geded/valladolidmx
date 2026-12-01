@@ -1,5 +1,14 @@
 # Roadmap
 
+## Reparación del recorrido Alux → Arma tu viaje → Concierge · 2026-12-01
+- [x] Ampliación Founder 05:14 UTC: Alux invita al registro y al perfil existente; información pública sin cuenta, acompañamiento personal con cuenta; acciones de perfil ocultas en modos de trabajo.
+- [x] Contexto del banner transmitido; etapa declarada separada de fechas, destino explorado y GPS autorizado; no vuelve a ofrecerse la pregunta contestada.
+- [x] Planificador publicado respeta destino; Copalli → Alux → revisión → Copalli y posición de lectura comprobados con sesión.
+- [x] Selecciones, correcciones y notas guardadas en el viaje existente y leídas tras recargar; importación conserva intención. Preferencias de prueba restauradas.
+- [x] Alux abre revisión sin enviar; promoción prepara todas las paradas (35 en prueba), referencias, horarios y resumen formal en el RPC existente.
+- [x] Comparación completa Izamal/Copalli/planificador 1440/834/430/390 sin errores ni desbordes; títulos y cantidad de imágenes preservados. Informe: docs/alux-trip-continuity-2026-12-01.md.
+- [ ] Recepción humana real de expediente de más de 20 paradas y Safari físico pendientes de prueba autorizada/dispositivo; no se envió el viaje real del usuario. Nuevo cerebro, publicación y conciliación documental histórica pendientes del Founder.
+
 ## Alux · productos entre destinos, llegada, mesas y taxi · 2026-12-01
 - [x] Descubrimiento por nombres publicados de productos/empresas entre destinos sin reemplazar el destino abierto; nombres ambiguos no adivinan territorio. Orientación de llegada sobre las fichas existentes.
 - [x] Recorrido real móvil: Alux identifica Copalli/Valladolid desde Izamal; abre #reservar-mesa y Taxi con destino Copalli y retorno a la ficha. Sin reservas ni viajes solicitados; servicio sin conductores y GPS pendiente se muestran correctamente.

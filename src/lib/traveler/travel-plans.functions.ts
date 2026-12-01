@@ -22,12 +22,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database, Json } from "@/integrations/supabase/types";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
   anonymousImportNoteId,
   prepareAnonymousDraftImport,
 } from "./anonymous-draft/import-contract";
-import { tripBriefSchema, type TripBrief } from "./trip-brief";
+import {
+  tripBriefSchema,
+  briefToHumanSummary,
+  planningIntentSummary,
+  type TripBrief,
+} from "./trip-brief";
+import { planningIntentSchema, readPlanningIntent, caseItemsFromTrip } from "./planning-intent";
 
 // -------------------------------------------------------------------------
 // Contrato público (estable)
@@ -444,6 +450,7 @@ export const importAnonymousDraft = createServerFn({ method: "POST" })
       const patch: Database["public"]["Tables"]["travel_plans"]["Update"] = {
         meta: {
           ...meta,
+          ...(data.planningIntent ? { planning_intent: data.planningIntent } : {}),
           anonymous_draft_imports: [
             ...history.slice(-49),
             { draft_id: data.draftId, imported_at: new Date().toISOString() },
@@ -788,6 +795,34 @@ export const updatePlanMeta = createServerFn({ method: "POST" })
 // BRIEF DE VIAJE (confirmación antes de enviar al Concierge)
 // =========================================================================
 
+export const savePlanningIntent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => {
+    const src = (raw ?? {}) as { planId?: unknown; intent?: unknown };
+    return {
+      planId: assertUuid(src.planId, "plan_id"),
+      intent: planningIntentSchema.parse(src.intent),
+    };
+  })
+  .handler(async ({ context, data }) => {
+    const { data: row, error } = await context.supabase
+      .from("travel_plans")
+      .select("meta")
+      .eq("id", data.planId)
+      .eq("user_id", context.userId)
+      .single();
+    if (error || !row) throw new Error("plan_read_failed");
+    const meta =
+      row.meta && typeof row.meta === "object" && !Array.isArray(row.meta) ? row.meta : {};
+    const { error: saveError } = await context.supabase
+      .from("travel_plans")
+      .update({ meta: { ...meta, planning_intent: data.intent } as unknown as Json })
+      .eq("id", data.planId)
+      .eq("user_id", context.userId);
+    if (saveError) throw new Error("plan_brief_update_failed");
+    return { ok: true };
+  });
+
 /**
  * saveTripBrief — Guarda el brief de viaje en `travel_plans.meta.trip_brief`.
  * Lee el meta existente, lo fusiona y actualiza `party_size` con adultos+menores.
@@ -939,21 +974,39 @@ export const promotePlanToCase = createServerFn({ method: "POST" })
       { _plan_id: data.planId },
     );
     if (snapErr) throw new Error(`build_snapshot_failed: ${snapErr.message}`);
-    const snap = (snapJson ?? {}) as { items?: ItemRow[] };
+    const snap = (snapJson ?? {}) as { plan?: PlanRow; items?: ItemRow[] };
+    if (!snap.plan || snap.plan.user_id !== context.userId) throw new Error("plan_read_failed");
+    if (snap.plan.case_id && snap.plan.status === "shared_with_concierge")
+      return { caseId: snap.plan.case_id, planId: data.planId };
+    if (!snap.items?.length && !snap.plan.notes?.trim()) throw new Error("snapshot_empty");
 
     // 2. Traducir items a contrato `cc_case_create_from_plan`
     //    (product_id/business_id conocidos; el resto viaja como notas).
-    const ccItems = (snap.items ?? []).slice(0, 20).map((r) => {
-      const kind = r.item_kind as TravelItemKind;
-      const snapshot = (r.snapshot as TravelPlanItemSnapshot) ?? {};
-      return {
-        title: snapshot.title ?? undefined,
-        notes: r.notes ?? undefined,
-        kind: "non_reservable" as const,
-        product_id: kind === "product" ? r.target_id : null,
-        business_id: kind === "business" ? r.target_id : null,
-      };
-    });
+    const ccItems = caseItemsFromTrip((snap.items ?? []).map(mapItem));
+    const meta = snap.plan.meta as Record<string, unknown> | null;
+    const parsedBrief = tripBriefSchema.safeParse(meta?.["trip_brief"]);
+    const details = [
+      snap.plan.notes,
+      parsedBrief.success
+        ? briefToHumanSummary(parsedBrief.data, {
+            startDate: snap.plan.start_date,
+            endDate: snap.plan.end_date,
+            itemCount: snap.items?.length ?? 0,
+          })
+        : null,
+      planningIntentSummary(readPlanningIntent(meta) ?? undefined),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    if (details)
+      ccItems.push({
+        source_ref: snap.plan.id,
+        title: "Resumen y preferencias del viaje",
+        notes: details,
+        kind: "non_reservable",
+        product_id: null,
+        business_id: null,
+      });
 
     const { data: caseId, error: ccErr } = await context.supabase.rpc("cc_case_create_from_plan", {
       _summary: data.summary,
@@ -961,6 +1014,7 @@ export const promotePlanToCase = createServerFn({ method: "POST" })
       _travel_plan_id: data.planId,
     } as never);
     if (ccErr) throw new Error(`case_create_failed: ${ccErr.message}`);
+    if (typeof caseId !== "string" || !UUID_RE.test(caseId)) throw new Error("case_create_failed");
 
     // 3. Vincular caso al plan y marcar estado.
     const { error: linkErr } = await context.supabase
@@ -995,10 +1049,7 @@ export const promotePlanToCase = createServerFn({ method: "POST" })
 // CV2.1 · Handoff Context helper (Alux → Concierge)
 // -------------------------------------------------------------------------
 
-type AnySupabase = {
-  from: (t: string) => any;
-  rpc: (fn: string, args?: unknown) => Promise<{ data: unknown; error: unknown }>;
-};
+type AnySupabase = SupabaseClient<Database>;
 
 async function attachHandoffContext(args: {
   caseId: string;
@@ -1065,7 +1116,7 @@ async function attachHandoffContext(args: {
 
   const [profileRes, couponsRes] = await Promise.all([profilePromise, couponsPromise]);
 
-  const planSnapshotItems = planItems.slice(0, 30).map((r) => {
+  const planSnapshotItems = planItems.map((r) => {
     const snap = (r.snapshot as TravelPlanItemSnapshot) ?? {};
     return {
       kind: r.item_kind,

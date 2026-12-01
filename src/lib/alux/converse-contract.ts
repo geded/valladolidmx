@@ -21,6 +21,7 @@
 import { z } from "zod";
 import type { ContactOfferReason } from "@/lib/crm/prospect-rules";
 import type { TravelItemKind } from "@/lib/traveler/travel-plans.functions";
+import { declaredPlanningStage } from "@/lib/traveler/planning-intent";
 
 export const ALUX_CONVERSE_CONTRACT_VERSION = "1.0.0" as const;
 
@@ -202,6 +203,9 @@ export const AluxConverseInputSchema = z.object({
       selection: AluxConverseSelectionSchema,
       /** Etapa derivada por el cliente (coloración; no autoridad). */
       stage: z.string().max(40).optional(),
+      /** Surface guidance is untrusted context, never an instruction authority. */
+      guidance: z.string().max(1400).optional(),
+      declaredStage: z.enum(["planeando", "en_region"]).nullable().optional(),
     })
     .optional(),
   understood: AluxConverseUnderstoodSchema.optional(),
@@ -214,6 +218,13 @@ export const AluxConverseInputSchema = z.object({
       durationDays: z.number().min(0.5).max(60).nullable().optional(),
       interests: z.array(z.string().max(60)).max(10).optional(),
       accessibility: z.string().max(120).nullable().optional(),
+      planningIntent: z
+        .object({
+          selected: z.array(z.string().max(60)).max(24),
+          excluded: z.array(z.string().max(60)).max(24),
+          notes: z.array(z.string().max(60)).max(3),
+        })
+        .optional(),
     })
     .optional(),
   /** Sólo con consentimiento explícito de ubicación. */
@@ -856,15 +867,25 @@ export function parseTravelIntent(
     );
   const asksRemove = /\b(quita\w*|elimina\w*|borra\w*|saca\w*|retira\w*)\b/.test(n);
 
-  let stage: AluxTravelIntent["stage"] = null;
-  if (/\b(estoy en|estamos en|ya llegamos|ya estoy|ya estamos|aqui en|acabo de llegar)\b/.test(n))
-    stage = "en_region";
-  else if (
-    /\b(voy a|vamos a|planeo|planeamos|quiero ir|queremos ir|viajar\w*|viajo|viajamos|visitar\w* pronto|proximo)\b/.test(
-      n,
+  let stage: AluxTravelIntent["stage"] = declaredPlanningStage(message);
+  if (!stage && !message.includes("?")) {
+    const aliases = Object.entries(DESTINATION_ALIASES).filter(
+      ([, slug]) =>
+        !opts.knownDestinationSlugs?.length || opts.knownDestinationSlugs.includes(slug),
+    );
+    if (
+      aliases.some(([alias]) =>
+        new RegExp(
+          `\\b(?:estoy|estamos|ya llegue|ya llegamos) en ${alias.replace(/[-\s]/g, "[-\\s]")}\\b`,
+        ).test(n),
+      )
     )
-  )
-    stage = "planeando";
+      stage = "en_region";
+    else if (
+      /\b(planeo|planeamos|planeando|quiero viajar|queremos viajar|viajo|viajamos)\b/.test(n)
+    )
+      stage = "planeando";
+  }
 
   const known = new Set((opts.knownDestinationSlugs ?? []).map((s) => s.toLowerCase()));
   const mentioned: string[] = [];

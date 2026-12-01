@@ -14,6 +14,7 @@ import {
   type AnonymousTravelDraft,
 } from "./contract";
 import { isAtLimit } from "./limits";
+import { planningIntentSchema, type PlanningIntent } from "../planning-intent";
 
 export type AnonymousTripStatus = "idle" | "loading" | "empty" | "active" | "returning";
 export interface UseAnonymousTripResult {
@@ -36,6 +37,7 @@ export interface UseAnonymousTripResult {
   setInterests: (interests: readonly string[]) => Promise<boolean>;
   setTripDurationDays: (days: number | null) => Promise<boolean>;
   setAccessibilityNeeds: (needs: string | null) => Promise<boolean>;
+  setPlanningIntent: (intent: PlanningIntent) => Promise<boolean>;
   reset: () => Promise<void>;
   acknowledgeReturn: () => void;
 }
@@ -216,6 +218,17 @@ export function useAnonymousTrip(): UseAnonymousTripResult {
     [mutate],
   );
 
+  const setPlanningIntent = useCallback(
+    async (intent: PlanningIntent) =>
+      Boolean(
+        await mutate((current) => ({
+          ...current,
+          planningIntent: planningIntentSchema.parse(intent),
+        })),
+      ),
+    [mutate],
+  );
+
   const reset = useCallback(async () => {
     await clearAnonymousTrip();
     setHasReturningTrip(false);
@@ -237,6 +250,7 @@ export function useAnonymousTrip(): UseAnonymousTripResult {
     setInterests,
     setTripDurationDays,
     setAccessibilityNeeds,
+    setPlanningIntent,
     reset,
     acknowledgeReturn,
   };

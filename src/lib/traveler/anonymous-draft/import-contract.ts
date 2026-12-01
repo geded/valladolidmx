@@ -1,5 +1,6 @@
 import { AnonymousTravelDraftSchema, type AnonymousTravelDraft } from "./contract";
 import { ANON_LIMITS } from "./limits";
+import type { PlanningIntent } from "../planning-intent";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -35,6 +36,7 @@ export interface AnonymousImportPlan {
   startDate: string | null;
   endDate: string | null;
   partySize: number | null;
+  planningIntent?: PlanningIntent;
 }
 
 function validUuid(value: string): boolean {
@@ -157,6 +159,7 @@ export function prepareAnonymousDraftImport(
     startDate,
     endDate,
     partySize,
+    ...(draft.planningIntent ? { planningIntent: draft.planningIntent } : {}),
   };
 }
 

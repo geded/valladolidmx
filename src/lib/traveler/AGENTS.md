@@ -1,3 +1,4 @@
 # Traveler rules
 
 - Trip progress: Mi Viaje's itinerary «Tu avance» (current day, done/total, next stop) derives only from the pure `src/lib/traveler/trip-progress.ts` over plan items and the per-device `itinerary-progress` marks. Why: one progress answer offline without touching reservations.
+- Editable planning intent lives only on AnonymousTravelDraft before sign-in and travel_plans.meta after import; case promotion carries every stop and the formal brief through the existing case-create RPC, with optional enrichment separate. Why: no duplicate preference store or silently truncated handoff.

@@ -192,6 +192,21 @@ export function extractTravelPreferences(raw: string | null | undefined): Travel
   return TRAVEL_PREFERENCE_VOCABULARY.filter((preference) => preference.match.test(text));
 }
 
+/** Explicit corrections win over previously inferred or remembered interests. */
+export function applyDeclaredTravelPreferences(
+  previous: readonly string[],
+  selected: readonly string[],
+  excluded: readonly string[],
+): string[] {
+  const slugsFor = (text: string) => [
+    ...(BY_SLUG.has(text) ? [text] : []),
+    ...extractTravelPreferences(text).map((preference) => preference.slug),
+  ];
+  const excludedSlugs = new Set(excluded.flatMap(slugsFor));
+  const kept = previous.filter((text) => !slugsFor(text).some((slug) => excludedSlugs.has(slug)));
+  return Array.from(new Set([...selected, ...kept])).slice(0, 10);
+}
+
 /**
  * Registra la preferencia marcada como señal permitida. Silencioso y
  * no bloqueante: si la personalización está pausada no hace nada.

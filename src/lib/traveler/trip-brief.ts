@@ -11,6 +11,8 @@
  *  - El itinerario posterior a la confirmación.
  */
 import { z } from "zod";
+import { planningIntentSchema } from "./planning-intent";
+import { TRAVEL_PREFERENCE_VOCABULARY } from "@/lib/alux/travel-preferences";
 
 // -------------------------------------------------------------------------
 // Enums del brief
@@ -68,6 +70,7 @@ export const tripBriefSchema = z.object({
   hasValidLicense: z.boolean().optional(),
   mobilityNotesGeneral: z.string().trim().max(500).optional(),
   notes: z.string().trim().max(500).optional(),
+  planningIntent: planningIntentSchema.optional(),
 });
 
 export type TripBrief = z.infer<typeof tripBriefSchema>;
@@ -226,6 +229,9 @@ export function briefToHumanSummary(
   }
 
   // Idioma
+  const planning = planningIntentSummary(brief.planningIntent);
+  if (planning) parts.push(planning);
+
   if (brief.preferredLanguage?.trim()) {
     parts.push(`Idioma preferido: ${brief.preferredLanguage.trim()}`);
   }
@@ -288,6 +294,25 @@ export function briefToDetailRows(brief: TripBrief): Array<{ label: string; valu
   if (brief.notes?.trim()) {
     rows.push({ label: "Nota del viajero", value: brief.notes.trim() });
   }
+  const planning = planningIntentSummary(brief.planningIntent);
+  if (planning) rows.push({ label: "Preferencias del viaje", value: planning });
 
   return rows;
+}
+
+export function planningIntentSummary(intent: TripBrief["planningIntent"]): string {
+  if (!intent) return "";
+  return [
+    ...TRAVEL_PREFERENCE_VOCABULARY.filter(
+      (preference) => intent.marked[preference.slug] === true,
+    ).map((preference) => preference.label),
+    ...intent.notes.map((note) => note.text),
+    intent.declaredStage === "en_region"
+      ? "Declara estar en el Oriente Maya (ubicación no comprobada)"
+      : intent.declaredStage === "planeando"
+        ? "Está planeando venir"
+        : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }

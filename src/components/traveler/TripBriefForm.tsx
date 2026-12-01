@@ -61,6 +61,8 @@ import {
   type TourPreference,
 } from "@/lib/traveler/trip-brief";
 import { friendlyError } from "@/lib/ui/friendly-error";
+import { readPlanningIntent } from "@/lib/traveler/planning-intent";
+import { usePlannerOrigin } from "@/lib/navigation/session-context";
 
 const LANGUAGES = ["es", "en", "fr", "de", "it", "pt"] as const;
 
@@ -135,6 +137,8 @@ export function TripBriefForm({
   const getContact = useServerFn(getMyPersonalProfile);
   const saveContact = useServerFn(saveMyConciergeContact);
   const { plan, items } = data;
+  const origin = usePlannerOrigin();
+  const planningIntent = readPlanningIntent(plan.meta);
 
   // Brief state — defaults from plan
   const [arrivalMode, setArrivalMode] = useState<ArrivalMode>("plane");
@@ -229,6 +233,7 @@ export function TripBriefForm({
   }, []);
 
   const brief: TripBrief = {
+    ...(planningIntent ? { planningIntent } : {}),
     arrivalMode,
     airport: airport ?? undefined,
     originCity: originCity.trim() || undefined,
@@ -288,7 +293,8 @@ export function TripBriefForm({
       qc.invalidateQueries({ queryKey: ["cc", "my-cases"] });
       onChanged();
       toast.success("Expediente enviado al Concierge", {
-        description: "Un concierge humano revisará tu viaje. Instala la app en tu celular para recibir sus avisos y seguir tu itinerario.",
+        description:
+          "Un concierge humano revisará tu viaje. Instala la app en tu celular para recibir sus avisos y seguir tu itinerario.",
         action: {
           label: "Ver caso",
           onClick: () => {
@@ -363,6 +369,11 @@ export function TripBriefForm({
       </div>
 
       {/* ── Paso 1 · Datos del viaje ── */}
+      {origin ? (
+        <Button variant="link" size="sm" asChild>
+          <Link to={origin.path}>Volver a {origin.label}</Link>
+        </Button>
+      ) : null}
       <SectionCard
         title="1 · Datos del viaje"
         description="Revisa destinos y fechas. Confirma cómo llegas al destino."
@@ -372,7 +383,7 @@ export function TripBriefForm({
           <div className="grid gap-1.5">
             <p className="text-xs font-medium text-muted-foreground">Lugares guardados</p>
             <div className="flex flex-wrap gap-1.5">
-              {items.slice(0, 8).map((it) => (
+              {items.map((it) => (
                 <span
                   key={it.id}
                   className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-xs"

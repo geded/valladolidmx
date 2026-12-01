@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 import type { TravelStage } from "@/lib/traveler/journey-stage";
+import { planningIntentSchema } from "../planning-intent";
 
 export const ANON_DRAFT_VERSION = "1.0.0" as const;
 export const ANON_DRAFT_TTL_DAYS = 30;
@@ -107,6 +108,7 @@ export const AnonymousTravelDraftSchema = z.object({
   interests: z.array(z.string().min(1).max(60)).max(16).optional(),
   tripDurationDays: z.number().int().min(1).max(60).optional(),
   accessibilityNeeds: z.string().min(1).max(300).optional(),
+  planningIntent: planningIntentSchema.optional(),
 });
 export type AnonymousTravelDraft = z.infer<typeof AnonymousTravelDraftSchema>;
 

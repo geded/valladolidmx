@@ -9,6 +9,7 @@ import { openAluxFloating, type AluxOpenSelection } from "@/lib/alux/floating-bu
 import { askAluxWithPreferenceMemory } from "@/lib/alux/travel-preferences";
 import { cn } from "@/lib/utils";
 import { AluxMark } from "./AluxMark";
+import { usePlanningIntent } from "@/lib/traveler/use-planning-intent";
 
 export interface TourismAluxPanelProps {
   title: string;
@@ -28,7 +29,8 @@ export function buildAluxStageAwareHint(task: string, preference?: string): stri
   return [
     task,
     preference ? `Preferencia inicial: ${preference}.` : null,
-    "Primero determina con Mi Viaje y mi perfil si estoy planeando venir o si ya estoy en el territorio.",
+    "El destino que exploro no prueba dónde estoy físicamente; las fechas de Mi Viaje tampoco.",
+    "Respeta mi etapa declarada y no vuelvas a preguntarla salvo que yo la cambie.",
     "Si no puedes determinarlo, pregúntamelo.",
     "Solicita ubicación únicamente cuando ya estoy en la región, la cercanía aporta valor y te doy permiso.",
     "Explica cada recomendación y permite guardarla en Mi Viaje.",
@@ -50,6 +52,7 @@ export function TourismAluxPanel({
 }: TourismAluxPanelProps) {
   const brand = useBrand();
   const alux = useAluxBrand();
+  const { intent, updateIntent } = usePlanningIntent();
   const ref = useRef<HTMLElement | null>(null);
   useRegisterAluxEmbedded(ref);
   /* Lote 3G · sin pistas duplicadas: las sugerencias de la plantilla no
@@ -57,17 +60,30 @@ export function TourismAluxPanel({
   const chips = useMemo(
     () =>
       Array.from(
-        new Set<string>([alux.copy("planningPrompt"), alux.copy("onsitePrompt"), ...prompts]),
+        new Set<string>([
+          ...(intent?.declaredStage
+            ? []
+            : [alux.copy("planningPrompt"), alux.copy("onsitePrompt")]),
+          ...prompts,
+        ]),
       ),
-    [alux, prompts],
+    [alux, prompts, intent?.declaredStage],
   );
-  const ask = (preference?: string) =>
+  const ask = async (preference?: string) => {
+    const stage =
+      preference === alux.copy("onsitePrompt")
+        ? "en_region"
+        : preference === alux.copy("planningPrompt")
+          ? "planeando"
+          : null;
+    if (stage) await updateIntent((previous) => ({ ...previous, declaredStage: stage }));
     askAluxWithPreferenceMemory({
       surface: "tourism-alux-panel",
       hint: buildAluxStageAwareHint(task, preference),
       ...(preference ? { prompt: preference } : {}),
       ...(selection ? { selection } : {}),
     });
+  };
 
   return (
     <section

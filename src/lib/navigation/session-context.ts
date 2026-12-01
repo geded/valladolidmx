@@ -24,6 +24,76 @@ const STORAGE_KEY = "vll:nav:session:v1";
 const TTL_MS = 30 * 60_000;
 const SCHEMA_VERSION = 1;
 const AUTH_RETURN_KEY = "vmx.auth.next";
+const PLANNER_ORIGIN_KEY = "vll:nav:planner-origin:v1";
+
+export interface PlannerOrigin {
+  path: string;
+  label: string;
+  scrollY: number;
+}
+
+export function isSafePlannerOrigin(path: string): boolean {
+  if (
+    !isSafeAuthReturnPath(path) ||
+    /[\\\s]/u.test(path) ||
+    [...path].some((char) => char.charCodeAt(0) < 32)
+  )
+    return false;
+  try {
+    const url = new URL(path, "https://local.invalid");
+    return (
+      url.origin === "https://local.invalid" &&
+      !/^\/(?:cuenta|cms|portal|concierge|taxista|arma-tu-viaje|alux)(?:\/|$)/.test(url.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function rememberPlannerOrigin(origin: PlannerOrigin): void {
+  if (!hasWindow() || !isSafePlannerOrigin(origin.path)) return;
+  try {
+    sessionStorage.setItem(PLANNER_ORIGIN_KEY, JSON.stringify({ ...origin, at: Date.now() }));
+  } catch {
+    /* Navigation still works without storage. */
+  }
+}
+
+export function readPlannerOrigin(): PlannerOrigin | null {
+  if (!hasWindow()) return null;
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(PLANNER_ORIGIN_KEY) ?? "null") as Record<
+      string,
+      unknown
+    > | null;
+    if (
+      !raw ||
+      typeof raw["at"] !== "number" ||
+      Date.now() - raw["at"] > TTL_MS ||
+      typeof raw["path"] !== "string" ||
+      !isSafePlannerOrigin(raw["path"])
+    )
+      return null;
+    return {
+      path: raw["path"],
+      label: typeof raw["label"] === "string" ? raw["label"].slice(0, 160) : "la ficha",
+      scrollY:
+        typeof raw["scrollY"] === "number" && Number.isFinite(raw["scrollY"])
+          ? Math.max(0, raw["scrollY"])
+          : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function usePlannerOrigin(): PlannerOrigin | null {
+  const [origin, setOrigin] = useState<PlannerOrigin | null>(null);
+  useEffect(() => {
+    setOrigin(readPlannerOrigin());
+  }, []);
+  return origin;
+}
 
 /** Slot territorial mínimo persistido. */
 export interface NavigationSessionSlot {
@@ -88,8 +158,13 @@ export function rememberAuthReturnPath(path: string, label?: string): void {
   }
   if (!hasLocal()) return;
   try {
-    const keepLabel = cleanLabel ?? (readDeviceReturn()?.path === path ? readDeviceReturn()?.label ?? null : null);
-    localStorage.setItem(AUTH_RETURN_DEVICE_KEY, JSON.stringify({ path, label: keepLabel, at: Date.now() }));
+    const keepLabel =
+      cleanLabel ??
+      (readDeviceReturn()?.path === path ? (readDeviceReturn()?.label ?? null) : null);
+    localStorage.setItem(
+      AUTH_RETURN_DEVICE_KEY,
+      JSON.stringify({ path, label: keepLabel, at: Date.now() }),
+    );
   } catch {
     // storage bloqueado → silencioso
   }
@@ -176,7 +251,11 @@ function readOrigins(): StoredOrigins {
     const now = Date.now();
     return Object.fromEntries(
       Object.entries(parsed).filter(
-        ([, o]) => o && typeof o.at === "number" && now - o.at <= CHECKOUT_ORIGIN_TTL_MS && isSafeAuthReturnPath(o.path),
+        ([, o]) =>
+          o &&
+          typeof o.at === "number" &&
+          now - o.at <= CHECKOUT_ORIGIN_TTL_MS &&
+          isSafeAuthReturnPath(o.path),
       ),
     );
   } catch {
