@@ -4,6 +4,7 @@ import { experienceDetailsFacts } from "../../src/lib/experiences/experience-det
 import { businessContextBlock, type BusinessWhatsAppContext } from "../../src/lib/crm/whatsapp/business-rules";
 import { normalizeMenuItems } from "../../src/lib/menu/menu-model";
 import { retrieveConverseCandidates } from "../../src/lib/alux/converse-retrieval.server";
+import { namedCatalogDestinationIds } from "../../src/lib/alux/converse-priority";
 
 const metadata = { experience_details: {
   includes: ["Guía local", "Entrada al cenote"], excludes: ["Transporte"],
@@ -84,7 +85,7 @@ describe("Carta de la empresa en su contexto WhatsApp", () => {
 });
 
 type Row = Record<string, unknown>;
-function catalogClient(status: string) {
+function catalogClient(status: string, additional: Record<string, Row[]> = {}) {
   const queries: string[] = [];
   const tables: Record<string, Row[]> = {
     destinations: [{ id: "destination-1", slug: "valladolid", name: "Valladolid", status: "published", deleted_at: null }],
@@ -93,6 +94,7 @@ function catalogClient(status: string) {
     products: [{ id: "product-1", slug: "recorrido", name: "Recorrido", status, deleted_at: null, business_id: "business-1",
       product_type: "experiencia", duration_minutes: 120, direct_sale_enabled: false, metadata }],
   };
+  for (const [table, rows] of Object.entries(additional)) tables[table] = [...(tables[table] ?? []), ...rows];
   const from = (table: string) => {
     let rows = [...(tables[table] ?? [])];
     const chain = {
@@ -113,6 +115,18 @@ function catalogClient(status: string) {
 }
 
 describe("Recuperación pública completa del producto", () => {
+  test("una empresa nombrada en otro destino entra sin sustituir el destino abierto", async () => {
+    const { client } = catalogClient("published", {
+      destinations: [{ id: "destination-2", slug: "izamal", name: "Izamal", status: "published", deleted_at: null }],
+      businesses: [{ id: "business-2", slug: "kinich", display_name: "Kinich", status: "published", deleted_at: null,
+        destination_id: "destination-2", source_review_state: "approved", business_categories: { slug: "restaurantes", name: "Restaurantes" } }],
+    });
+    const result = await retrieveConverseCandidates(client, { destinationSlug: "valladolid", searchText: "Quiero ir a Kinich" });
+    expect(result.destination?.slug).toBe("valladolid");
+    const kinich = result.candidates.find((c) => c.entityId === "business-2");
+    expect(kinich?.destinationSlug).toBe("izamal");
+    expect(kinich?.scope).toBe("nearby");
+  });
   test("encuentra el destino de la empresa nombrada sin una página territorial abierta", async () => {
     const { client } = catalogClient("published");
     const result = await retrieveConverseCandidates(client, { destinationSlug: null, searchText: "Quiero visitar Cenote" });
@@ -130,11 +144,31 @@ describe("Recuperación pública completa del producto", () => {
     const product = result.candidates.find((c) => c.entityId === "product-1");
     expect(product?.facts.some((f) => f.text === "Punto de encuentro: Recepción del cenote")).toBe(true);
     expect(product?.unavailable).not.toContain("accesibilidad");
-    expect(queries.filter((q) => q.startsWith("products:")).every((q) => q.includes("metadata"))).toBe(true);
+    const detailReads = queries.filter((q) => q.startsWith("products:") && q.includes("description"));
+    expect(detailReads.length).toBeGreaterThan(0);
+    expect(detailReads.every((q) => q.includes("metadata"))).toBe(true);
   });
   test("los nuevos datos no vuelven recomendable un producto en borrador", async () => {
     const { client } = catalogClient("draft");
     const result = await retrieveConverseCandidates(client, { destinationSlug: "valladolid", searchText: "punto de encuentro" });
     expect(result.candidates.some((c) => c.entityId === "product-1")).toBe(false);
+  });
+});
+
+describe("Identificación territorial por nombre publicado", () => {
+  test("identifica productos distintos entre destinos", () => {
+    expect(namedCatalogDestinationIds("Quiero Recorrido guiado y Cena maya", [
+      { name: "Recorrido guiado", destinationId: "valladolid" },
+      { name: "Cena maya", destinationId: "izamal" },
+    ])).toEqual(["valladolid", "izamal"]);
+  });
+  test("no adivina el destino de un nombre duplicado", () => {
+    expect(namedCatalogDestinationIds("Visitar Aurora", [
+      { name: "Aurora", destinationId: "valladolid" },
+      { name: "Aurora", destinationId: "izamal" },
+    ])).toEqual([]);
+  });
+  test("no confunde parte de una palabra con una empresa", () => {
+    expect(namedCatalogDestinationIds("Copallito", [{ name: "Copalli Café", destinationId: "valladolid" }])).toEqual([]);
   });
 });

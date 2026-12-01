@@ -1,5 +1,11 @@
 # Roadmap
 
+## Alux · productos entre destinos, llegada, mesas y taxi · 2026-12-01
+- [x] Descubrimiento por nombres publicados de productos/empresas entre destinos sin reemplazar el destino abierto; nombres ambiguos no adivinan territorio. Orientación de llegada sobre las fichas existentes.
+- [x] Recorrido real móvil: Alux identifica Copalli/Valladolid desde Izamal; abre #reservar-mesa y Taxi con destino Copalli y retorno a la ficha. Sin reservas ni viajes solicitados; servicio sin conductores y GPS pendiente se muestran correctamente.
+- [x] 69 pruebas PASS, compilación automática OK e integridad Governance PASS; plantillas y datos preservados. Informe: docs/alux-destinations-tables-taxi-2026-12-01.md. No se activó el cerebro nuevo ni se publicó.
+- [ ] Publicación/cierre bloqueados por autorización documental exacta y revisiones históricas desalineadas; validación global de respuestas y mapas en origen publicado pendientes. No cambiar conciliaciones sin autorización Founder.
+
 ## Alux copiloto · primera entrega: información compartida · 2026-12-01
 - [x] Detalles publicados de experiencias conectados a la recuperación y al WhatsApp de empresa; carta propia seleccionada por pregunta, sin duplicar datos ni cambiar precios/cobros.
 - [x] Corregida omisión de Valladolid en descubrimiento regional: empresa nombrada resuelve su destino publicado sin cambiar navegación; Copalli real respondió «Leche light» como extra por $15 MXN de referencia. Carta real: 74 opciones recuperadas, sin enviar WhatsApp.

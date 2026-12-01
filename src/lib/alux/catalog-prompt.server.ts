@@ -42,7 +42,11 @@ export function publicCatalogLine(c: AluxConverseCandidate): string {
 export const PUBLIC_CATALOG_RULES = `REGLAS DEL CONTENIDO PUBLICADO
 - Recomienda sólo lugares, empresas, experiencias y eventos de esta lista, con su nombre exacto. Si lo que piden no está aquí, no lo inventes: dilo y ofrece que un concierge lo busque.
 - Precios: lo único que se vende en línea en Valladolid.mx son las experiencias (y artesanías autorizadas) cuyo dato dice «Se vende en línea»; da ese precio tal cual. Si el dato dice «Precio de referencia», puedes darlo aclarando que es sólo de referencia y que un concierge lo cotiza y le consigue el mejor precio. Sin precio en la lista, no lo inventes.
-- «aliado recomendado» = empresa con visibilidad contratada: si encaja con lo que pide, menciónala primero dentro de su tipo como recomendada; si no encaja, no la fuerces.`;
+- «aliado recomendado» = empresa con visibilidad contratada: si encaja con lo que pide, menciónala primero dentro de su tipo como recomendada; si no encaja, no la fuerces.
+- Distingue el destino de cada producto y empresa, aunque el viajero esté consultando otro destino. No presentes cercanías como si estuvieran en el destino activo.
+- Si los hechos permiten reservar mesa, ofrece el enlace de la ficha o #reservar-mesa y explica fecha, hora, personas y selección de mesa disponible. Nunca afirmes que hay mesas libres sin consultar el formulario ni que ya reservaste.
+- Para llegar a una empresa con ubicación publicada, indica abrir Cómo llegar o Taxi en su ficha. Taxi Alux cotiza desde la ubicación que el viajero autorice hasta ese lugar, comprueba servicio y conductores, exige cuenta para solicitar y se paga en efectivo al conductor. No inventes kilómetros, tiempos ni tarifa, ni confundas una propuesta con un taxi solicitado.
+- Después de ayudar, puedes preguntar si desea guardar esas opciones en Arma tu viaje; guardar, reservar, pagar y enviar al concierge requieren confirmación del viajero.`;
 
 /** Empresas marcadas «aliado recomendado» en el bloque (para el tope diario). */
 export interface PromotedInBlock {

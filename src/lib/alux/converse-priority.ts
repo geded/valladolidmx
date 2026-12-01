@@ -117,6 +117,29 @@ export function replyMentions(reply: string, title: string): boolean {
   return name.length >= 3 && normalizeText(reply).includes(name);
 }
 
+/** Exact meaningful name words, never substring matches or generic category names. */
+export function namedCatalogDestinationIds(
+  question: string,
+  rows: readonly { name: string; destinationId: string }[],
+): string[] {
+  const generic = new Set(["hotel", "hoteles", "restaurante", "restaurant", "cafe", "cafeteria", "casa", "el", "la", "de", "del", "y"]);
+  const words = new Set(normalizeText(question).split(/[\s-]+/));
+  const matches = rows.filter((row) => {
+    const nameWords = normalizeText(row.name).split(/[\s-]+/)
+      .filter((word) => word.length >= 3 && !generic.has(word));
+    return nameWords.length > 0 && nameWords.every((word) => words.has(word));
+  });
+  // A duplicate name in different territories needs clarification, not a guess.
+  const byName = new Map<string, Set<string>>();
+  for (const row of matches) {
+    const key = normalizeText(row.name);
+    const ids = byName.get(key) ?? new Set<string>();
+    ids.add(row.destinationId);
+    byName.set(key, ids);
+  }
+  return [...new Set([...byName.values()].flatMap((ids) => ids.size === 1 ? [...ids] : []))];
+}
+
 export interface PrioritizeOptions<T> {
   readonly limit: number;
   readonly terms: readonly string[];

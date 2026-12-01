@@ -52,6 +52,7 @@ import {
   aluxCanPromote,
   aluxWeightFromLevers,
   extractSearchTerms,
+  namedCatalogDestinationIds,
   prioritizeRows,
   productOfferFacts,
 } from "./converse-priority";
@@ -560,6 +561,10 @@ async function loadBusinessesFor(
     const family = familyFromCategory(r.categorySlug);
     const facts: AluxConverseFact[] = [];
     const unavailable: AluxUnavailableFactKind[] = [];
+    if (tableBooking && wantsTable)
+      facts.push(fact("Se puede reservar mesa desde esta ficha: elige fecha, hora y personas; el plano consulta mesas libres para ese horario. La reserva sólo queda confirmada al completar el formulario", 400));
+    if (coordsBy.has(r.id) && /\b(taxi|llegar|llego|transporte|ruta|directions)\b/.test(normalizeText(priority.question)))
+      facts.push(fact("Para llegar, abre Cómo llegar o Taxi en la ficha: Taxi Alux usa tu ubicación autorizada como salida y este lugar como destino; cotización y conductores se comprueban allí, requiere cuenta para solicitar y se paga en efectivo al conductor", 400));
     if (r.categoryName) facts.push(fact(`Categoría: ${r.categoryName}`));
     /* La carta va al frente: es lo que responde «¿dónde hay…?». */
     const menuFacts = menuFactsFor(menus.get(r.id) ?? [], priority.terms);
@@ -567,7 +572,7 @@ async function loadBusinessesFor(
     const open = openStateFrom(hoursBy.get(r.id));
     if (open.label) facts.push(fact(open.label));
     else unavailable.push("horario");
-    if (tableBooking)
+    if (tableBooking && !wantsTable)
       facts.push(
         fact("Se puede reservar mesa en línea, sin costo, desde su ficha (fecha, hora y personas)"),
       );
@@ -1127,12 +1132,12 @@ export async function retrieveConverseCandidates(
   };
   // Una empresa mencionada fuera de su página no debe perderse por la muestra regional.
   // Sólo resolvemos un territorio si el nombre publicado lo identifica sin ambigüedad.
-  let namedDestinationId: string | null = null;
-  if (!input.destinationSlug && !input.selectedRefs && searchTerms.length) {
+  let namedDestinationIds: string[] = [];
+  if (!input.selectedRefs && searchTerms.length) {
     const terms = searchTerms.map((t) => t.replace(/[^a-z0-9]/g, "")).filter(Boolean);
     const nameFilter = terms.map((t) => `display_name.ilike.%${t}%`).join(",");
     if (nameFilter) {
-      const { data } = await sb
+      const [{ data }, { data: products }] = await Promise.all([sb
         .from("businesses")
         .select("id, display_name, destination_id")
         .eq("status", "published")
@@ -1140,40 +1145,29 @@ export async function retrieveConverseCandidates(
         .eq(...PUBLIC_BUSINESS_ELIGIBILITY_EQ)
         .or(nameFilter)
         .order("display_name")
-        .limit(120);
-      const generic = new Set([
-        "hotel",
-        "hoteles",
-        "restaurante",
-        "restaurant",
-        "cafe",
-        "cafeteria",
-        "casa",
-        "el",
-        "la",
-        "de",
-        "del",
-        "y",
-      ]);
-      const normalizedQuestion = normalizeText(input.searchText ?? "");
-      const ids = new Set(
-        ((data ?? []) as Array<Record<string, unknown>>).flatMap((row) => {
-          const words = normalizeText(String(row["display_name"] ?? ""))
-            .split(/\s+/)
-            .filter((w) => w.length >= 3 && !generic.has(w));
-          return words.length &&
-            words.every((w) => normalizedQuestion.includes(w)) &&
-            typeof row["destination_id"] === "string"
-            ? [row["destination_id"]]
-            : [];
-        }),
-      );
-      if (ids.size === 1) namedDestinationId = [...ids][0] ?? null;
+        .limit(120), sb.from("products")
+        .select("name, businesses!inner(destination_id)")
+        .eq("status", "published").is("deleted_at", null)
+        .eq("businesses.status", "published").is("businesses.deleted_at", null)
+        .eq(`businesses.${PUBLIC_BUSINESS_ELIGIBILITY_EQ[0]}`, PUBLIC_BUSINESS_ELIGIBILITY_EQ[1])
+        .or(terms.map((t) => `name.ilike.%${t}%`).join(","))
+        .order("name").limit(120)]);
+      const namedRows = ((data ?? []) as Array<Record<string, unknown>>).flatMap((row) =>
+        typeof row["destination_id"] === "string"
+          ? [{ name: String(row["display_name"] ?? ""), destinationId: row["destination_id"] }]
+          : []);
+      for (const row of (products ?? []) as Array<Record<string, unknown>>) {
+        const joined = row["businesses"];
+        const owner = (Array.isArray(joined) ? joined[0] : joined) as { destination_id?: unknown } | null;
+        if (typeof row["name"] === "string" && typeof owner?.destination_id === "string")
+          namedRows.push({ name: row["name"], destinationId: owner.destination_id });
+      }
+      namedDestinationIds = namedCatalogDestinationIds(input.searchText ?? "", namedRows);
     }
   }
   const destination =
     (input.destinationSlug ? bySlug.get(input.destinationSlug) : undefined) ??
-    knownDestinations.find((d) => d.id === namedDestinationId) ??
+    (namedDestinationIds.length === 1 ? knownDestinations.find((d) => d.id === namedDestinationIds[0]) : undefined) ??
     knownDestinations.find((d) => selectedDestinationIds.has(d.id)) ??
     null;
   const familiesLoaded = new Set<string>();
@@ -1188,7 +1182,8 @@ export async function retrieveConverseCandidates(
       .filter((candidate) => selectedDestinationIds.has(candidate.id))
       .map((candidate) => candidate.slug);
     const requestedExtraSlugs = Array.from(
-      new Set([...(input.extraDestinationSlugs ?? []), ...selectedDestinationSlugs]),
+      new Set([...(input.extraDestinationSlugs ?? []), ...selectedDestinationSlugs,
+        ...knownDestinations.filter((d) => namedDestinationIds.includes(d.id)).map((d) => d.slug)]),
     );
     const filteredExtraSlugs = requestedExtraSlugs.filter((slug) => slug !== destination.slug);
     const maxExtras = input.selectedRoute
@@ -1267,7 +1262,7 @@ export async function retrieveConverseCandidates(
   // Muestra acotada por destino (empresas + catálogo) para poder proponer
   // un plan concreto desde la Home sin exceder el presupuesto de tokens.
   const sample = [...knownDestinations]
-    .sort((a, b) => Number(b.slug === "valladolid") - Number(a.slug === "valladolid"))
+    .sort((a, b) => Number(namedDestinationIds.includes(b.id)) - Number(namedDestinationIds.includes(a.id)) || Number(b.slug === "valladolid") - Number(a.slug === "valladolid"))
     .slice(0, 7);
   const [destCandidates, routes, ...bundles] = await Promise.all([
     loadDestinationCandidates(sb, knownDestinations),
