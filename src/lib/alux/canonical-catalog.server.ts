@@ -51,6 +51,7 @@ import { buildCanonicalEntityUrl } from "@/lib/experience-builder/canonical-enti
 import { isValidPoint, type AccreditedCoords, type CoordsSource } from "@/lib/alux/proximity";
 import { prioritizeRows, productSellsOnline } from "@/lib/alux/converse-priority";
 import { fetchPublicOnlineSales } from "@/lib/commerce/online-sales-public.server";
+import { experienceDetailsFacts } from "@/lib/experiences/experience-details";
 import {
   nextEventOccurrence,
   normalizeExceptionDates,
@@ -333,7 +334,7 @@ export async function loadAluxCanonicalCandidates(
         let query = sb
           .from("products")
           .select(
-            "id, slug, name, tagline, description, product_type, business_id, status, deleted_at, direct_sale_enabled, direct_sale_price_amount, visibility_level",
+            "id, slug, name, tagline, description, metadata, product_type, business_id, status, deleted_at, direct_sale_enabled, direct_sale_price_amount, visibility_level",
           )
           .in("business_id", ids)
           .eq("status", "published")
@@ -372,14 +373,22 @@ export async function loadAluxCanonicalCandidates(
           idOf: (row) => String(row.id),
           nameOf: (row) => clean(row.name),
           textOf: (row) =>
-            [clean(row.name), clean(row.tagline), clean(row.description), clean(row.product_type)].join(
-              " ",
-            ),
+            [
+              clean(row.name),
+              clean(row.tagline),
+              clean(row.description),
+              clean(row.product_type),
+              ...experienceDetailsFacts(row.metadata, (input.searchTerms ?? []).join(" ")),
+            ].join(" "),
           weightOf: (row) => weights?.get(clean(row.business_id)) ?? 0,
           bonusOf: (row) =>
             (productSellsOnline(row) ? 40 : 0) +
             (row.product_type === "experiencia" ? 20 : 0) +
-            (row.visibility_level === "premium" ? 10 : row.visibility_level === "destacado" ? 6 : 0),
+            (row.visibility_level === "premium"
+              ? 10
+              : row.visibility_level === "destacado"
+                ? 6
+                : 0),
         })
       : selected
         ? loadedRows

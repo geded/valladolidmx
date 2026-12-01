@@ -9,6 +9,7 @@
 import { resolveCanonicalPath } from "@/lib/navigation";
 import { PUBLIC_BUSINESS_ELIGIBILITY_EQ } from "@/lib/omxds/public-eligibility";
 import { DEFAULT_PUBLIC_DOMAIN } from "@/config/site";
+import { MENU_MAX_ITEMS, normalizeMenuItems } from "@/lib/menu/menu-model";
 import type {
   BusinessFaqFact,
   BusinessHourFact,
@@ -41,7 +42,7 @@ export async function loadBusinessWhatsAppContext(
   if (!b) return null;
   const biz = b as unknown as Row;
 
-  const [dest, products, hours, locations, faqs] = await Promise.all([
+  const [dest, products, hours, locations, faqs, menu] = await Promise.all([
     biz["destination_id"]
       ? admin
           .from("destinations")
@@ -52,7 +53,7 @@ export async function loadBusinessWhatsAppContext(
     admin
       .from("products")
       .select(
-        "name, product_type, tagline, description, price_amount, price_currency, duration_minutes, direct_sale_enabled, direct_sale_price_amount, direct_sale_currency",
+        "name, product_type, tagline, description, metadata, price_amount, price_currency, duration_minutes, direct_sale_enabled, direct_sale_price_amount, direct_sale_currency",
       )
       .eq("business_id", businessId)
       .eq("status", "published")
@@ -80,7 +81,17 @@ export async function loadBusinessWhatsAppContext(
       .is("deleted_at", null)
       .order("position")
       .limit(40),
+    admin
+      .from("business_menu_items")
+      .select("id, section, name, description, price_amount, price_currency, tags")
+      .eq("business_id", businessId)
+      .eq("is_available", true)
+      .order("section_order")
+      .order("sort_order")
+      .order("id")
+      .limit(MENU_MAX_ITEMS),
   ]);
+  if (menu.error) throw new Error(`business_menu_read_failed: ${menu.error.message}`);
 
   const d = (dest.data ?? null) as Row | null;
   const cat = (biz["primary_category"] ?? null) as Row | null;
@@ -119,6 +130,17 @@ export async function loadBusinessWhatsAppContext(
         ? `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`
         : null,
     publicUrl,
+    menu: normalizeMenuItems(
+      ((menu.data ?? []) as Row[]).map((m) => ({
+        id: m["id"],
+        section: m["section"],
+        name: m["name"],
+        description: m["description"],
+        priceAmount: m["price_amount"],
+        priceCurrency: m["price_currency"],
+        tags: m["tags"],
+      })),
+    ),
     products: ((products.data ?? []) as Row[]).flatMap((p): BusinessProductFact[] => {
       const name = str(p["name"]);
       if (!name) return [];
@@ -128,6 +150,7 @@ export async function loadBusinessWhatsAppContext(
           type: str(p["product_type"]),
           tagline: str(p["tagline"]),
           description: str(p["description"]),
+          experienceMetadata: p["metadata"],
           priceAmount: num(p["price_amount"]),
           priceCurrency: str(p["price_currency"]),
           directSaleCents:

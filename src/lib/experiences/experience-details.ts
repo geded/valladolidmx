@@ -78,6 +78,84 @@ export function readExperienceDetails(metadata: unknown): ExperienceDetails {
 
 export const FITNESS_LABELS = { baja: "Baja", media: "Moderada", alta: "Alta" } as const;
 
+/** Datos editoriales para Alux; prioriza el tema preguntado sin crear otra fuente. */
+export function experienceDetailsFacts(metadata: unknown, question = ""): string[] {
+  const d = readExperienceDetails(metadata);
+  const q = question
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  const groups: Array<{ match: RegExp; lines: string[] }> = [
+    {
+      match: /exclu|no inclu|not includ/,
+      lines: d.excludes.map((v) => `No incluye (detalle): ${v}`),
+    },
+    {
+      match: /inclu|include/,
+      lines: d.includes.map((v) => `Incluye (detalle): ${v}`),
+    },
+    {
+      match: /itiner|ruta|recorr|paso|route|schedule/,
+      lines: d.itinerary.map(
+        (s) =>
+          `Paso: ${s.title}${s.time ? ` · ${s.time}` : ""}${s.minutes !== null ? ` · ${s.minutes} min` : ""}${s.detail ? ` · ${s.detail}` : ""}`,
+      ),
+    },
+    {
+      match: /encuent|meeting|lleg|salida|pickup|termin|end point/,
+      lines: [
+        d.meeting_point ? `Punto de encuentro: ${d.meeting_point}` : "",
+        d.meeting_instructions ? `Cómo llegar al encuentro: ${d.meeting_instructions}` : "",
+        d.end_point ? `Punto final: ${d.end_point}` : "",
+      ],
+    },
+    {
+      match: /idiom|lengua|language|english|ingles|frances/,
+      lines: d.languages.map((v) => `Idioma del guía: ${v}`),
+    },
+    {
+      match: /acces|silla|wheelchair|movilidad/,
+      lines: d.accessibility.map((v) => `Accesibilidad: ${v}`),
+    },
+    {
+      match: /edad|nino|infant|child|age|requis|esfuerzo|fitness/,
+      lines: [
+        d.min_age !== null ? `Edad mínima: ${d.min_age} años` : "",
+        d.fitness_level ? `Esfuerzo físico: ${FITNESS_LABELS[d.fitness_level]}` : "",
+        ...d.requirements.map((v) => `Requisito: ${v}`),
+      ],
+    },
+    { match: /llevar|ropa|vest|bring|wear/, lines: d.what_to_bring.map((v) => `Qué llevar: ${v}`) },
+    {
+      match: /cancel|reemb|refund/,
+      lines: [
+        d.non_refundable
+          ? "No admite cancelaciones ni reembolsos una vez pagada"
+          : (cancellationBadge(d.free_cancellation_hours) ?? ""),
+      ],
+    },
+    { match: /confirma|confirmation/, lines: [confirmationLabel(d.confirmation) ?? ""] },
+    { match: /destaca|especial|highlight/, lines: d.highlights.map((v) => `Destacado: ${v}`) },
+  ];
+  const faqTerms = q.split(/\W+/).filter((v) => v.length > 3);
+  const faqs = d.faqs
+    .filter((f) => {
+      const text = f.question
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+      return faqTerms.some((t) => text.includes(t));
+    })
+    .map((f) => `Pregunta frecuente: ${f.question} · Respuesta: ${f.answer}`);
+  const matched = groups.filter((g) => g.match.test(q));
+  const rest = groups.filter((g) => !g.match.test(q));
+  // Los detalles son fragmentos citables, no una promesa de lista exhaustiva.
+  return [...faqs, ...matched.flatMap((g) => g.lines), ...rest.flatMap((g) => g.lines)]
+    .filter(Boolean)
+    .map((s) => s.replace(/\s+/g, " ").trim().slice(0, 600))
+    .slice(0, 4);
+}
+
 export function cancellationBadge(hours: number | null): string | null {
   if (hours == null) return null;
   if (hours === 0) return "Cancelación gratuita hasta el inicio";
@@ -102,7 +180,8 @@ export function detailsGaps(d: ExperienceDetails, photoCount: number): string[] 
   if (!d.itinerary.length) gaps.push("Describe el itinerario paso a paso");
   if (!d.meeting_point) gaps.push("Define el punto de encuentro");
   if (!d.languages.length) gaps.push("Indica los idiomas del guía");
-  if (d.free_cancellation_hours == null && !d.non_refundable) gaps.push("Define la cancelación gratuita");
+  if (d.free_cancellation_hours == null && !d.non_refundable)
+    gaps.push("Define la cancelación gratuita");
   if (!d.confirmation) gaps.push("Indica cómo se confirma la reserva");
   if (photoCount < 5) gaps.push("Sube al menos 5 fotos aprobadas");
   return gaps;

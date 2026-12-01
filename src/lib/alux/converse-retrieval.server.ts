@@ -23,6 +23,10 @@ import { buildCanonicalEntityUrl } from "@/lib/experience-builder/canonical-enti
 import { PUBLIC_BUSINESS_ELIGIBILITY_EQ } from "@/lib/omxds/public-eligibility";
 import { computeOpenNow } from "@/lib/business/open-now";
 import {
+  experienceDetailsFacts,
+  readExperienceDetails,
+} from "@/lib/experiences/experience-details";
+import {
   menuFactsFor,
   menuSearchText,
   normalizeMenuItems,
@@ -91,6 +95,7 @@ export interface ConverseRetrievalInput {
 /** Prioridad compartida por todas las cargas de una misma pregunta. */
 interface RetrievalPriority {
   readonly terms: readonly string[];
+  readonly question: string;
   /** businessId → alux_weight del plan de visibilidad vigente (orden de lectura). */
   readonly weights: ReadonlyMap<string, number>;
   /**
@@ -100,7 +105,12 @@ interface RetrievalPriority {
   readonly promoted: ReadonlySet<string>;
 }
 
-const NO_PRIORITY: RetrievalPriority = { terms: [], weights: new Map(), promoted: new Set() };
+const NO_PRIORITY: RetrievalPriority = {
+  terms: [],
+  question: "",
+  weights: new Map(),
+  promoted: new Set(),
+};
 
 /** Tope de empresas leídas por destino antes de elegir (no es el tope del modelo). */
 const BUSINESS_SCAN_LIMIT = 500;
@@ -155,9 +165,12 @@ async function loadQualityScores(
   const out = new Map<string, number>();
   if (ids.length === 0) return out;
   try {
-    const { data, error } = await sb.rpc("business_profile_signals" as never, {
-      _business_ids: ids.slice(0, 1000),
-    } as never);
+    const { data, error } = await sb.rpc(
+      "business_profile_signals" as never,
+      {
+        _business_ids: ids.slice(0, 1000),
+      } as never,
+    );
     if (error || !Array.isArray(data)) return out;
     for (const row of data as BusinessProfileSignals[]) {
       if (typeof row?.business_id === "string") out.set(row.business_id, aluxQualityScore(row));
@@ -219,9 +232,9 @@ async function resolveSelectedDestinationIds(
 /* ─────────────────────────── helpers ─────────────────────────── */
 
 let factCounter = 0;
-function fact(text: string): AluxConverseFact {
+function fact(text: string, maxChars = 140): AluxConverseFact {
   factCounter += 1;
-  return { id: `F${factCounter}`, text: text.replace(/\s+/g, " ").trim().slice(0, 140) };
+  return { id: `F${factCounter}`, text: sanitizeCmsText(text, maxChars) };
 }
 
 function humanize(value: unknown): string {
@@ -555,7 +568,9 @@ async function loadBusinessesFor(
     if (open.label) facts.push(fact(open.label));
     else unavailable.push("horario");
     if (tableBooking)
-      facts.push(fact("Se puede reservar mesa en línea, sin costo, desde su ficha (fecha, hora y personas)"));
+      facts.push(
+        fact("Se puede reservar mesa en línea, sin costo, desde su ficha (fecha, hora y personas)"),
+      );
     const attrs = attributeFacts(r.attrs);
     facts.push(...attrs.facts);
     if (!attrs.hasAccess) unavailable.push("accesibilidad");
@@ -620,7 +635,7 @@ async function enrichCatalog(
       ? sb
           .from("products")
           .select(
-            "id, business_id, product_type, tagline, description, status, deleted_at, price_amount, price_currency, duration_minutes, capacity, conversion_mode, filter_attributes, direct_sale_enabled, direct_sale_price_amount, direct_sale_currency, direct_sale_min_lead_hours, direct_sale_cancellation_policy",
+            "id, business_id, product_type, tagline, description, metadata, status, deleted_at, price_amount, price_currency, duration_minutes, capacity, conversion_mode, filter_attributes, direct_sale_enabled, direct_sale_price_amount, direct_sale_currency, direct_sale_min_lead_hours, direct_sale_cancellation_policy",
           )
           .in("id", productIds)
       : Promise.resolve({ data: [] as unknown[] }),
@@ -658,7 +673,10 @@ async function enrichCatalog(
   const productBy = new Map(
     productRows.map((r) => [
       String(r["id"]),
-      { ...r, online_sales: onlineSales.get(String(r["business_id"] ?? "")) ?? null } as Record<string, unknown>,
+      { ...r, online_sales: onlineSales.get(String(r["business_id"] ?? "")) ?? null } as Record<
+        string,
+        unknown
+      >,
     ]),
   );
   const eventBy = new Map(
@@ -757,6 +775,10 @@ async function enrichCatalog(
         if (priceFact) facts.push(fact(priceFact));
         else unavailable.push("precio");
         if (offer.sellsOnline) tags.push("venta-en-linea");
+        // Los detalles guardados por el editor responden al tema antes de los datos generales.
+        for (const detail of experienceDetailsFacts(p["metadata"], priority.question)) {
+          facts.push(fact(detail, 600));
+        }
         const dur = Number(p["duration_minutes"]);
         if (Number.isFinite(dur) && dur > 0) facts.push(fact(`Duración: ${dur} min`));
         else unavailable.push("duracion");
@@ -768,7 +790,8 @@ async function enrichCatalog(
         const attrs = attributeFacts(p["filter_attributes"]);
         facts.push(...attrs.facts);
         tags.push(...attrs.tags);
-        if (!attrs.hasAccess) unavailable.push("accesibilidad");
+        if (!attrs.hasAccess && readExperienceDetails(p["metadata"]).accessibility.length === 0)
+          unavailable.push("accesibilidad");
       } else unavailable.push("precio", "duracion", "accesibilidad");
       unavailable.push("horario", "disponibilidad");
     } else if (c.entityKind === "event") {
@@ -1098,11 +1121,59 @@ export async function retrieveConverseCandidates(
   );
   const priority: RetrievalPriority = {
     terms: searchTerms,
+    question: input.searchText ?? "",
     weights: paid.weights,
     promoted: paid.promoted,
   };
+  // Una empresa mencionada fuera de su página no debe perderse por la muestra regional.
+  // Sólo resolvemos un territorio si el nombre publicado lo identifica sin ambigüedad.
+  let namedDestinationId: string | null = null;
+  if (!input.destinationSlug && !input.selectedRefs && searchTerms.length) {
+    const terms = searchTerms.map((t) => t.replace(/[^a-z0-9]/g, "")).filter(Boolean);
+    const nameFilter = terms.map((t) => `display_name.ilike.%${t}%`).join(",");
+    if (nameFilter) {
+      const { data } = await sb
+        .from("businesses")
+        .select("id, display_name, destination_id")
+        .eq("status", "published")
+        .is("deleted_at", null)
+        .eq(...PUBLIC_BUSINESS_ELIGIBILITY_EQ)
+        .or(nameFilter)
+        .order("display_name")
+        .limit(120);
+      const generic = new Set([
+        "hotel",
+        "hoteles",
+        "restaurante",
+        "restaurant",
+        "cafe",
+        "cafeteria",
+        "casa",
+        "el",
+        "la",
+        "de",
+        "del",
+        "y",
+      ]);
+      const normalizedQuestion = normalizeText(input.searchText ?? "");
+      const ids = new Set(
+        ((data ?? []) as Array<Record<string, unknown>>).flatMap((row) => {
+          const words = normalizeText(String(row["display_name"] ?? ""))
+            .split(/\s+/)
+            .filter((w) => w.length >= 3 && !generic.has(w));
+          return words.length &&
+            words.every((w) => normalizedQuestion.includes(w)) &&
+            typeof row["destination_id"] === "string"
+            ? [row["destination_id"]]
+            : [];
+        }),
+      );
+      if (ids.size === 1) namedDestinationId = [...ids][0] ?? null;
+    }
+  }
   const destination =
     (input.destinationSlug ? bySlug.get(input.destinationSlug) : undefined) ??
+    knownDestinations.find((d) => d.id === namedDestinationId) ??
     knownDestinations.find((d) => selectedDestinationIds.has(d.id)) ??
     null;
   const familiesLoaded = new Set<string>();
@@ -1195,7 +1266,9 @@ export async function retrieveConverseCandidates(
   }
   // Muestra acotada por destino (empresas + catálogo) para poder proponer
   // un plan concreto desde la Home sin exceder el presupuesto de tokens.
-  const sample = knownDestinations.slice(0, 7);
+  const sample = [...knownDestinations]
+    .sort((a, b) => Number(b.slug === "valladolid") - Number(a.slug === "valladolid"))
+    .slice(0, 7);
   const [destCandidates, routes, ...bundles] = await Promise.all([
     loadDestinationCandidates(sb, knownDestinations),
     loadRoutes(sb, knownDestinations, null, "region", 8),

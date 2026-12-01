@@ -1,5 +1,12 @@
 # Roadmap
 
+## Alux copiloto · primera entrega: información compartida · 2026-12-01
+- [x] Detalles publicados de experiencias conectados a la recuperación y al WhatsApp de empresa; carta propia seleccionada por pregunta, sin duplicar datos ni cambiar precios/cobros.
+- [x] Corregida omisión de Valladolid en descubrimiento regional: empresa nombrada resuelve su destino publicado sin cambiar navegación; Copalli real respondió «Leche light» como extra por $15 MXN de referencia. Carta real: 74 opciones recuperadas, sin enviar WhatsApp.
+- [x] 92 pruebas PASS y lint localizado PASS; catálogo y Copalli en 1440/834/430/390 sin desbordes. Ninguna modificación de plantillas, rutas, CMS, permisos o modelos de venta. Informe: docs/alux-copilot-information-2026-12-01.md.
+- [ ] Cierre de autorización documental bloqueado: manifiestos históricos desalineados, permisos CRM superpuestos y archivos sin autorización exacta; integridad de inventario PASS. No modificar conciliaciones históricas sin autorización Founder ni publicar con este gate pendiente.
+- [ ] Datos de confianza de las cinco experiencias y fichas de entrenamiento de destinos pendientes de contenido autorizado del editor; el nuevo cerebro y sus acciones/etapas comerciales requieren la siguiente historia y validación del Founder. Sin activación ni publicación en esta entrega.
+
 ## Disponibilidad del plano y giro de Actualizar · 2026-12-01
 - [x] Separar historial de ocupación: plano administrativo por horario real persistido; a las 09:00 se ve reservada, a las 10:00 se libera y a las 19:34 está libre. La agenda conserva el historial; el mapa público conserva disponibilidad calculada por servidor.
 - [x] Actualizar de Caja gira como mínimo 600 ms, muestra progreso y hora final; comprobado con PIN y sesión autorizada en Portal Copalli, sin modificar reservas reales.
