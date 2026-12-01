@@ -11,7 +11,12 @@ export interface CashierReservation {
   source: string;
   guest: string;
 }
-export interface CashierTable { id: string; label: string; seats: number; zone: string }
+export interface CashierTable {
+  id: string;
+  label: string;
+  seats: number;
+  zone: string;
+}
 export type CashierTableState =
   | { kind: "ocupada"; reservation: CashierReservation }
   | { kind: "reservada"; reservation: CashierReservation }
@@ -20,7 +25,29 @@ export type CashierTableState =
 /** Ventana en la que una reserva próxima ya aparta la mesa en la caja. */
 export const UPCOMING_MINUTES = 45;
 
-export function cashierTableState(table: CashierTable, list: ReadonlyArray<CashierReservation>, now: Date): CashierTableState {
+/** Keep today's returned reservations visible, even after their scheduled end. */
+export function cashierDayReservations(
+  list: ReadonlyArray<CashierReservation>,
+): CashierReservation[] {
+  return list
+    .filter((r) => ["pendiente", "confirmada", "llego", "sentada"].includes(r.status))
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+}
+
+export function cashierWaitingReservations(
+  list: ReadonlyArray<CashierReservation>,
+  now: Date,
+): CashierReservation[] {
+  return cashierDayReservations(list).filter(
+    (r) => !r.table_id && r.status !== "sentada" && new Date(r.ends_at).getTime() > now.getTime(),
+  );
+}
+
+export function cashierTableState(
+  table: CashierTable,
+  list: ReadonlyArray<CashierReservation>,
+  now: Date,
+): CashierTableState {
   const t = now.getTime();
   const mine = list.filter((r) => r.table_id === table.id);
   const seated = mine.find((r) => r.status === "sentada" && new Date(r.ends_at).getTime() > t);
@@ -36,14 +63,19 @@ export function cashierTableState(table: CashierTable, list: ReadonlyArray<Cashi
 }
 
 /** Mesas del plano; si no hay plano, se numeran desde los grupos «N mesas de M lugares». */
-export function cashierTables(plan: ReadonlyArray<CashierTable>, groups: ReadonlyArray<{ seats: number; count: number }>): CashierTable[] {
-  if (plan.length > 0) return plan.map((p) => ({ id: p.id, label: p.label, seats: p.seats, zone: p.zone }));
+export function cashierTables(
+  plan: ReadonlyArray<CashierTable>,
+  groups: ReadonlyArray<{ seats: number; count: number }>,
+): CashierTable[] {
+  if (plan.length > 0)
+    return plan.map((p) => ({ id: p.id, label: p.label, seats: p.seats, zone: p.zone }));
   const out: CashierTable[] = [];
   let n = 0;
-  for (const g of groups) for (let i = 0; i < Math.min(g.count, 60); i++) {
-    n++;
-    out.push({ id: `m${n}`, label: `Mesa ${n}`, seats: g.seats, zone: "Salón" });
-  }
+  for (const g of groups)
+    for (let i = 0; i < Math.min(g.count, 60); i++) {
+      n++;
+      out.push({ id: `m${n}`, label: `Mesa ${n}`, seats: g.seats, zone: "Salón" });
+    }
   return out;
 }
 

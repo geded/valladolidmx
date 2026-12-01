@@ -1,5 +1,10 @@
 # Roadmap
 
+## Caja: reserva de hoy y actualización · 2026-12-01
+- [x] Reproducción con PIN en /caja/copalli-cafe: Actualizar devuelve 200 y la reserva confirmada MESA-7107D1; la pantalla la ocultaba porque terminó a las 10:00 del 30 de noviembre, hora de Mérida.
+- [x] Reserva conservada en la agenda de hoy sin bloquear la mesa después de su horario; progreso, última actualización y errores visibles. PIN y reserva real leídos en /caja/copalli-cafe; Actualizar 200, fallo simulado conserva información, nueve pruebas y lint PASS, compilación automática OK, integridad Governance PASS. Plano preservado en 1440/834/430/390, sin desbordes ni cambios de datos. La mesa m15 conserva su etiqueta CMS actual «Mesa 1»; no se renumeró.
+- [ ] Publicación e iPhone físico pendientes del Founder; cobertura global mantiene dos rutas previas ajenas al cambio sin inventario (signed.$ y taxi_.seguimiento.$token), no modificadas.
+
 ## Avisos de reservaciones de mesas · 2026-12-01
 - [x] Confirmación y cambios por correo administrado, recibos UNC y avisos internos/push al viajero con cuenta y equipo autorizado; WhatsApp existente con aceptación explícita, sin afirmar recepción.
 - [x] Reglas de recordatorios por reserva: viajero 24 h y 2 h, empresa 30 min; atención administrativa tras 15 min pendiente y fallos de envío. Cancelación/reprogramación, claves idempotentes y límites de reintento.
