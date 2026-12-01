@@ -4,7 +4,8 @@
 - [x] Separar historial de ocupación: plano administrativo por horario real persistido; a las 09:00 se ve reservada, a las 10:00 se libera y a las 19:34 está libre. La agenda conserva el historial; el mapa público conserva disponibilidad calculada por servidor.
 - [x] Actualizar de Caja gira como mínimo 600 ms, muestra progreso y hora final; comprobado con PIN y sesión autorizada en Portal Copalli, sin modificar reservas reales.
 - [x] 30 pruebas PASS; compilación automática OK, lint funcional sin errores (dos advertencias previas; formato histórico no reformateado), integridad Governance PASS, planos y ficha pública en 1440/834/430/390 sin desbordes. Público: 16 mesas libres mañana, sin crear reserva ni retención.
-- [ ] Publicación autorizada en curso; iPhone físico requiere dispositivo. Detalle: docs/table-map-availability-2026-12-01.md.
+- [x] Publicación solicitada para https://www.quehacerenvalladolid.com; despliegue programado, aún no certificado en producción. Detalle: docs/table-map-availability-2026-12-01.md.
+- [ ] Validación física en iPhone pendiente de dispositivo; no requiere desinstalar para probar la nueva versión tras completarse la publicación.
 
 ## Caja: reserva de hoy y actualización · 2026-12-01
 - [x] Reproducción con PIN en /caja/copalli-cafe: Actualizar devuelve 200 y la reserva confirmada MESA-7107D1; la pantalla la ocultaba porque terminó a las 10:00 del 30 de noviembre, hora de Mérida.
