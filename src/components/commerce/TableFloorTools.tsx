@@ -15,7 +15,7 @@ import {
   addWaitlist, assignReservationTable, getGuestProfile, getTableFloor, getTableReport,
   saveGuestNote, saveTableFloor, setWaitlistStatus,
 } from "@/lib/commerce/table-floor.functions";
-import { AREA_MAX, AREA_MIN, CELLS_PER_M, cellsToM, TABLE_H_MAX, TABLE_W_MAX, FLOOR_COLS, FLOOR_ROWS, GUEST_TAGS, TABLE_FEATURES, TABLE_KINDS, ZONE_SUGGESTIONS, floorFromGroups, floorZones, tableFootprint, tableKind, zoneSize, type FloorTable, type TableKind } from "@/lib/commerce/table-floor";
+import { AREA_MAX, AREA_MIN, CELLS_PER_M, cellsToM, TABLE_H_MAX, TABLE_W_MAX, FLOOR_COLS, FLOOR_ROWS, GUEST_TAGS, TABLE_FEATURES, TABLE_KINDS, ZONE_SUGGESTIONS, floorFromGroups, floorZones, floorReservationsDuring, tableFootprint, tableKind, zoneSize, type FloorTable, type TableKind } from "@/lib/commerce/table-floor";
 
 /** Forma visual de cada tipo de mesa en el plano. */
 export function tableShapeClass(t: Pick<FloorTable, "kind" | "round">): string {
@@ -48,6 +48,13 @@ export function FloorPlanView({ businessId, date, reservations, canManage }: {
   const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
+  const [now, setNow] = useState(() => new Date());
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 15_000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => { setPicked(null); setTime(""); }, [date]);
   const assignFn = useServerFn(assignReservationTable);
   const assign = useMutation({
     mutationFn: (v: { id: string; tableId: string | null }) => assignFn({ data: v }),
@@ -58,18 +65,28 @@ export function FloorPlanView({ businessId, date, reservations, canManage }: {
   const plan = q.data.plan.length ? q.data.plan : floorFromGroups(q.data.groups);
   if (editing) return <FloorEditor businessId={businessId} initial={plan} onClose={() => { setEditing(false); void qc.invalidateQueries({ queryKey: floorKey(businessId, date) }); }} />;
 
-  const active = reservations.filter((r) => occupiesTable(r.status));
+  const clock = new Intl.DateTimeFormat("es-MX", { timeZone: "America/Merida", hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
+  const at = new Date(`${date}T${time || clock}:00-06:00`);
+  const active = reservations.filter((r) => occupiesTable(r.status) && new Date(r.ends_at).getTime() > now.getTime());
+  const pickedRow = active.find((r) => r.id === picked);
+  const windowStart = pickedRow ? new Date(pickedRow.starts_at) : at;
+  const windowEnd = pickedRow ? new Date(pickedRow.ends_at) : new Date(at.getTime() + 1);
+  const visible = floorReservationsDuring(reservations, windowStart, windowEnd);
   const byTable = new Map<string, TableReservationRow[]>();
-  for (const r of active) {
+  for (const r of visible) {
     const t = q.data.assigned[r.id];
     if (t) byTable.set(t, [...(byTable.get(t) ?? []), r]);
   }
   const unassigned = active.filter((r) => !q.data.assigned[r.id]);
-  const pickedRow = active.find((r) => r.id === picked);
 
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="flex items-center gap-2 text-sm">
+          Hora del plano
+          <Input type="time" aria-label="Hora del plano" value={pickedRow ? new Intl.DateTimeFormat("es-MX", { timeZone: "America/Merida", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(pickedRow.starts_at)) : time || clock}
+            onChange={(e) => { setTime(e.target.value); setPicked(null); }} className="w-32" />
+        </label>
         <p className="text-sm text-muted-foreground">
           {pickedRow ? `Toca la mesa para ${pickedRow.guest_name} (${pickedRow.party_size} pers.)` : "Toca una reservación y luego su mesa."}
         </p>
@@ -83,13 +100,14 @@ export function FloorPlanView({ businessId, date, reservations, canManage }: {
       <FloorGrid plan={plan} render={(t) => {
         const rows = byTable.get(t.id) ?? [];
         const seated = rows.some((r) => r.status === "sentada" || r.status === "llego");
+        const first = rows[0];
         const tone = seated ? "bg-primary text-primary-foreground" : rows.length ? "bg-warning/30" : "bg-card";
         return (
-          <button type="button" disabled={!pickedRow || assign.isPending}
+          <button type="button" aria-label={`${t.label}: ${seated ? "Ocupada" : first ? "Reservada" : "Libre"}`} disabled={!pickedRow || assign.isPending}
             onClick={() => pickedRow && assign.mutate({ id: pickedRow.id, tableId: t.id })}
             className={`flex h-full w-full flex-col items-center justify-center border border-border text-[11px] leading-tight shadow-soft ${tableShapeClass(t)} ${tone} ${pickedRow && pickedRow.party_size > t.seats ? "opacity-50" : ""}`}>
             <span className="font-semibold">{featureMark(t)}{t.label}</span>
-            <span>{rows.length ? `${formatTableTime(rows[0]!.starts_at)} · ${rows[0]!.guest_name.split(" ")[0]}` : `${t.seats} lug.`}</span>
+            <span>{first ? `${formatTableTime(first.starts_at)} · ${first.guest_name.split(" ")[0]}` : `${t.seats} lug.`}</span>
           </button>
         );
       }} />

@@ -134,6 +134,7 @@ function BoardView({ token, onExit }: { token: string; onExit: () => void }) {
   const [now, setNow] = useState(() => new Date());
   const [picked, setPicked] = useState<CashierTable | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   useEffect(() => {
     const i = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(i);
@@ -167,6 +168,16 @@ function BoardView({ token, onExit }: { token: string; onExit: () => void }) {
     if (error) setErr(errorText(error.message));
     setPicked(null);
     await qc.invalidateQueries({ queryKey: ["caja", token] });
+  };
+
+  const refresh = async () => {
+    setRefreshing(true);
+    setNow(new Date());
+    try {
+      await Promise.all([q.refetch(), new Promise<void>((resolve) => setTimeout(resolve, 600))]);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   if (!q.data && q.error)
@@ -205,10 +216,13 @@ function BoardView({ token, onExit }: { token: string; onExit: () => void }) {
             size="icon"
             variant="outline"
             aria-label="Actualizar"
-            disabled={q.isFetching}
-            onClick={() => void q.refetch()}
+            aria-busy={q.isFetching || refreshing}
+            disabled={q.isFetching || refreshing}
+            onClick={() => void refresh()}
           >
-            <RefreshCw className={`h-4 w-4 ${q.isFetching ? "motion-safe:animate-spin" : ""}`} />
+            <RefreshCw
+              className={`h-4 w-4 ${q.isFetching || refreshing ? "motion-safe:animate-spin" : ""}`}
+            />
           </Button>
           <Button size="icon" variant="outline" aria-label="Salir" onClick={onExit}>
             <LogOut className="h-4 w-4" />
@@ -216,7 +230,7 @@ function BoardView({ token, onExit }: { token: string; onExit: () => void }) {
         </div>
       </header>
       <p role="status" className="text-xs text-muted-foreground">
-        {q.isFetching
+        {q.isFetching || refreshing
           ? "Actualizando reservaciones…"
           : q.error
             ? "No se pudo actualizar; se conserva la última información."

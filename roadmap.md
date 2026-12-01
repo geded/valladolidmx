@@ -1,5 +1,11 @@
 # Roadmap
 
+## Disponibilidad del plano y giro de Actualizar · 2026-12-01
+- [x] Separar historial de ocupación: plano administrativo por horario real persistido; a las 09:00 se ve reservada, a las 10:00 se libera y a las 19:34 está libre. La agenda conserva el historial; el mapa público conserva disponibilidad calculada por servidor.
+- [x] Actualizar de Caja gira como mínimo 600 ms, muestra progreso y hora final; comprobado con PIN y sesión autorizada en Portal Copalli, sin modificar reservas reales.
+- [x] 30 pruebas PASS; compilación automática OK, lint funcional sin errores (dos advertencias previas; formato histórico no reformateado), integridad Governance PASS, planos y ficha pública en 1440/834/430/390 sin desbordes. Público: 16 mesas libres mañana, sin crear reserva ni retención.
+- [ ] Publicación autorizada en curso; iPhone físico requiere dispositivo. Detalle: docs/table-map-availability-2026-12-01.md.
+
 ## Caja: reserva de hoy y actualización · 2026-12-01
 - [x] Reproducción con PIN en /caja/copalli-cafe: Actualizar devuelve 200 y la reserva confirmada MESA-7107D1; la pantalla la ocultaba porque terminó a las 10:00 del 30 de noviembre, hora de Mérida.
 - [x] Reserva conservada en la agenda de hoy sin bloquear la mesa después de su horario; progreso, última actualización y errores visibles. PIN y reserva real leídos en /caja/copalli-cafe; Actualizar 200, fallo simulado conserva información, nueve pruebas y lint PASS, compilación automática OK, integridad Governance PASS. Plano preservado en 1440/834/430/390, sin desbordes ni cambios de datos. La mesa m15 conserva su etiqueta CMS actual «Mesa 1»; no se renumeró.

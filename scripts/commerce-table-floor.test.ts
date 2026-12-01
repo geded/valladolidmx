@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { buildTableReport, clampFloor, floorFromGroups, groupsFromFloor, guestSummary, phoneKey } from "../src/lib/commerce/table-floor";
+import { buildTableReport, clampFloor, floorFromGroups, groupsFromFloor, floorReservationsDuring, guestSummary, phoneKey } from "../src/lib/commerce/table-floor";
 
 describe("Reservar mesa · Etapa 2", () => {
+  const reservation = { status: "confirmada", starts_at: "2026-11-30T14:30:00Z", ends_at: "2026-11-30T16:00:00Z" };
+  it("la reserva que terminó a las 10 no ocupa el plano a las 19:34", () => {
+    expect(floorReservationsDuring([reservation], new Date("2026-12-01T01:34:00Z"), new Date("2026-12-01T01:35:00Z"))).toEqual([]);
+  });
+  it("muestra la reserva solamente en su horario, y libera justo al terminar", () => {
+    expect(floorReservationsDuring([reservation], new Date("2026-11-30T15:00:00Z"), new Date("2026-11-30T15:01:00Z"))).toEqual([reservation]);
+    expect(floorReservationsDuring([reservation], new Date(reservation.ends_at), new Date("2026-11-30T17:00:00Z"))).toEqual([]);
+  });
+  it("una reserva de más tarde no ocupa la mesa en el horario elegido", () => {
+    expect(floorReservationsDuring([reservation], new Date("2026-11-30T12:00:00Z"), new Date("2026-11-30T14:30:00Z"))).toEqual([]);
+  });
+  it("canceladas y terminadas no bloquean aunque coincidan sus horarios", () => {
+    for (const status of ["cancelada", "terminada", "no_vino", "rechazada"]) {
+      expect(floorReservationsDuring([{ ...reservation, status }], new Date(reservation.starts_at), new Date(reservation.ends_at))).toEqual([]);
+    }
+  });
   it("el plano inicial respeta las mesas de la Etapa 1 (6 de 4 y 2 de 2)", () => {
     const plan = floorFromGroups([{ seats: 4, count: 6 }, { seats: 2, count: 2 }]);
     expect(plan).toHaveLength(8);

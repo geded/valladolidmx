@@ -42,6 +42,7 @@ export interface TableReservationRow {
   id: string;
   folio: string;
   starts_at: string;
+  ends_at: string;
   party_size: number;
   status: string;
   guest_name: string;
@@ -84,7 +85,7 @@ export const getTableBookingPortal = createServerFn({ method: "POST" })
       sb
         .from("restaurant_reservations")
         .select(
-          "id, folio, starts_at, party_size, status, guest_name, guest_phone, guest_email, occasion, note, source",
+          "id, folio, starts_at, ends_at, party_size, status, guest_name, guest_phone, guest_email, occasion, note, source",
         )
         .eq("business_id", data.businessId)
         .gte("starts_at", dayStart)

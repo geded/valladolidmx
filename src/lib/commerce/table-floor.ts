@@ -139,6 +139,15 @@ export function phoneKey(phone: string | null | undefined): string | null {
 
 export interface ReportRow { starts_at: string; party_size: number; status: string; source: string }
 
+/** Half-open intervals: a reservation ending at the chosen time no longer occupies a table. */
+export function floorReservationsDuring<T extends { status: string; starts_at: string; ends_at: string }>(
+  rows: ReadonlyArray<T>, start: Date, end: Date,
+): T[] {
+  return rows.filter((r) => occupiesTable(r.status)
+    && new Date(r.starts_at).getTime() < end.getTime()
+    && new Date(r.ends_at).getTime() > start.getTime());
+}
+
 export interface TableReport {
   reservations: number;
   guests: number;
