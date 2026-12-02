@@ -42,6 +42,8 @@ export interface HeroSearchPillProps {
    * buscador sigue leyendo destinos y categorías publicados en el CMS.
    */
   destinoOptionsOverride?: readonly Option[];
+  /** Optional controlled selection; absent preserves Home and Studio behavior. */
+  selectedDestino?: Option | null;
   categoriaOptionsOverride?: readonly Option[];
   /** Notifica la selección para superficies que filtran en la misma página. */
   onDestinoChange?: (option: Option | null) => void;
@@ -61,6 +63,7 @@ export function HeroSearchPill({
   align = "left",
   maxWidth = "xl",
   destinoOptionsOverride,
+  selectedDestino,
   categoriaOptionsOverride,
   onDestinoChange,
   onCategoriaChange,
@@ -86,7 +89,8 @@ export function HeroSearchPill({
       name: c.name,
       ...(c.description ? { hint: c.description } : {}),
     }));
-  const [destino, setDestino] = useState<Option | null>(null);
+  const [localDestino, setDestino] = useState<Option | null>(null);
+  const destino = selectedDestino === undefined ? localDestino : selectedDestino;
   const [categoria, setCategoria] = useState<Option | null>(null);
   const [openDestino, setOpenDestino] = useState(false);
   const [openCategoria, setOpenCategoria] = useState(false);

@@ -318,6 +318,7 @@ export interface ListingFeedInput {
   readonly places?: readonly PublicPlaceCard[];
   readonly destinations?: readonly Destination[];
   readonly zones?: readonly PublicDestinationZone[];
+  readonly experienceCards?: readonly (TourismCardVM & { destinationSlug?: string | null })[];
 }
 
 export interface PublicDestinationZone {
@@ -407,6 +408,24 @@ function humanize(slug: string): string {
   return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+/** Identity only: never deduplicate by display name or geographic proximity. */
+export function mergeListingCards(
+  preferred: readonly TourismCardVM[],
+  additional: readonly TourismCardVM[],
+): TourismCardVM[] {
+  const seen = new Set<string>();
+  return [...preferred, ...additional].filter((item) => {
+    const key = item.href?.split("?")[0] ?? `${item.entityKind}:${item.id}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export function isCenotePlace(place: PublicPlaceCard): boolean {
+  return place.type_slug === "cenote" || place.categories.some((c) => c.slug === "cenotes" || c.slug === "cenote");
+}
+
 /**
  * Compositor puro: proyecta los feeds productivos al DTO único.
  * No inventa elementos: si el feed viene vacío, `items` es `[]`.
@@ -416,6 +435,7 @@ export function buildPublicListing(input: BuildPublicListingInput): PublicListin
   const destino = input.destino?.trim() || null;
   const labelOf = input.destinationLabelOf ?? humanize;
   const destinationLabel = destino ? labelOf(destino) : null;
+  const experienceCards = input.experienceCards?.filter((item) => !destino || item.destinationSlug === destino);
 
   const allowed = new Set(
     (input.categorySlugs ?? contract.categorySlugs).map((slug) => slug.trim().toLowerCase()),
@@ -444,13 +464,18 @@ export function buildPublicListing(input: BuildPublicListingInput): PublicListin
       .filter((e) => !destino || e.destination_slug === destino)
       .map(eventToTourismCard);
   } else if (contract.source === "places") {
-    items = (input.places ?? [])
+    items = mergeListingCards((input.places ?? [])
       .filter((p) => !destino || p.destination_slug === destino)
-      .map(placeToTourismCard);
+      .map(placeToTourismCard), arrangeBusinessListing(
+        (input.businesses ?? []).filter((b) => b.category_slug === "cenotes" && (!destino || b.destination_slug === destino)),
+        dailySeed(`cenotes:${destino ?? "region"}`, input.isoDay ?? meridaIsoDay()),
+        (b) => businessToTourismCard(b, { destinationLabel: labelOf(b.destination_slug), regionLabel: ORIENTE_MAYA.name }),
+      ));
   } else {
     items = [
-      ...(input.destinations ?? []).map(destinationToTourismCard),
-      ...(input.events ?? []).map(eventToTourismCard),
+      ...(input.destinations ?? []).filter((d) => !destino || d.slug === destino).map(destinationToTourismCard),
+      ...(input.events ?? []).filter((e) => !destino || e.destination_slug === destino).map(eventToTourismCard),
+      ...(experienceCards ?? []),
       ...(input.businesses ?? [])
         .filter((business) => !destino || business.destination_slug === destino)
         .map((business) =>
@@ -525,7 +550,7 @@ export function buildPublicListing(input: BuildPublicListingInput): PublicListin
             title: "Experiencias para vivir el territorio",
             subtitle: "Actividades auténticas operadas por anfitriones locales.",
             seeAllHref: experiencesCatalogHref(destino),
-            items: (input.businesses ?? [])
+            items: experienceCards ? [...experienceCards] : (input.businesses ?? [])
               .filter((business) => !destino || business.destination_slug === destino)
               .map((business) =>
                 businessToTourismCard(business, {
@@ -539,9 +564,11 @@ export function buildPublicListing(input: BuildPublicListingInput): PublicListin
             title: "Lugares y sitios de interés preferidos",
             subtitle: "Cenotes, patrimonio y rincones que cuentan la historia de la región.",
             seeAllHref: destino ? `/oriente-maya/${destino}/lugares` : "/lugares",
-            items: (input.places ?? [])
+            items: mergeListingCards((input.places ?? [])
               .filter((place) => !destino || place.destination_slug === destino)
-              .map(placeToTourismCard),
+              .map(placeToTourismCard), (input.businesses ?? [])
+                .filter((business) => business.category_slug === "cenotes" && (!destino || business.destination_slug === destino))
+                .map((business) => businessToTourismCard(business, { destinationLabel: labelOf(business.destination_slug), regionLabel: ORIENTE_MAYA.name }))),
           },
         ]
       : undefined;

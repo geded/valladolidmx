@@ -15,6 +15,8 @@
  * acreditada (modo de conversión + pago en línea autorizado).
  */
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "@tanstack/react-router";
+import { usePublishedDestinations } from "@/lib/destinations/destination-labels";
 import { CalendarDays, ChevronDown, List, Map as MapIcon, Share2, Star, Users, X } from "lucide-react";
 
 import {
@@ -258,6 +260,10 @@ export function ExperiencesListingSurface({
   attributeValueLabels = {},
   className,
 }: ExperiencesListingSurfaceProps) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { data: publishedDestinations } = usePublishedDestinations();
+  const publicCatalog = location.pathname === "/experiencias";
   const [party, setParty] = useState<PartyComposition | null>(null);
   const [active, setActive] = useState<FilterSelection>({});
   const [view, setView] = useState<"lista" | "mapa">("lista");
@@ -357,7 +363,11 @@ export function ExperiencesListingSurface({
   };
 
   const selectDestination = (value: string) => {
-    setDestination(value);
+    if (publicCatalog) {
+      const slug = publishedDestinations?.find((d) => d.name === value || d.slug === value)?.slug;
+      void navigate({ to: "/experiencias", search: { ...(slug ? { destino: slug } : {}), ...(theme ? { tema: theme } : {}) } });
+      setDestination(ALL);
+    } else setDestination(value);
     if (value !== ALL) rememberContext("territory_viewed", slugify(value));
   };
 
@@ -444,6 +454,7 @@ export function ExperiencesListingSurface({
     setCategory(ALL);
     setDestination(ALL);
     setActive({});
+    if (publicCatalog) void navigate({ to: "/experiencias", search: {} });
   };
 
   return (
@@ -473,10 +484,11 @@ export function ExperiencesListingSurface({
             maxWidth="full"
             destinoLabel="Destino"
             destinoPlaceholder="¿Dónde quieres vivirla?"
+            selectedDestino={publicCatalog ? (dto.destinationSlug ? { slug: dto.destinationSlug, name: dto.destinationLabel ?? dto.destinationSlug } : null) : undefined}
             categoriaLabel="Experiencia"
             categoriaPlaceholder="¿Qué quieres vivir?"
             submitLabel="Buscar"
-            destinoOptionsOverride={(destinationFacet?.options ?? []).map((option) => ({
+            destinoOptionsOverride={publicCatalog ? (publishedDestinations ?? []).map((d) => ({ slug: d.slug, name: d.name })) : (destinationFacet?.options ?? []).map((option) => ({
               slug: option.value,
               name: option.label,
               hint: `${option.count} ${option.count === 1 ? "experiencia" : "experiencias"}`,

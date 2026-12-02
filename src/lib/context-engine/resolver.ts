@@ -20,6 +20,11 @@ import type {
 
 type Slot = "region" | "destination" | "category";
 
+/** State synchronization is distinct from pathname-based analytics deduplication. */
+export function resolvedContextKey(context: ResolvedContext): string {
+  return JSON.stringify({ canonical: context.canonical, current: context.current, ancestors: context.ancestors, related: context.related, source: context.source });
+}
+
 function pickSlot(slot: Slot, nodes: readonly ContextNode[]): ContextNode | undefined {
   return nodes.find((n) => n.kind === slot);
 }

@@ -18,6 +18,8 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { resolveCanonicalPath } from "./canonical-paths";
 import { DEFAULT_REGION_SLUG } from "./types";
+import { isExperienceCategory } from "./category-context";
+import { experiencesCatalogHref } from "@/lib/listings/listing-public-contract";
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,199}$/;
 
@@ -224,6 +226,9 @@ export const resolveDestinationSwitch = createServerFn({ method: "GET" })
 
     // 3) Intentar preservar CATEGORÍA
     if (data.from.category) {
+      if (isExperienceCategory(data.from.category)) {
+        return { ...baseDest, path: experiencesCatalogHref(resolved.destination), kept: "category" as const, degraded: Boolean(data.from.business || data.from.product), reason: "ok" as const, resolved: { ...resolved, category: "experiencias" } };
+      }
       const { data: cat } = await sb
         .from("business_categories")
         .select("id, slug")

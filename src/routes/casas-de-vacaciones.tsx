@@ -11,7 +11,7 @@ import { PublicShell } from "@/components/discovery";
 import { buildPublicHead } from "@/lib/discovery/seo";
 import { SITE } from "@/config/site";
 import { getPublicListing } from "@/lib/listings/listing-public-reads.functions";
-import { categoryAncestors } from "@/lib/navigation/category-context";
+import { categoryAncestors, destinationSearch, withDestinationContext } from "@/lib/navigation/category-context";
 import {
   publishedDestinationsQueryOptions,
   useDestinationLabel,
@@ -31,7 +31,7 @@ function buildCasasContext(
       kind: "category",
       slug: "casas-de-vacaciones",
       label: "Casas de vacaciones",
-      href: "/casas-de-vacaciones",
+      href: withDestinationContext("/casas-de-vacaciones", destino),
     },
     ancestors: explicitAncestors,
     inherit: [],
@@ -40,9 +40,7 @@ function buildCasasContext(
 }
 
 export const Route = createFileRoute("/casas-de-vacaciones")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    destino: typeof search.destino === "string" ? search.destino : undefined,
-  }),
+  validateSearch: destinationSearch,
   loaderDeps: ({ search }) => ({ destino: search.destino }),
   loader: async ({ deps, context }) => {
     // Lote 3B — Nombres de destino reales disponibles en SSR.

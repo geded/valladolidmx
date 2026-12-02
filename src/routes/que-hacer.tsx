@@ -17,11 +17,15 @@ import { getPublicListing } from "@/lib/listings/listing-public-reads.functions"
 import { ListingPremiumSurfaceFromDTO } from "@/components/listing-premium/ListingPremiumSurface";
 import { getPublishedCompositionBySlug } from "@/lib/experience-builder/public-reads.functions";
 import { configurePublicDiscoveryRails } from "@/lib/listings/listing-public-contract";
+import { destinationSearch, categoryAncestors } from "@/lib/navigation/category-context";
+import { defineRouteContext } from "@/lib/context-engine";
 
 export const Route = createFileRoute("/que-hacer")({
-  loader: async () => {
+  validateSearch: destinationSearch,
+  loaderDeps: ({ search }) => ({ destino: search.destino }),
+  loader: async ({ deps }) => {
     const [dto, composition] = await Promise.all([
-      getPublicListing({ data: { family: "que-hacer", destino: null } }),
+      getPublicListing({ data: { family: "que-hacer", destino: deps.destino ?? null } }),
       getPublishedCompositionBySlug({ data: { slug: "que-hacer" } }).catch(() => null),
     ]);
     const node = composition?.snapshot.root.children.find(
@@ -43,6 +47,8 @@ function QueHacerRoute() {
   const { dto } = Route.useLoaderData();
   return (
     <PublicShell
+      contextDeclaration={defineRouteContext({ current: { kind: "category", slug: "que-hacer", label: "Qué hacer", href: "/que-hacer" }, ancestors: categoryAncestors(dto.destinationSlug, () => dto.destinationLabel ?? ""), inherit: [], canonical: "/que-hacer" })}
+      useContextCrumbs
       crumbs={[
         { label: "Oriente Maya", to: "/oriente-maya" },
         { label: "¿Qué hacer?", to: "/que-hacer" },

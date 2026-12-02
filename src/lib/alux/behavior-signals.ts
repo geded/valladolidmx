@@ -40,6 +40,20 @@ export const ALLOWED_SIGNAL_KINDS = [
 
 export type AluxSignalKind = (typeof ALLOWED_SIGNAL_KINDS)[number];
 
+/** Public navigation feeds the existing memory, never a second browsing log. */
+export function navigationSignals(context: import("@/lib/context-engine/types").ResolvedContext): Array<{ kind: "territory_viewed" | "category_explored" | "entity_viewed"; key: string }> {
+  if (!/^\/(?:oriente-maya|producto|experiencias|hoteles|restaurantes|eventos|lugares|rutas|que-hacer|casas-de-vacaciones|promociones)(?:\/|$)/.test(context.canonical)) return [];
+  const nodes = [...context.ancestors, context.current];
+  const signals: Array<{ kind: "territory_viewed" | "category_explored" | "entity_viewed"; key: string }> = [];
+  for (const node of nodes) {
+    if (!node.slug || !/^[a-z0-9-]{1,100}$/.test(node.slug)) continue;
+    if (node.kind === "destination") signals.push({ kind: "territory_viewed", key: node.slug });
+    else if (node.kind === "category") signals.push({ kind: "category_explored", key: node.slug });
+    else if (node === context.current && ["business", "product", "experience", "event", "place", "route"].includes(node.kind)) signals.push({ kind: "entity_viewed", key: `${node.kind === "experience" ? "product" : node.kind}:${node.slug}` });
+  }
+  return signals;
+}
+
 /** Finalidades declaradas admitidas. */
 export const ALLOWED_SIGNAL_PURPOSES = ["personalization", "continuity"] as const;
 export type AluxSignalPurpose = (typeof ALLOWED_SIGNAL_PURPOSES)[number];

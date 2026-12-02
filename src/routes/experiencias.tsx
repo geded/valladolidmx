@@ -3,7 +3,7 @@ import { PublicShell } from "@/components/discovery";
 import { buildPublicHead } from "@/lib/discovery/seo";
 import { SITE } from "@/config/site";
 import { getExperiencesListing } from "@/lib/experiences/experience-public-reads.functions";
-import { categoryAncestors } from "@/lib/navigation/category-context";
+import { categoryAncestors, destinationSearch, withDestinationContext } from "@/lib/navigation/category-context";
 import {
   publishedDestinationsQueryOptions,
   useDestinationLabel,
@@ -29,7 +29,7 @@ function buildExperienciasContext(
       kind: "category",
       slug: "experiencias",
       label: "Experiencias",
-      href: "/experiencias",
+      href: withDestinationContext("/experiencias", destino),
     },
     ancestors: explicitAncestors,
     inherit: [],
@@ -39,7 +39,7 @@ function buildExperienciasContext(
 
 export const Route = createFileRoute("/experiencias")({
   validateSearch: (search: Record<string, unknown>) => ({
-    ...(typeof search.destino === "string" ? { destino: search.destino } : {}),
+    ...destinationSearch(search),
     ...(typeof search.tema === "string" ? { tema: search.tema } : {}),
   }),
   loaderDeps: ({ search }) => ({ destino: search.destino }),

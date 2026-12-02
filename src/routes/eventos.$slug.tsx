@@ -26,6 +26,7 @@ import {
   type RouteContextDeclaration,
 } from "@/lib/context-engine";
 import { friendlyError } from "@/lib/ui/friendly-error";
+import { withDestinationContext } from "@/lib/navigation/category-context";
 
 /**
  * H-02 · I6 — Declaración de contexto de la ficha de evento.
@@ -43,7 +44,7 @@ function buildEventContext(e: PublicEventDetail): RouteContextDeclaration {
       label: e.title,
       href: `/eventos/${e.slug}`,
     },
-    inherit: ["region", "destination", "category"],
+    inherit: [],
     canonical: `/eventos/${e.slug}`,
     // Paridad con hoteles/restaurantes/casas/lugares: la cadena
     // territorial completa (Inicio → Oriente Maya → Destino → Eventos)
@@ -64,7 +65,7 @@ function buildEventContext(e: PublicEventDetail): RouteContextDeclaration {
             },
           ]
         : []),
-      { kind: "site_section", label: "Eventos", href: "/eventos" },
+      { kind: "category", slug: "eventos", label: "Eventos", href: withDestinationContext("/eventos", e.destination_slug) },
     ],
   });
 }

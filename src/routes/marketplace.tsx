@@ -10,11 +10,13 @@
  * envía cada empresa a su ficha territorial.
  */
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { destinationSearch, withDestinationContext } from "@/lib/navigation/category-context";
 
 export const Route = createFileRoute("/marketplace")({
+  validateSearch: destinationSearch,
   beforeLoad: ({ location }) => {
     if (location.pathname.replace(/\/+$/, "") === "/marketplace") {
-      throw redirect({ href: "/oriente-maya", code: 301 });
+      throw redirect({ href: withDestinationContext("/oriente-maya", destinationSearch(location.search).destino), code: 301 });
     }
   },
   component: () => <Outlet />,

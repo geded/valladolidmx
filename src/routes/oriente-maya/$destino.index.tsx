@@ -147,7 +147,7 @@ async function loadDestinationPage(params: { destino: string }) {
 const getDestinationPage = createServerFn({ method: "GET" })
   .inputValidator((d: { destino: string }) => ({ destino: String(d.destino) }))
   .handler(({ data }) =>
-    publicReadMemo(`destination-page:published-media-v2:${data.destino}`, () => loadDestinationPage(data)),
+    publicReadMemo(`destination-page:territorial-v3:${data.destino}`, () => loadDestinationPage(data)),
   );
 
 export const Route = createFileRoute("/oriente-maya/$destino/")({

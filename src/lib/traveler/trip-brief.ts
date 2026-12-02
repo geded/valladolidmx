@@ -13,6 +13,24 @@
 import { z } from "zod";
 import { planningIntentSchema } from "./planning-intent";
 import { TRAVEL_PREFERENCE_VOCABULARY } from "@/lib/alux/travel-preferences";
+import type { AluxSignalSummary } from "@/lib/alux/behavior-signals";
+
+const explorationSlug = z.string().regex(/^[a-z0-9-]{1,100}$/);
+export const explorationSummarySchema = z.object({
+  territories: z.array(explorationSlug).max(30),
+  categories: z.array(explorationSlug).max(30),
+  entities: z.array(z.string().regex(/^(business|product|event|place|route):[a-z0-9-]{1,100}$/)).max(30),
+});
+
+/** Aggregated interests only. No URLs, timestamps, account data or inferred bookings. */
+export function explorationFromSignals(signals: AluxSignalSummary): z.infer<typeof explorationSummarySchema> | undefined {
+  if (!signals.enabled) return undefined;
+  const slugs = (values: readonly string[]) => [...new Set(values)].filter((v) => explorationSlug.safeParse(v).success).slice(-30);
+  const entities = [...new Set(signals.viewedEntityKeys)].filter((v) => /^(business|product|event|place|route):[a-z0-9-]{1,100}$/.test(v)).slice(-30);
+  const territories = slugs(signals.exploredTerritories);
+  const categories = slugs(Object.keys(signals.categoryAffinity));
+  return territories.length || categories.length || entities.length ? { territories, categories, entities } : undefined;
+}
 
 // -------------------------------------------------------------------------
 // Enums del brief
@@ -71,6 +89,7 @@ export const tripBriefSchema = z.object({
   mobilityNotesGeneral: z.string().trim().max(500).optional(),
   notes: z.string().trim().max(500).optional(),
   planningIntent: planningIntentSchema.optional(),
+  exploration: explorationSummarySchema.optional(),
 });
 
 export type TripBrief = z.infer<typeof tripBriefSchema>;
@@ -231,6 +250,8 @@ export function briefToHumanSummary(
   // Idioma
   const planning = planningIntentSummary(brief.planningIntent);
   if (planning) parts.push(planning);
+  const exploration = explorationHumanSummary(brief.exploration);
+  if (exploration) parts.push(exploration);
 
   if (brief.preferredLanguage?.trim()) {
     parts.push(`Idioma preferido: ${brief.preferredLanguage.trim()}`);
@@ -296,8 +317,16 @@ export function briefToDetailRows(brief: TripBrief): Array<{ label: string; valu
   }
   const planning = planningIntentSummary(brief.planningIntent);
   if (planning) rows.push({ label: "Preferencias del viaje", value: planning });
+  const exploration = explorationHumanSummary(brief.exploration);
+  if (exploration) rows.push({ label: "Intereses explorados, no seleccionados", value: exploration });
 
   return rows;
+}
+
+export function explorationHumanSummary(exploration: TripBrief["exploration"]): string {
+  if (!exploration) return "";
+  const names = (values: string[]) => values.map((v) => (v.split(":").at(-1) ?? v).replace(/-/g, " ")).join(", ");
+  return [exploration.territories.length ? `Destinos explorados: ${names(exploration.territories)}` : "", exploration.categories.length ? `Secciones consultadas: ${names(exploration.categories)}` : "", exploration.entities.length ? `Fichas consultadas (no seleccionadas ni reservadas): ${names(exploration.entities)}` : ""].filter(Boolean).join(" · ");
 }
 
 export function planningIntentSummary(intent: TripBrief["planningIntent"]): string {

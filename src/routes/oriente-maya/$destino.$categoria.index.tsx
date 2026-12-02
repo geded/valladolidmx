@@ -9,7 +9,7 @@
  *  - No se toca aún UX profunda ni composición de EB — llega en N2.2.
  *  - No se activan redirects 301 (Fase 2 de N2.3, previa validación).
  */
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { PublicShell } from "@/components/discovery";
 import { buildPublicHead, collectionPageJsonLd, placeId } from "@/lib/discovery/seo";
 import { SITE } from "@/config/site";
@@ -37,7 +37,8 @@ import {
   isListingFamilyId,
   type ListingFamilyId,
 } from "@/lib/listings/listing-public-contract";
-import { getPublicListing } from "@/lib/listings/listing-public-reads.functions";
+import { getPublicListing, getPublicBusinessCategoryListing } from "@/lib/listings/listing-public-reads.functions";
+import { isExperienceCategory } from "@/lib/navigation/category-context";
 import { getListingFamilyTaxonomy } from "@/lib/listings/listing-family-taxonomy.functions";
 import { getPublishedCompositionBySlug } from "@/lib/experience-builder/public-reads.functions";
 
@@ -57,6 +58,9 @@ const CANONICAL_LISTING_FAMILIES: Partial<Record<string, ListingFamilyId>> = {
 };
 
 export const Route = createFileRoute("/oriente-maya/$destino/$categoria/")({
+  beforeLoad: ({ params }) => {
+    if (isExperienceCategory(params.categoria)) throw redirect({ to: "/experiencias", search: { destino: params.destino }, statusCode: 301 });
+  },
   loader: async ({ params }) => {
     const resolution = await resolveTerritorialPath({
       data: { destino: params.destino, categoria: params.categoria },
@@ -94,7 +98,9 @@ export const Route = createFileRoute("/oriente-maya/$destino/$categoria/")({
     const family: ListingFamilyId = resolvedFamily ?? "empresas";
     const isGenericBusinessFamily = family === "empresas";
     const premiumListingPromise =
-      listingFamilyContract(family).source === "businesses"
+      params.categoria === "cenotes"
+        ? getPublicBusinessCategoryListing({ data: { categorySlug: params.categoria, categoryLabel: resolution.category?.label ?? params.categoria, destino: params.destino } })
+        : listingFamilyContract(family).source === "businesses"
         ? Promise.resolve(
             buildPublicListing({
               family,

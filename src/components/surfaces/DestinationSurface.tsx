@@ -279,11 +279,12 @@ export function DestinationSurfaceContractBoundary({
     });
     const destinationCategorySlugs = new Set(
       [
+        ...(safeRelated?.availableCategorySlugs ?? []),
         ...(safeRelated?.hoteles ?? []),
         ...(safeRelated?.restaurantes ?? []),
         ...(safeRelated?.experiencias ?? []),
         ...(safeRelated?.otras ?? []),
-      ].map((item) => item.category_slug.toLowerCase()),
+      ].map((item) => typeof item === "string" ? item.toLowerCase() : item.category_slug.toLowerCase()),
     );
     const serviceHrefByKey = Object.fromEntries(
       content.services.flatMap((service) => {
@@ -313,6 +314,10 @@ export function DestinationSurfaceContractBoundary({
         return href ? [[service.key, href]] : [];
       }),
     );
+    if (destinationCategorySlugs.has("cenotes")) {
+      content.services.push({ key: "cenotes", label: "Cenotes", hint: "Cenotes del destino", media: { url: "", alt: "" } });
+      serviceHrefByKey["cenotes"] = `/oriente-maya/${encodeURIComponent(destinationSlug)}/cenotes`;
+    }
     return (
       <div
         data-omxds-visual-foundations="enabled"

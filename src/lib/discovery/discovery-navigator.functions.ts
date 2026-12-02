@@ -65,11 +65,9 @@ function categoryHref(slug: string, destinationSlug: string | null): string {
   const route = CATEGORY_ROUTE_MAP[slug];
   const qs = destinationSlug ? `?destino=${encodeURIComponent(destinationSlug)}` : "";
   if (route) return `${route}${qs}`;
-  // Fallback: marketplace filtrado por categoría (mantiene contexto territorial).
-  const params = new URLSearchParams();
-  if (destinationSlug) params.set("destino", destinationSlug);
-  params.set("categoria", slug);
-  return `/marketplace/buscar?${params.toString()}`;
+  return destinationSlug
+    ? `/oriente-maya/${encodeURIComponent(destinationSlug)}/${encodeURIComponent(slug)}`
+    : `/oriente-maya/categoria/${encodeURIComponent(slug)}`;
 }
 
 interface Input {

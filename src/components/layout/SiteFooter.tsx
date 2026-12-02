@@ -9,6 +9,8 @@ import { useTranslation } from "@/i18n/context";
 import { SITE } from "@/config/site";
 // Lote 3B · B — El nombre de marca del pie se lee de `brand.identity`.
 import { useBrand } from "@/lib/brand/brand-context";
+import { useActiveDestination } from "@/lib/navigation/session-context";
+import { withDestinationContext } from "@/lib/navigation/category-context";
 
 interface FooterLinkItem {
   label: string;
@@ -41,6 +43,7 @@ function linkItems(value: unknown, fallback: FooterLinkItem[]): FooterLinkItem[]
 }
 
 export function SiteFooter({ config }: SiteFooterProps = {}) {
+  const activeDestination = useActiveDestination();
   const brand = useBrand();
   const { t } = useTranslation();
   const exploreLinks = linkItems(config?.explore_links, [
@@ -76,7 +79,7 @@ export function SiteFooter({ config }: SiteFooterProps = {}) {
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             {exploreLinks.map((link) => (
               <li key={`${link.href}-${link.label}`}>
-                <a href={link.href} className="hover:text-foreground">
+                <a href={withDestinationContext(link.href, activeDestination)} className="hover:text-foreground">
                   {link.label}
                 </a>
               </li>

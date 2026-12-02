@@ -26,7 +26,7 @@ import {
 import { emitContextEngineEvent } from "./events";
 import { publishResolvedContext } from "./live-context";
 import { readPreviousContext, writePreviousContext } from "./previous-store";
-import { resolveContext } from "./resolver";
+import { resolveContext, resolvedContextKey } from "./resolver";
 import type {
   InheritanceRule,
   PreviousContext,
@@ -98,12 +98,16 @@ export function ContextEngineProvider({
 
   // Emitir eventos sólo cuando cambia el href actual (evita spam en re-render).
   const lastEmittedHref = useRef<string | null>(null);
+  const lastPublishedKey = useRef<string | null>(null);
   useEffect(() => {
+    const key = resolvedContextKey(result.context);
+    if (lastPublishedKey.current !== key) {
+      lastPublishedKey.current = key;
+      publishResolvedContext(result.context);
+    }
     const href = result.context.canonical;
     if (lastEmittedHref.current === href) return;
     lastEmittedHref.current = href;
-
-    publishResolvedContext(result.context);
 
     emitContextEngineEvent("context_engine.resolved", {
       kind: result.context.current.kind,
@@ -142,9 +146,7 @@ export function ContextEngineProvider({
   // Destino → Categoría → Categoría (hallazgo I5). Al llegar el
   // previous heredado y re-computar ancestors, este effect vuelve a
   // dispararse y persiste el snapshot completo con territorio incluido.
-  const ancestorsFingerprint = result.context.ancestors
-    .map((n) => `${n.kind}:${n.slug ?? n.href ?? n.label}`)
-    .join("|");
+  const ancestorsFingerprint = JSON.stringify(result.context.ancestors);
   const canPersistBeforePreviousHydrated =
     (declaration.inherit?.length ?? 0) === 0 && (declaration.kindDefaults?.length ?? 0) === 0;
   useIsomorphicLayoutEffect(() => {

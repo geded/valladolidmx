@@ -9,7 +9,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PublicShell } from "@/components/discovery";
 import { buildPublicHead } from "@/lib/discovery/seo";
 import { SITE } from "@/config/site";
-import { categoryAncestors } from "@/lib/navigation/category-context";
+import { categoryAncestors, destinationSearch, withDestinationContext } from "@/lib/navigation/category-context";
 import {
   publishedDestinationsQueryOptions,
   useDestinationLabel,
@@ -24,7 +24,7 @@ function buildRutasContext(
 ): RouteContextDeclaration {
   const explicitAncestors = categoryAncestors(destino, destinationLabel);
   return defineRouteContext({
-    current: { kind: "category", slug: "rutas", label: "Rutas", href: "/rutas" },
+    current: { kind: "category", slug: "rutas", label: "Rutas", href: withDestinationContext("/rutas", destino) },
     ancestors: explicitAncestors,
     inherit: [],
     canonical: "/rutas",
@@ -32,9 +32,7 @@ function buildRutasContext(
 }
 
 export const Route = createFileRoute("/rutas/")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    ...(typeof search.destino === "string" ? { destino: search.destino } : {}),
-  }),
+  validateSearch: destinationSearch,
   loaderDeps: ({ search }) => ({ destino: search.destino }),
   loader: async ({ deps, context }) => {
     await context.queryClient.ensureQueryData(publishedDestinationsQueryOptions).catch(() => []);

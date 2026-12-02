@@ -52,6 +52,7 @@ import {
   TOUR_PREFERENCE_LABEL,
   YES_NO_UNSURE_LABEL,
   briefToHumanSummary,
+  explorationFromSignals,
   type TripBrief,
   type ArrivalMode,
   type Airport,
@@ -63,6 +64,7 @@ import {
 import { friendlyError } from "@/lib/ui/friendly-error";
 import { readPlanningIntent } from "@/lib/traveler/planning-intent";
 import { usePlannerOrigin } from "@/lib/navigation/session-context";
+import { useAluxMemory } from "@/lib/alux/use-alux-memory";
 
 const LANGUAGES = ["es", "en", "fr", "de", "it", "pt"] as const;
 
@@ -139,6 +141,8 @@ export function TripBriefForm({
   const { plan, items } = data;
   const origin = usePlannerOrigin();
   const planningIntent = readPlanningIntent(plan.meta);
+  const aluxMemory = useAluxMemory();
+  const exploration = explorationFromSignals(aluxMemory.summary);
 
   // Brief state — defaults from plan
   const [arrivalMode, setArrivalMode] = useState<ArrivalMode>("plane");
@@ -234,6 +238,7 @@ export function TripBriefForm({
 
   const brief: TripBrief = {
     ...(planningIntent ? { planningIntent } : {}),
+    ...(exploration ? { exploration } : {}),
     arrivalMode,
     airport: airport ?? undefined,
     originCity: originCity.trim() || undefined,

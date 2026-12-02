@@ -13,6 +13,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   TourismCard,
   type TourismCardVM,
@@ -576,6 +577,23 @@ function tourismItemZone(item: TourismCardVM): string | null {
   return structured ? humanizeAttributeValue(structured) : null;
 }
 
+/** Persist the territory on existing public catalogs; Studio stays local. */
+function useCatalogTerritory(items: readonly TourismCardVM[]) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  return (label: string) => {
+    const path = location.pathname.replace(/\/$/, "");
+    if (!["/que-hacer", "/lugares", "/hoteles", "/restaurantes", "/casas-de-vacaciones", "/eventos"].includes(path) && !path.startsWith("/oriente-maya/categoria/")) return;
+    const item = items.find((card) => card.location?.label === label || (card.entityKind === "destination" && card.name === label));
+    const slug = item?.href?.match(/^\/oriente-maya\/([^/?]+)/)?.[1];
+    if (label && !slug) return;
+    void navigate({ to: ".", search: (previous: Record<string, unknown>) => {
+      const { destino: _destino, destination: _destination, ...rest } = previous;
+      return { ...rest, ...(slug ? { destino: slug } : {}) };
+    } });
+  };
+}
+
 function QueHacerDiscoveryBody({
   profile,
   dto,
@@ -590,6 +608,8 @@ function QueHacerDiscoveryBody({
   const rails = useMemo(() => dto?.discoveryRails ?? [], [dto?.discoveryRails]);
   const isDestinationScope = Boolean(lockedDestinationLabel || dto?.destinationSlug);
   const allItems = useMemo(() => rails.flatMap((rail) => [...rail.items]), [rails]);
+  const persistTerritory = useCatalogTerritory(allItems);
+  useEffect(() => { setTerritory(""); }, [dto?.destinationSlug]);
   const territories = useMemo(
     () =>
       unique(
@@ -665,7 +685,7 @@ function QueHacerDiscoveryBody({
               <button
                 key={option}
                 type="button"
-                onClick={() => setTerritory((current) => (current === option ? "" : option))}
+                onClick={() => { const next = territory === option ? "" : option; setTerritory(next); if (!isDestinationScope) persistTerritory(next); }}
                 aria-pressed={territory === option}
                 className={cn(
                   "min-h-10 shrink-0 snap-start rounded-full border px-4 text-sm font-semibold transition",
@@ -802,6 +822,8 @@ function TerritorialListingBody({
   const [showMapMobile, setShowMapMobile] = useState(false);
   const [activeFacets, setActiveFacets] = useState<Record<string, string>>({});
   const [destination, setDestination] = useState("");
+  const persistDestination = useCatalogTerritory(dto?.items ?? []);
+  useEffect(() => { setDestination(""); }, [dto?.destinationSlug]);
   const [audience, setAudience] = useState("");
   const [price, setPrice] = useState("");
   const destinations = useMemo(() => unique(items.map((item) => itemDestination(item))), [items]);
@@ -921,7 +943,7 @@ function TerritorialListingBody({
             compact={compactDiscovery}
             extraSelects={[
               ...(destinations.length > 1
-                ? [{ label: "Destino", value: destination, setValue: setDestination, options: destinations, first: true }]
+                ? [{ label: "Destino", value: destination, setValue: (value: string) => { setDestination(value); persistDestination(value); }, options: destinations, first: true }]
                 : []),
               { label: "Ideal para", value: audience, setValue: setAudience, options: audienceValues },
               { label: "Precio", value: price, setValue: setPrice, options: priceValues },
@@ -1045,7 +1067,7 @@ function sortPriceLevels(values: string[]): string[] {
 /** Destino de la tarjeta según su dirección territorial `/oriente-maya/<destino>/…`. */
 function itemDestination(item: ListingItem): string {
   const slug = item.href?.match(/^\/oriente-maya\/([^/?#]+)\//)?.[1];
-  return slug && slug !== "categoria" ? humanizeAttributeValue(slug) : "";
+  return item.source?.location?.label ?? (slug && slug !== "categoria" ? humanizeAttributeValue(slug) : "");
 }
 
 function itemZone(item: ListingItem): string {
@@ -1853,6 +1875,8 @@ function EventListingBody({
   const [query, setQuery] = useState("");
   const [destino, setDestino] = useState("");
   const [dateRange, setDateRange] = useState<EventDateRange>("");
+  const persistEventDestination = useCatalogTerritory(dto?.items ?? []);
+  useEffect(() => { setDestino(""); }, [dto?.destinationSlug]);
   const [eventType, setEventType] = useState("");
   const [secondary, setSecondary] = useState<Record<string, string>>({});
   const [showMore, setShowMore] = useState(false);
@@ -1951,7 +1975,7 @@ function EventListingBody({
               <EventSelect
                 label="Destino"
                 value={destino}
-                onChange={setDestino}
+                onChange={(value) => { setDestino(value); persistEventDestination(value); }}
                 options={destinos}
               />
             )}
@@ -2295,6 +2319,8 @@ function PlaceListingBody({
   const [query, setQuery] = useState("");
   const [family, setFamily] = useState("");
   const [destino, setDestino] = useState("");
+  const persistPlaceDestination = useCatalogTerritory(dto?.items ?? []);
+  useEffect(() => { setDestino(""); }, [dto?.destinationSlug]);
   const [subzona, setSubzona] = useState("");
   const [placeType, setPlaceType] = useState("");
   const [category, setCategory] = useState("");
@@ -2529,7 +2555,7 @@ function PlaceListingBody({
               <FacetSelect
                 label="Destino"
                 value={destino}
-                onChange={setDestino}
+                onChange={(value) => { setDestino(value); persistPlaceDestination(value); }}
                 options={destinos}
               />
             )}

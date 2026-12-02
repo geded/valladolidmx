@@ -13,7 +13,7 @@ import { buildPublicHead } from "@/lib/discovery/seo";
 import { SITE } from "@/config/site";
 import { getPublicListing } from "@/lib/listings/listing-public-reads.functions";
 import { ListingPremiumSurfaceFromDTO } from "@/components/listing-premium/ListingPremiumSurface";
-import { categoryAncestors } from "@/lib/navigation/category-context";
+import { categoryAncestors, destinationSearch, withDestinationContext } from "@/lib/navigation/category-context";
 import {
   publishedDestinationsQueryOptions,
   useDestinationLabel,
@@ -31,7 +31,7 @@ function buildLugaresContext(
       kind: "category",
       slug: "lugares",
       label: "Lugares y sitios de interés",
-      href: "/lugares",
+      href: withDestinationContext("/lugares", destino),
     },
     ancestors: explicitAncestors,
     inherit: [],
@@ -40,8 +40,7 @@ function buildLugaresContext(
 }
 
 export const Route = createFileRoute("/lugares/")({
-  validateSearch: (search: Record<string, unknown>): { destino?: string } =>
-    typeof search.destino === "string" && search.destino ? { destino: search.destino } : {},
+  validateSearch: destinationSearch,
   loaderDeps: ({ search }) => ({ destino: search.destino }),
 
   head: () =>

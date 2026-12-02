@@ -11,7 +11,6 @@
  * Modo `mobile`  → acordeón vertical apto para el drawer existente.
  */
 import { useEffect, useRef, useState } from "react";
-import { useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   BedDouble,
@@ -27,6 +26,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { listPublishedDestinations } from "@/lib/cms/public-reads.functions";
+import { useActiveDestination } from "@/lib/navigation/session-context";
+import { withDestinationContext } from "@/lib/navigation/category-context";
 
 type Variant = "desktop" | "mobile";
 
@@ -178,33 +179,10 @@ function usePublishedDestinos(): DestinoLite[] {
   return data ?? [];
 }
 
-function activeDestinationFromPath(pathname: string): string | null {
-  const match = pathname.match(/^\/oriente-maya\/([^/?#]+)/);
-  return match?.[1] ?? null;
-}
-
-function hrefWithActiveDestination(href: string, activeDestination: string | null): string {
-  if (!activeDestination) return href;
-  const territorialCategoryHrefs = new Set([
-    "/hoteles",
-    "/restaurantes",
-    "/experiencias",
-    "/casas-de-vacaciones",
-    "/oriente-maya",
-  ]);
-  if (!territorialCategoryHrefs.has(href)) return href;
-  return `${href}?destino=${encodeURIComponent(activeDestination)}`;
-}
-
 export function PrimaryMegaMenu(props: PrimaryMegaMenuProps) {
   const destinos = usePublishedDestinos();
   const sections = buildSections(destinos);
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [browserPathname, setBrowserPathname] = useState<string | null>(null);
-  useEffect(() => {
-    setBrowserPathname(window.location.pathname);
-  }, [pathname]);
-  const activeDestination = activeDestinationFromPath(browserPathname ?? pathname);
+  const activeDestination = useActiveDestination();
   if (props.variant === "desktop") {
     return (
       <DesktopMenu
@@ -279,7 +257,7 @@ function DesktopMenu({
               onMouseLeave={scheduleClose}
             >
               <a
-                href={hrefWithActiveDestination(section.href, activeDestination)}
+                href={withDestinationContext(section.href, activeDestination)}
                 aria-haspopup="true"
                 aria-expanded={isOpen}
                 onClick={(e) => {
@@ -333,7 +311,7 @@ function DesktopMenu({
                             {col.links.map((link) => (
                               <li key={link.href + link.label}>
                                 <a
-                                  href={hrefWithActiveDestination(link.href, activeDestination)}
+                                  href={withDestinationContext(link.href, activeDestination)}
                                   role="menuitem"
                                   onClick={() => setOpen(null)}
                                   className="block rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
@@ -394,7 +372,7 @@ function MobileMenu({
   return (
     <div className="flex flex-col gap-4 pb-1">
       <a
-        href="/oriente-maya"
+        href={withDestinationContext("/oriente-maya", activeDestination)}
         onClick={() => onNavigate?.()}
         className="group flex items-center gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3.5 shadow-soft transition-colors hover:bg-foreground/[0.04]"
       >
@@ -420,7 +398,7 @@ function MobileMenu({
             return (
               <li key={link.href} className="border-b border-border/40 last:border-b-0">
                 <a
-                  href={hrefWithActiveDestination(link.href, activeDestination)}
+                  href={withDestinationContext(link.href, activeDestination)}
                   onClick={() => onNavigate?.()}
                   className="flex items-center gap-3 rounded-xl px-1 py-3 transition-colors hover:bg-foreground/[0.04]"
                 >

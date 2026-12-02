@@ -19,6 +19,8 @@ import {
   buildPublicListing,
   isListingFamilyId,
   listingFamilyContract,
+  mergeListingCards,
+  isCenotePlace,
   type ListingFamilyId,
   type PublicDestinationZone,
   type PublicListingDTO,
@@ -27,6 +29,7 @@ import {
   getListingFamilyTaxonomy,
   type ListingFamilyTaxonomyResult,
 } from "./listing-family-taxonomy.functions";
+import { placeToTourismCard } from "@/lib/experience-builder/adapters/tourism-listing-adapters";
 
 export interface GetPublicListingInput {
   family: ListingFamilyId;
@@ -86,7 +89,7 @@ function readMemoizedListing(data: {
   previewMedia: boolean;
 }): Promise<PublicListingDTO> {
   return import("@/lib/cache/public-read-memo").then(({ publicReadMemo }) =>
-    publicReadMemo(`public-listing:${data.family}:${data.destino ?? "*"}`, () =>
+    publicReadMemo(`public-listing:territorial-v2:${data.family}:${data.destino ?? "*"}`, () =>
       readPublicListing(data),
     ),
   );
@@ -148,6 +151,11 @@ async function readPublicListing(data: {
   {
     const contract = listingFamilyContract(data.family);
 
+    if (data.family === "experiencias") {
+      const { listExperiencesListing } = await import("@/lib/experiences/experience-public-reads.server");
+      return (await listExperiencesListing({ destino: data.destino })).dto;
+    }
+
     if (contract.source === "businesses") {
       // Lote 3C — la pertenencia categoría→familia se administra en CMS.
       // Si el CMS respondió, su declaración es autoritativa (aunque esté
@@ -177,13 +185,13 @@ async function readPublicListing(data: {
     }
 
     if (contract.source === "places") {
-      const places = await listPublishedPlaces({
+      const [places, businesses] = await Promise.all([listPublishedPlaces({
         data: { destinationSlug: data.destino, previewMedia: data.previewMedia },
-      }).catch(() => []);
-      return buildPublicListing({ family: contract.id, destino: data.destino, places });
+      }).catch(() => []), listMarketplaceBusinesses().catch(() => [])]);
+      return buildPublicListing({ family: contract.id, destino: data.destino, places, businesses });
     }
 
-    const [destinations, events, businesses, places, taxonomy, zones] = await Promise.all([
+    const [destinations, events, businesses, places, taxonomy, zones, experiences] = await Promise.all([
       listPublishedDestinations().catch(() => []),
       listPublishedEvents({ data: { upcomingOnly: true, limit: 24 } }).catch(() => []),
       listMarketplaceBusinesses().catch(() => []),
@@ -194,6 +202,7 @@ async function readPublicListing(data: {
         (): ListingFamilyTaxonomyResult => ({ available: false, taxonomy: {} }),
       ),
       listPublishedZones(data.destino).catch(() => []),
+      import("@/lib/experiences/experience-public-reads.server").then(({ listExperiencesListing }) => listExperiencesListing({ destino: data.destino })),
     ]);
     const experienceSlugs = new Set(
       taxonomy.available
@@ -205,9 +214,10 @@ async function readPublicListing(data: {
       destino: data.destino,
       destinations,
       events,
-      businesses: businesses.filter((business) => experienceSlugs.has(business.category_slug)),
+      businesses: businesses.filter((business) => experienceSlugs.has(business.category_slug) || business.category_slug === "cenotes"),
       places,
       zones,
+      experienceCards: experiences.dto.items,
     });
   }
 }
@@ -239,12 +249,20 @@ export const getPublicBusinessCategoryListing = createServerFn({ method: "GET" }
       return buildPublicListing({ family: "empresas", destino: data.destino, categorySlugs: [] });
     }
 
-    const businesses = await listMarketplaceBusinesses().catch(() => []);
+    const [businesses, places, destinations] = await Promise.all([
+      listMarketplaceBusinesses().catch(() => []),
+      data.categorySlug === "cenotes"
+        ? listPublishedPlaces({ data: { destinationSlug: data.destino, previewMedia: false } }).catch(() => [])
+        : Promise.resolve([]),
+      listPublishedDestinations().catch(() => []),
+    ]);
+    const destinationNames = new Map(destinations.map((d) => [d.slug, d.name]));
     const dto = buildPublicListing({
       family: "empresas",
       destino: data.destino,
       businesses,
       categorySlugs: [data.categorySlug],
+      destinationLabelOf: (slug) => destinationNames.get(slug) ?? slug,
     });
 
     const label = data.categoryLabel || dto.label;
@@ -252,6 +270,7 @@ export const getPublicBusinessCategoryListing = createServerFn({ method: "GET" }
 
     return {
       ...dto,
+      items: mergeListingCards(dto.items, places.filter(isCenotePlace).map(placeToTourismCard)),
       label,
       route: data.destino
         ? `/oriente-maya/${data.destino}/${data.categorySlug}`

@@ -155,6 +155,8 @@ export const getPublicDestinationBySlug = createServerFn({ method: "GET" })
   });
 
 export interface DestinationRelatedDTO {
+  /** Published categories before the destination's visual sample is selected. */
+  availableCategorySlugs?: string[];
   hoteles: MarketplaceBusinessCard[];
   restaurantes: MarketplaceBusinessCard[];
   experiencias: MarketplaceBusinessCard[];
@@ -604,6 +606,7 @@ export const getDestinationRelated = createServerFn({ method: "GET" })
       eventos: [],
     };
     const bizById = new Map(cards.map((c) => [c.id, c] as const));
+    grouped.availableCategorySlugs = [...new Set(cards.map((card) => card.category_slug))];
     for (const c of cards) {
       if (HOTEL_CATS.has(c.category_slug)) grouped.hoteles.push(c);
       else if (RESTO_CATS.has(c.category_slug)) grouped.restaurantes.push(c);

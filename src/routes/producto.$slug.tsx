@@ -80,8 +80,9 @@ function buildProductContext(p: MarketplaceProductDetail): RouteContextDeclarati
         destination: destSlug,
       })
     : `/marketplace/${p.business.slug}`;
-  const kindDefaults = hasTerritorial
+  const entityAncestors = hasTerritorial
     ? [
+        { kind: "region" as const, slug: "oriente-maya", label: "Oriente Maya", href: "/oriente-maya" },
         {
           kind: "destination" as const,
           slug: destSlug,
@@ -121,9 +122,9 @@ function buildProductContext(p: MarketplaceProductDetail): RouteContextDeclarati
       label: p.name,
       href: canonical,
     },
-    inherit: ["region", "destination", "category"],
+    ancestors: entityAncestors,
+    inherit: [],
     canonical,
-    kindDefaults,
   });
 }
 

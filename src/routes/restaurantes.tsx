@@ -3,7 +3,7 @@ import { PublicShell } from "@/components/discovery";
 import { buildPublicHead } from "@/lib/discovery/seo";
 import { SITE } from "@/config/site";
 import { getPublicListing } from "@/lib/listings/listing-public-reads.functions";
-import { categoryAncestors } from "@/lib/navigation/category-context";
+import { categoryAncestors, destinationSearch, withDestinationContext } from "@/lib/navigation/category-context";
 import {
   publishedDestinationsQueryOptions,
   useDestinationLabel,
@@ -25,7 +25,7 @@ function buildRestaurantesContext(
       kind: "category",
       slug: "restaurantes",
       label: "Restaurantes",
-      href: "/restaurantes",
+      href: withDestinationContext("/restaurantes", destino),
     },
     ancestors: explicitAncestors,
     inherit: [],
@@ -35,7 +35,7 @@ function buildRestaurantesContext(
 
 export const Route = createFileRoute("/restaurantes")({
   validateSearch: (search: Record<string, unknown>) => ({
-    destino: typeof search.destino === "string" ? search.destino : undefined,
+    ...destinationSearch(search),
     presentacion:
       search.presentacion === "cinematografica" ? ("cinematografica" as const) : undefined,
   }),

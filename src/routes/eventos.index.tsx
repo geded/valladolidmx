@@ -4,7 +4,7 @@ import { buildPublicHead } from "@/lib/discovery/seo";
 import { SITE } from "@/config/site";
 import { getPublicListing } from "@/lib/listings/listing-public-reads.functions";
 import { ListingPremiumSurfaceFromDTO } from "@/components/listing-premium/ListingPremiumSurface";
-import { categoryAncestors } from "@/lib/navigation/category-context";
+import { categoryAncestors, destinationSearch, withDestinationContext } from "@/lib/navigation/category-context";
 import {
   publishedDestinationsQueryOptions,
   useDestinationLabel,
@@ -18,7 +18,7 @@ function buildEventosContext(
 ): RouteContextDeclaration {
   const explicitAncestors = categoryAncestors(destino, destinationLabel);
   return defineRouteContext({
-    current: { kind: "category", slug: "eventos", label: "Eventos", href: "/eventos" },
+    current: { kind: "category", slug: "eventos", label: "Eventos", href: withDestinationContext("/eventos", destino) },
     ancestors: explicitAncestors,
     inherit: [],
     canonical: "/eventos",
@@ -26,8 +26,7 @@ function buildEventosContext(
 }
 
 export const Route = createFileRoute("/eventos/")({
-  validateSearch: (search: Record<string, unknown>): { destino?: string } =>
-    typeof search.destino === "string" && search.destino ? { destino: search.destino } : {},
+  validateSearch: destinationSearch,
   loaderDeps: ({ search }) => ({ destino: search.destino }),
 
   head: () =>

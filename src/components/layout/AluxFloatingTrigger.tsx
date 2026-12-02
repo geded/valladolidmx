@@ -80,6 +80,9 @@ import { rankAluxCandidates } from "@/lib/alux/personalization";
 import { attachDistance } from "@/lib/alux/proximity";
 import { useAluxMemory } from "@/lib/alux/use-alux-memory";
 import { emitAluxSignal } from "@/lib/alux/signal-emitter";
+import { navigationSignals } from "@/lib/alux/behavior-signals";
+import { getLatestResolvedContext } from "@/lib/context-engine/live-context";
+import { explorationFromSignals, explorationHumanSummary } from "@/lib/traveler/trip-brief";
 import { useAnonymousTrip } from "@/lib/traveler/anonymous-draft";
 import { useAluxFloatingPresence } from "@/lib/alux/floating-presence";
 import { useVisitorGeolocation } from "@/components/maps/useVisitorGeolocation";
@@ -145,7 +148,9 @@ export function AluxFloatingTrigger() {
   // En cualquier otra superficie el Sheet abre en "modo descubrimiento".
   const isCanonicalTree = pathname.startsWith("/oriente-maya/");
   const declaresOwnContext =
-    pathname === "/rutas" ||
+    ["/hoteles", "/restaurantes", "/experiencias", "/eventos", "/lugares", "/rutas", "/que-hacer", "/promociones", "/casas-de-vacaciones"].includes(pathname.replace(/\/$/, "")) ||
+    pathname.startsWith("/producto/") ||
+    pathname.startsWith("/eventos/") ||
     pathname.startsWith("/rutas/") ||
     pathname.startsWith("/casas-de-vacaciones");
   const contextIsRelevant =
@@ -560,10 +565,12 @@ export function AluxFloatingTrigger() {
       if (!key) return;
       void emitAluxSignal({ kind, key, context: { ...base, targetType: targetType ?? null } });
     };
-    emit("territory_viewed", ctx.destination?.slug, "destination");
-    emit("category_explored", ctx.category?.slug, "category");
-    emit("entity_viewed", ctx.business?.slug, "business");
-    emit("entity_viewed", ctx.product?.slug, "product");
+    const live = getLatestResolvedContext();
+    if (live && (live.canonical.split("?")[0] === pathname || pathname === `/producto/${live.current.slug}`)) {
+      for (const signal of navigationSignals(live)) {
+        emit(signal.kind, signal.key, live.current.kind);
+      }
+    }
   }, [
     ctx.destination?.slug,
     ctx.category?.slug,
@@ -829,7 +836,7 @@ export function AluxFloatingTrigger() {
             business={ctx.business}
             product={ctx.product}
             selection={selection}
-            {...(selectionTask ? { operationalContext: selectionTask } : {})}
+            operationalContext={[selectionTask, explorationHumanSummary(explorationFromSignals(behaviorSummary))].filter(Boolean).join("\n").slice(0, 1400)}
             onReview={() => {
               setOpen(false);
               void navigate({ to: "/cuenta/mi-viaje", search: { vista: "concierge" } });

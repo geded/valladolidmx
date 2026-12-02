@@ -22,6 +22,7 @@ import { RegionDestinationsPremiumSurface } from "@/components/destination-premi
 
 import { listPublishedDestinations } from "@/lib/cms/public-reads.functions";
 import { defineRouteContext, type RouteContextDeclaration } from "@/lib/context-engine";
+import { destinationSearch } from "@/lib/navigation/category-context";
 
 /**
  * H-02 · I7 · Fila 1 — Región-hub declara contexto raíz.
@@ -52,9 +53,7 @@ export const Route = createFileRoute("/oriente-maya/")({
     search: Record<string, unknown>,
   ): { destination?: string; presentacion?: string } => ({
     destination:
-      typeof search.destination === "string" && /^[a-z0-9-]+$/.test(search.destination)
-        ? search.destination
-        : undefined,
+      destinationSearch(search).destino,
     presentacion: search.presentacion === "cinematografica" ? "cinematografica" : undefined,
   }),
   loader: async () => {

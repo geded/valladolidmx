@@ -18,6 +18,8 @@
  *    `og:*` ni en el HTML server-rendered.
  */
 import { useEffect, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
+import { destinationFromLocation } from "./category-context";
 import type { ContextNode, ResolvedContext } from "@/lib/context-engine";
 
 const STORAGE_KEY = "vll:nav:session:v1";
@@ -663,4 +665,16 @@ export function useNavigationSession(): NavigationSessionSnapshot | null {
     };
   }, []);
   return snapshot;
+}
+
+/** URL scope first; live session can only fill the currently open entity. */
+export function useActiveDestination(): string | null {
+  const location = useRouterState({ select: (state) => state.location });
+  const session = useNavigationSession();
+  const explicit = destinationFromLocation(location.pathname, location.search);
+  if (explicit) return explicit;
+  const detail = /^\/(?:producto|eventos|rutas)\/[^/]+\/?$/.test(location.pathname);
+  if (!detail || !session) return null;
+  const sameEntity = session.canonical === location.pathname || (location.pathname === `/producto/${session.product?.slug}`);
+  return sameEntity ? session.destination?.slug ?? null : null;
 }
