@@ -1,5 +1,12 @@
 # Roadmap
 
+## Regreso del selector territorial · 2026-12-02
+- [x] Ampliación 05:48 UTC: enlace «Volver a Cena Romántica en Cenote · Valladolid» desde El Cuyo, validado y probado también tras recarga.
+- [x] Reproducido: Cena Romántica → El Cuyo → Valladolid terminaba en la portada del destino.
+- [x] Corrección autorizada 05:46 UTC: referencias de salida por destino conservadas y revalidadas por el resolver canónico; sin cambios de datos, plantillas o publicación.
+- [x] 20 pruebas PASS, lint sin errores, build automático OK; ida/regreso/recarga en 1440/834/430/390 sin errores de ejecución ni desbordes; ficha preservada.
+- [ ] Cierre documental/publicación: control de autorizaciones falla por conciliaciones históricas ajenas al delta; no se modifican. Safari físico y aceptación visual humana pendientes. Informe docs/destination-switch-return-2026-12-02.md.
+
 ## Navegación territorial: cenotes, experiencias y filtros · 2026-12-02
 - [x] Reproducir y explicar: Xcanahaltun, Chukum y Palomitas están publicados como empresas y sí aparecen en /oriente-maya/valladolid/cenotes; no entran en Lugares/Qué hacer porque esas lecturas usan points_of_interest (Suytun, Zací e Ik Kil). La ficha de destino no ofrece acceso visible a Cenotes.
 - [x] Auditar experiencias: /experiencias?destino=valladolid muestra cinco productos; /oriente-maya/valladolid/experiencias muestra dos empresas. El contrato territorial aún declara businesses y el comercial products; destination y destino tienen significados distintos y algunos enlaces/filter URLs ignoran el territorio.

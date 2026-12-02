@@ -21,12 +21,95 @@ import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { destinationFromLocation } from "./category-context";
 import type { ContextNode, ResolvedContext } from "@/lib/context-engine";
+import type { SwitchFromRef } from "./destination-switch.functions";
 
 const STORAGE_KEY = "vll:nav:session:v1";
 const TTL_MS = 30 * 60_000;
 const SCHEMA_VERSION = 1;
 const AUTH_RETURN_KEY = "vmx.auth.next";
 const PLANNER_ORIGIN_KEY = "vll:nav:planner-origin:v1";
+const SWITCH_ORIGINS_KEY = "vll:nav:switch-origins:v1";
+
+export interface DestinationSwitchReminder {
+  from: SwitchFromRef;
+  label: string;
+}
+
+/** Most recent entity left in another territory, not a fallback landing. */
+export function readDestinationSwitchReminder(
+  destination: string,
+): DestinationSwitchReminder | null {
+  if (!hasWindow()) return null;
+  try {
+    const entries = JSON.parse(sessionStorage.getItem(SWITCH_ORIGINS_KEY) ?? "{}") as Record<
+      string,
+      { at: number; label?: string }
+    >;
+    for (const [slug, entry] of Object.entries(entries).sort(([, a], [, b]) => b.at - a.at)) {
+      if (slug === destination) continue;
+      const from = readDestinationSwitchOrigin(slug);
+      if (from && (from.product || from.business) && typeof entry.label === "string") {
+        return { from, label: entry.label.slice(0, 160) };
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Departure references only; the public resolver revalidates every return. */
+export function readDestinationSwitchOrigin(destination: string): SwitchFromRef | null {
+  if (!hasWindow()) return null;
+  try {
+    const entries = JSON.parse(sessionStorage.getItem(SWITCH_ORIGINS_KEY) ?? "{}") as Record<
+      string,
+      { at?: unknown; from?: SwitchFromRef }
+    >;
+    const entry = entries[destination];
+    if (
+      !entry ||
+      typeof entry.at !== "number" ||
+      entry.at > Date.now() ||
+      Date.now() - entry.at > TTL_MS ||
+      entry.from?.destination !== destination
+    )
+      return null;
+    const from = entry.from;
+    if (
+      [from.destination, from.category, from.business, from.product].some(
+        (slug) =>
+          slug != null && (typeof slug !== "string" || !/^[a-z0-9][a-z0-9-]{0,199}$/.test(slug)),
+      )
+    )
+      return null;
+    return from;
+  } catch {
+    return null;
+  }
+}
+
+export function rememberDestinationSwitchOrigin(from: SwitchFromRef, label?: string): void {
+  if (!hasWindow() || !from.destination) return;
+  try {
+    const entries = JSON.parse(sessionStorage.getItem(SWITCH_ORIGINS_KEY) ?? "{}") as Record<
+      string,
+      { at: number; from: SwitchFromRef; label?: string }
+    >;
+    const fresh = Object.entries(entries).filter(
+      ([, entry]) => entry && typeof entry.at === "number" && Date.now() - entry.at <= TTL_MS,
+    );
+    const kept = Object.fromEntries(fresh.slice(-19));
+    kept[from.destination] = {
+      at: Date.now(),
+      from,
+      ...(label ? { label: label.slice(0, 160) } : {}),
+    };
+    sessionStorage.setItem(SWITCH_ORIGINS_KEY, JSON.stringify(kept));
+  } catch {
+    // Blocked storage never prevents switching destinations.
+  }
+}
 
 export interface PlannerOrigin {
   path: string;
@@ -675,6 +758,8 @@ export function useActiveDestination(): string | null {
   if (explicit) return explicit;
   const detail = /^\/(?:producto|eventos|rutas)\/[^/]+\/?$/.test(location.pathname);
   if (!detail || !session) return null;
-  const sameEntity = session.canonical === location.pathname || (location.pathname === `/producto/${session.product?.slug}`);
-  return sameEntity ? session.destination?.slug ?? null : null;
+  const sameEntity =
+    session.canonical === location.pathname ||
+    location.pathname === `/producto/${session.product?.slug}`;
+  return sameEntity ? (session.destination?.slug ?? null) : null;
 }
