@@ -1,5 +1,10 @@
 # Roadmap
 
+## Navegación territorial: cenotes, experiencias y filtros · 2026-12-02
+- [x] Reproducir y explicar: Xcanahaltun, Chukum y Palomitas están publicados como empresas y sí aparecen en /oriente-maya/valladolid/cenotes; no entran en Lugares/Qué hacer porque esas lecturas usan points_of_interest (Suytun, Zací e Ik Kil). La ficha de destino no ofrece acceso visible a Cenotes.
+- [x] Auditar experiencias: /experiencias?destino=valladolid muestra cinco productos; /oriente-maya/valladolid/experiencias muestra dos empresas. El contrato territorial aún declara businesses y el comercial products; destination y destino tienen significados distintos y algunos enlaces/filter URLs ignoran el territorio.
+- [x] Diagnóstico y corrección mínima propuesta: una entrada oficial por catálogo, lectura pública coherente, redirección/compatibilidad para enlaces existentes, contexto de retorno explícito y pruebas de ida/regreso/recarga. Sin modificar datos, plantillas, código funcional ni publicar; espera autorización del Founder.
+
 ## Reparación del recorrido Alux → Arma tu viaje → Concierge · 2026-12-01
 - [x] Ampliación Founder 05:14 UTC: Alux invita al registro y al perfil existente; información pública sin cuenta, acompañamiento personal con cuenta; acciones de perfil ocultas en modos de trabajo.
 - [x] Contexto del banner transmitido; etapa declarada separada de fechas, destino explorado y GPS autorizado; no vuelve a ofrecerse la pregunta contestada.
