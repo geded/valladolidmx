@@ -17,6 +17,7 @@ export const AluxMemorySummarySchema = z
   .object({
     version: z.literal(ALUX_MEMORY_SUMMARY_VERSION),
     interests: z.array(slug).max(30).default([]),
+    exploredEntities: z.array(z.string().regex(/^(business|product|event|place|route):[a-z0-9-]{1,100}$/)).max(30).default([]),
     party: z
       .object({
         adults: z.number().int().min(0).max(30).optional(),
@@ -48,6 +49,7 @@ export type AluxMemorySummary = z.infer<typeof AluxMemorySummarySchema>;
 export const EMPTY_MEMORY_SUMMARY: AluxMemorySummary = {
   version: ALUX_MEMORY_SUMMARY_VERSION,
   interests: [],
+  exploredEntities: [],
   party: null,
   preferences: null,
   categoryAffinity: [],
@@ -78,6 +80,7 @@ export function toMemorySummary(input: {
   return AluxMemorySummarySchema.parse({
     version: ALUX_MEMORY_SUMMARY_VERSION,
     interests: clean(input.signals.savedKeys ?? []),
+    exploredEntities: [...new Set(input.signals.viewedEntityKeys)].filter((v) => /^(business|product|event|place|route):[a-z0-9-]{1,100}$/.test(v)).slice(-30),
     party: input.party ?? null,
     preferences: input.preferences ?? null,
     categoryAffinity: clean(topCategories),
@@ -95,4 +98,15 @@ export function normalizeMemorySummary(raw: unknown, now = Date.now()): AluxMemo
   if (!parsed.success) return null;
   if (now - parsed.data.updatedAt > parsed.data.ttlMs) return null;
   return parsed.data;
+}
+
+/** Existing handoff vocabulary, enriched from the traveler's own cloud projection. */
+export function territorialMemoryFromProjection(existing: unknown, raw: unknown, personalization: string, now = Date.now()): Record<string, unknown> | null {
+  if (personalization === "paused") return null;
+  const summary = normalizeMemorySummary(raw, now);
+  const memory = existing && typeof existing === "object" && !Array.isArray(existing) ? existing as Record<string, unknown> : {};
+  if (!summary) return Object.keys(memory).length ? memory : null;
+  const merge = (key: string, values: readonly string[]) => [...new Set([...(Array.isArray(memory[key]) ? memory[key] as unknown[] : []), ...values])];
+  const fichas = summary.exploredEntities.map((key) => (key.split(":").at(-1) ?? key).replace(/-/g, " ")).join(", ");
+  return { ...memory, visited_destinations: merge("visited_destinations", summary.territoryAffinity), visited_categories: merge("visited_categories", summary.categoryAffinity), summary: [typeof memory["summary"] === "string" ? memory["summary"] : "", fichas ? `Fichas consultadas (no seleccionadas ni reservadas): ${fichas}` : ""].filter(Boolean).join("\n") };
 }

@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
+  "id": "PCA-2026-123",
+  "title": "Conexión completa del recorrido por viajero a Monitor, Alux y expediente",
+  "status": "Approved",
+  "branch": "main",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-02 05:19 UTC: «Recuerdos que todo eso se guarda por viajero en la sección del monitor e inteligencia». Autorización 05:20 UTC: «Autorizado , complementa los controles y toda la conexión completa». Delta limitado a atribución de eventos a identidad autenticada, sincronización de memoria existente, separación entre visitas y selecciones, restauración por cuenta, enriquecimiento del expediente confirmado y guarda de error en el monitor; sin publicar, modificar roles, migraciones ni enviar el viaje real.",
+  "permissions": [
+    {
+      "operation": "modify",
+      "path": "src/components/alux/AluxMemorySyncRunner.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/lib/alux/AGENTS.md"
+    },
+    {
+      "operation": "modify",
+      "path": "src/lib/alux/memory-store.ts"
+    },
+    {
+      "operation": "modify",
+      "path": "src/lib/alux/memory-summary.ts"
+    },
+    {
+      "operation": "modify",
+      "path": "src/lib/alux/use-alux-memory.ts"
+    },
+    {
+      "operation": "modify",
+      "path": "src/lib/visitor-intel/events.ts"
+    },
+    {
+      "operation": "modify",
+      "path": "src/lib/visitor-intel/ingest.functions.ts"
+    }
+  ],
+  "public_routes": [
+    "/experiencias",
+    "/oriente-maya/valladolid/restaurantes/copalli-cafe",
+    "/cuenta/mi-viaje",
+    "/cms/visitor-intel"
+  ],
+  "required_feature_flags": [],
+  "required_tests": [
+    "107+ pruebas de identidad, memoria, navegación, personalización y handoff",
+    "Sesión real: Copalli → revisión, nuevo contexto de dispositivo → misma memoria",
+    "Editor sin permisos administrativos conserva 403 sin romper panel",
+    "Inventario e integridad Governance, Scope Gate, comparación visual sin rediseño"
+  ]
+}

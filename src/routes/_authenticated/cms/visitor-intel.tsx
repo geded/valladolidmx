@@ -66,6 +66,7 @@ import {
 } from "@/lib/visitor-intel/plain-language";
 import { PagePerformancePanel } from "@/components/visitor-intel/PagePerformancePanel";
 import { VisitorIntelModuleNav } from "@/components/visitor-intel/VisitorIntelModuleNav";
+import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_authenticated/cms/visitor-intel")({
   validateSearch: z.object({
@@ -75,6 +76,10 @@ export const Route = createFileRoute("/_authenticated/cms/visitor-intel")({
   head: () => ({
     meta: [
       { title: "Inteligencia del visitante · CMS · Valladolid.mx" },
+      { property: "og:title", content: "Inteligencia del visitante · Valladolid.mx" },
+      { property: "og:description", content: "Monitor e inteligencia del recorrido de los viajeros de Valladolid.mx." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:
@@ -89,6 +94,13 @@ export const Route = createFileRoute("/_authenticated/cms/visitor-intel")({
 type Windw = 7 | 30 | 90;
 
 function VisitorIntelCenter() {
+  const { roles, loading } = useAuth();
+  if (loading) return <p className="text-sm text-muted-foreground">Comprobando acceso…</p>;
+  if (!roles.includes("admin") && !roles.includes("super_admin")) return <section className="mx-auto max-w-7xl"><h1 className="text-2xl font-semibold">Inteligencia del visitante</h1><p className="mt-3 text-sm text-muted-foreground">Esta información solo está disponible para Administración. Tu cuenta de editor no tiene acceso a los recorridos de otros viajeros.</p></section>;
+  return <VisitorIntelAuthorizedCenter />;
+}
+
+function VisitorIntelAuthorizedCenter() {
   const search = Route.useSearch();
   const mode = search.mode ?? "real";
   const runId = search.run;

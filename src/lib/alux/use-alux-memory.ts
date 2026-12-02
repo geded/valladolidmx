@@ -4,13 +4,14 @@
  * en la primera hidratación devuelve el estado neutro.
  */
 import { useCallback, useEffect, useState } from "react";
-import { summarizeSignals, type AluxSignalSummary, EMPTY_SIGNAL_SUMMARY } from "./behavior-signals";
+import { type AluxSignalSummary, EMPTY_SIGNAL_SUMMARY } from "./behavior-signals";
 import {
   NEUTRAL_MEMORY,
   clearAluxMemory,
   readAluxMemory,
   setAluxPersonalization,
   subscribeAluxMemory,
+  getAluxSignalSummary,
   type AluxMemoryRecord,
   type AluxPersonalizationState,
 } from "./memory-store";
@@ -48,7 +49,7 @@ export function useAluxMemory(): UseAluxMemoryResult {
   const summary =
     !hydrated || paused || !memory.subjectId
       ? EMPTY_SIGNAL_SUMMARY
-      : summarizeSignals({ signals: memory.signals });
+      : getAluxSignalSummary();
 
   return {
     hydrated,

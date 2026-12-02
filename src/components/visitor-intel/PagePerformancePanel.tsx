@@ -115,7 +115,7 @@ export function PagePerformancePanel() {
         <p className="mt-4 text-sm text-muted-foreground">Calculando…</p>
       ) : query.isError ? (
         <p className="mt-4 text-sm text-destructive">No fue posible leer el rendimiento.</p>
-      ) : !snapshot || snapshot.total_views === 0 ? (
+      ) : !snapshot?.funnel || !snapshot.journey || snapshot.total_views === 0 ? (
         <p className="mt-4 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
           Todavía no hay visitas registradas en este periodo. Las señales empiezan a acumularse
           desde que se activó la medición.

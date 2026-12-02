@@ -41,6 +41,8 @@ export interface AluxMemoryRecord {
   readonly version: typeof ALUX_MEMORY_VERSION;
   /** Identificador seudónimo aleatorio del navegador. Nunca derivado. */
   readonly subjectId: string;
+  /** Local ownership guard only; never included in model or summary payloads. */
+  readonly accountUserId?: string;
   /**
    * R1-E-R3 · Secreto aleatorio local que acredita POSESIÓN del navegador
    * al fusionar la memoria anónima con una cuenta. Sólo su hash viaja al
@@ -101,6 +103,7 @@ export function normalizeMemory(raw: unknown, now = Date.now()): AluxMemoryRecor
   return {
     version: ALUX_MEMORY_VERSION,
     subjectId: r.subjectId,
+    ...(typeof r.accountUserId === "string" ? { accountUserId: r.accountUserId } : {}),
     ...(possessionSecret ? { possessionSecret } : {}),
     personalization,
     signals,
@@ -188,6 +191,7 @@ export function setAluxPersonalization(
 /** Borra por completo lo que Alux recuerda en este dispositivo. */
 export function clearAluxMemory(): void {
   cache = null;
+  remoteSummary = null;
   if (hasWindow()) {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -196,6 +200,20 @@ export function clearAluxMemory(): void {
     }
   }
   for (const listener of listeners) listener(NEUTRAL_MEMORY);
+}
+
+export function shouldClearAccountMemory(owner: string | undefined, nextUserId: string | null): boolean {
+  return Boolean(owner && owner !== nextUserId);
+}
+
+/** Reuse the existing memory record, clearing a previous account before binding. */
+export function bindAluxMemoryAccount(userId: string | null): void {
+  if (!hasWindow()) return;
+  const current = readAluxMemory();
+  if (shouldClearAccountMemory(current.accountUserId, userId)) clearAluxMemory();
+  if (!userId) return;
+  const memory = ensureAluxMemory();
+  if (memory.accountUserId !== userId) persist({ ...memory, accountUserId: userId });
 }
 
 /**
@@ -247,6 +265,7 @@ let remoteSummary: {
   readonly categoryAffinity: readonly string[];
   readonly territories: readonly string[];
   readonly saved: readonly string[];
+  readonly viewed: readonly string[];
 } | null = null;
 
 export function applyRemoteMemorySummary(
@@ -254,6 +273,7 @@ export function applyRemoteMemorySummary(
     readonly categoryAffinity: readonly string[];
     readonly territoryAffinity: readonly string[];
     readonly interests: readonly string[];
+    readonly exploredEntities?: readonly string[];
   } | null,
 ): void {
   remoteSummary = summary
@@ -261,6 +281,7 @@ export function applyRemoteMemorySummary(
         categoryAffinity: summary.categoryAffinity,
         territories: summary.territoryAffinity,
         saved: summary.interests,
+        viewed: summary.exploredEntities ?? [],
       }
     : null;
   for (const listener of listeners) listener(readAluxMemory());
@@ -280,11 +301,12 @@ function mergeRemoteSummary(local: AluxSignalSummary): AluxSignalSummary {
     new Set([...local.exploredTerritories, ...remoteSummary.territories]),
   );
   const saved = Array.from(new Set([...local.savedKeys, ...remoteSummary.saved]));
+  const viewed = Array.from(new Set([...local.viewedEntityKeys, ...remoteSummary.viewed]));
   const added =
-    Object.keys(affinity).length + territories.length + saved.length >
+    Object.keys(affinity).length + territories.length + saved.length + viewed.length >
     Object.keys(local.categoryAffinity).length +
       local.exploredTerritories.length +
-      local.savedKeys.length;
+      local.savedKeys.length + local.viewedEntityKeys.length;
   if (!added) return local;
   return {
     ...local,
@@ -292,6 +314,7 @@ function mergeRemoteSummary(local: AluxSignalSummary): AluxSignalSummary {
     categoryAffinity: affinity,
     exploredTerritories: territories,
     savedKeys: saved,
+    viewedEntityKeys: viewed,
     reason: local.enabled
       ? `${local.reason} Complementado con tu memoria de viaje guardada en tu cuenta.`
       : "Recuperamos tus intereses guardados en tu cuenta.",

@@ -34,6 +34,7 @@ import {
   type TripBrief,
 } from "./trip-brief";
 import { planningIntentSchema, readPlanningIntent, caseItemsFromTrip } from "./planning-intent";
+import { territorialMemoryFromProjection } from "@/lib/alux/memory-summary";
 
 // -------------------------------------------------------------------------
 // Contrato público (estable)
@@ -1115,6 +1116,13 @@ async function attachHandoffContext(args: {
   }
 
   const [profileRes, couponsRes] = await Promise.all([profilePromise, couponsPromise]);
+  // Own-account RLS read: the shared projection is the sole cloud memory authority.
+  const { data: projection } = await userSupabase
+    .from("traveler_memory_projection")
+    .select("summary,personalization")
+    .eq("user_id", userId)
+    .maybeSingle();
+  memory = territorialMemoryFromProjection(memory, projection?.summary, projection?.personalization ?? "active");
 
   const planSnapshotItems = planItems.map((r) => {
     const snap = (r.snapshot as TravelPlanItemSnapshot) ?? {};

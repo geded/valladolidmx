@@ -21,53 +21,94 @@ import {
   getAluxPossessionSecret,
   getAluxSignalSummary,
   readAluxMemory,
+  clearAluxMemory,
+  subscribeAluxMemory,
+  setAluxPersonalization,
+  bindAluxMemoryAccount,
 } from "@/lib/alux/memory-store";
 import { toMemorySummary } from "@/lib/alux/memory-summary";
+import { useServerFn } from "@tanstack/react-start";
+import { getTravelerMemoryProjection, syncTravelerMemoryProjection } from "@/lib/alux/memory-projection.functions";
 
 export function AluxMemorySyncRunner() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const syncedFor = useRef<string | null>(null);
+  const previousAccount = useRef<string | null>(null);
+  const fetchProjection = useServerFn(getTravelerMemoryProjection);
+  const syncProjection = useServerFn(syncTravelerMemoryProjection);
 
   useEffect(() => {
+    if (loading) return;
+    bindAluxMemoryAccount(user?.id ?? null);
     if (!user?.id) {
+      if (previousAccount.current) clearAluxMemory();
+      previousAccount.current = null;
       syncedFor.current = null;
       applyRemoteMemorySummary(null);
       return;
     }
     if (syncedFor.current === user.id) return;
+    if (previousAccount.current && previousAccount.current !== user.id) {
+      applyRemoteMemorySummary(null);
+      clearAluxMemory();
+    }
     syncedFor.current = user.id;
+    previousAccount.current = user.id;
 
     let cancelled = false;
+    let ready = false;
+    let inFlight = false;
+    let pending = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let lastFingerprint = "";
+    const save = async () => {
+      if (cancelled || !ready) return;
+      if (inFlight) { pending = true; return; }
+      const memory = readAluxMemory();
+      const summary = toMemorySummary({ signals: getAluxSignalSummary(), ttlMs: ALUX_MEMORY_TTL_MS });
+      const fingerprint = JSON.stringify({ ...summary, updatedAt: 0, personalization: memory.personalization });
+      if (fingerprint === lastFingerprint) return;
+      inFlight = true;
+      try {
+        const secret = getAluxPossessionSecret();
+        const saved = await syncProjection({ data: { summary, personalization: memory.personalization, ...(secret ? { possessionSecret: secret } : {}) } });
+        if (!cancelled && saved.ok) lastFingerprint = fingerprint;
+      } catch { /* offline: the next signal or visibility change retries */ }
+      finally {
+        inFlight = false;
+        if (pending && !cancelled) { pending = false; void save(); }
+      }
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { void save(); }, 1500);
+    };
+    const unsubscribe = subscribeAluxMemory(schedule);
+    const onVisible = () => { if (document.visibilityState === "visible") schedule(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", schedule);
     void (async () => {
       try {
-        const mod = await import("@/lib/alux/memory-projection.functions");
-        const remote = await mod.getTravelerMemoryProjection();
+        const remote = await fetchProjection();
         if (cancelled) return;
         if (remote?.summary) applyRemoteMemorySummary(remote.summary);
+        if (remote.personalization === "paused") setAluxPersonalization("paused");
 
-        const memory = readAluxMemory();
-        if (memory.personalization === "paused") return;
-        const summary = toMemorySummary({
-          signals: getAluxSignalSummary(),
-          ttlMs: ALUX_MEMORY_TTL_MS,
-        });
-        const saved = await mod.syncTravelerMemoryProjection({
-          data: {
-            summary,
-            personalization: memory.personalization,
-            possessionSecret: getAluxPossessionSecret() || undefined,
-          },
-        });
-        if (!cancelled && saved?.summary) applyRemoteMemorySummary(saved.summary);
       } catch {
         /* la memoria local sigue operando; la nube es complemento */
       }
+      finally { ready = true; if (!cancelled) void save(); }
     })();
 
     return () => {
       cancelled = true;
+      syncedFor.current = null;
+      clearTimeout(timer);
+      unsubscribe();
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", schedule);
     };
-  }, [user?.id]);
+  }, [user?.id, loading, fetchProjection, syncProjection]);
 
   return null;
 }

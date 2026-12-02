@@ -15,6 +15,11 @@ import type { JourneyTransitionId, TrustLevel, VisitorStage } from "./journey";
 
 export const VISITOR_EVENT_SCHEMA_VERSION = "1.0.0" as const;
 
+/** Authenticated attribution is decided by the verified server session, not payload claims. */
+export function attributeAuthenticatedEvent(event: VisitorEvent, userId: string): VisitorEvent {
+  return { ...event, subject: { ...event.subject, subject_id: userId, is_authenticated: true } };
+}
+
 /** Sujeto observado — persona, no sesión. */
 export const VisitorSubjectSchema = z.object({
   /** Identificador estable del viajero (uuid). Puede ser anónimo local. */

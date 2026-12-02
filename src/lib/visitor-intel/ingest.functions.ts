@@ -22,6 +22,7 @@ import {
   VISITOR_EVENT_SCHEMA_VERSION,
   VisitorEventSchema,
   isCanonicalTransition,
+  attributeAuthenticatedEvent,
   type VisitorEvent,
 } from "./events";
 
@@ -88,10 +89,10 @@ export const ingestVisitorEvent = createServerFn({ method: "POST" })
   .inputValidator((data: { event: unknown }) => ({
     event: VisitorEventSchema.parse(data.event),
   }))
-  .handler(async ({ data }): Promise<IngestResult> => {
-    const { event } = data;
+  .handler(async ({ data, context }): Promise<IngestResult> => {
+    const event = attributeAuthenticatedEvent(data.event, context.userId);
 
-    if (!event.subject.is_authenticated || event.subject.trust_level === "N0_anonymous") {
+    if (!data.event.subject.is_authenticated || event.subject.trust_level === "N0_anonymous") {
       return { accepted: false, reason: "trust_mismatch" };
     }
     const canonicalError = validateIngestEvent(event);
