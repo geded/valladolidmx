@@ -79,6 +79,12 @@ import {
 import { rankAluxCandidates } from "@/lib/alux/personalization";
 import { attachDistance } from "@/lib/alux/proximity";
 import { useAluxMemory } from "@/lib/alux/use-alux-memory";
+import {
+  journeyInvitation,
+  journeyInviteDismissed,
+  dismissJourneyInvite,
+} from "@/lib/alux/journey-invitation";
+import { rememberAuthReturnPath as rememberJourneyReturn } from "@/lib/navigation/session-context";
 import { emitAluxSignal } from "@/lib/alux/signal-emitter";
 import { navigationSignals } from "@/lib/alux/behavior-signals";
 import { getLatestResolvedContext } from "@/lib/context-engine/live-context";
@@ -148,7 +154,17 @@ export function AluxFloatingTrigger() {
   // En cualquier otra superficie el Sheet abre en "modo descubrimiento".
   const isCanonicalTree = pathname.startsWith("/oriente-maya/");
   const declaresOwnContext =
-    ["/hoteles", "/restaurantes", "/experiencias", "/eventos", "/lugares", "/rutas", "/que-hacer", "/promociones", "/casas-de-vacaciones"].includes(pathname.replace(/\/$/, "")) ||
+    [
+      "/hoteles",
+      "/restaurantes",
+      "/experiencias",
+      "/eventos",
+      "/lugares",
+      "/rutas",
+      "/que-hacer",
+      "/promociones",
+      "/casas-de-vacaciones",
+    ].includes(pathname.replace(/\/$/, "")) ||
     pathname.startsWith("/producto/") ||
     pathname.startsWith("/eventos/") ||
     pathname.startsWith("/rutas/") ||
@@ -336,6 +352,24 @@ export function AluxFloatingTrigger() {
    */
   const { summary: behaviorSummary } = useAluxMemory();
   const { trip: anonymousTrip } = useAnonymousTrip();
+
+  // Invitación a actuar: contrasta lo explorado con lo elegido de verdad.
+  const { paused: memoryPaused } = useAluxMemory();
+  const [journeyDismissed, setJourneyDismissed] = useState(true);
+  useEffect(() => setJourneyDismissed(journeyInviteDismissed()), []);
+  const journeyInvite = useMemo(() => {
+    if (!hydrated || journeyDismissed) return null;
+    const selectedCount = isAuthed
+      ? (plan?.item_count ?? plan?.saved_items.length ?? 0)
+      : (anonymousTrip?.plannedItems.length ?? 0) + (anonymousTrip?.favorites.length ?? 0);
+    return journeyInvitation({
+      viewedCount: new Set(behaviorSummary.viewedEntityKeys).size,
+      territoryCount: new Set(behaviorSummary.exploredTerritories).size,
+      selectedCount,
+      isAuthed,
+      paused: memoryPaused || !behaviorSummary.enabled,
+    });
+  }, [hydrated, journeyDismissed, isAuthed, plan, anonymousTrip, behaviorSummary, memoryPaused]);
 
   /**
    * G8-R1-D-R1 · DEF-R1D-005 — Composición ÚNICA del contexto unificado.
@@ -566,7 +600,10 @@ export function AluxFloatingTrigger() {
       void emitAluxSignal({ kind, key, context: { ...base, targetType: targetType ?? null } });
     };
     const live = getLatestResolvedContext();
-    if (live && (live.canonical.split("?")[0] === pathname || pathname === `/producto/${live.current.slug}`)) {
+    if (
+      live &&
+      (live.canonical.split("?")[0] === pathname || pathname === `/producto/${live.current.slug}`)
+    ) {
       for (const signal of navigationSignals(live)) {
         emit(signal.kind, signal.key, live.current.kind);
       }
@@ -656,7 +693,7 @@ export function AluxFloatingTrigger() {
           <span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-alux/15">
             {/* Sistema visual canónico Alux IA (activo gobernado). */}
             <AluxMark family="avatar" size={20} decorative loading="eager" />
-            {nudge && !open && (
+            {(nudge || journeyInvite) && !open && (
               <span
                 aria-hidden
                 className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-alux ring-2 ring-background animate-pulse"
@@ -819,7 +856,54 @@ export function AluxFloatingTrigger() {
           ) : null}
 
           {/* Sugerencia proactiva consolidada: mismo Alux, dentro del panel. */}
-          {nudge ? (
+          {journeyInvite ? (
+            <div className="rounded-2xl border border-alux/25 bg-alux/5 px-3 py-2 text-[12px] text-foreground">
+              <p className="font-medium">
+                <span className="mr-1 text-alux" aria-hidden>
+                  ✨
+                </span>
+                {journeyInvite.message}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  className="min-h-9 rounded-full bg-alux px-3 text-[12px] font-medium text-alux-foreground"
+                  onClick={() => setAutoAsk(journeyInvite.prompt)}
+                >
+                  {journeyInvite.kind === "ask_what_is_missing"
+                    ? "Proponme un recorrido"
+                    : "Sí, propónmelo"}
+                </button>
+                {journeyInvite.inviteSignup ? (
+                  <button
+                    type="button"
+                    className="min-h-9 rounded-full border border-border bg-card px-3 text-[12px] font-medium"
+                    onClick={() => {
+                      rememberJourneyReturn(
+                        typeof window !== "undefined"
+                          ? window.location.pathname + window.location.search
+                          : "/",
+                      );
+                      setOpen(false);
+                      void navigate({ to: "/auth" });
+                    }}
+                  >
+                    Crear cuenta para guardarlo
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="min-h-9 rounded-full px-3 text-[12px] text-muted-foreground"
+                  onClick={() => {
+                    dismissJourneyInvite();
+                    setJourneyDismissed(true);
+                  }}
+                >
+                  Sigo explorando
+                </button>
+              </div>
+            </div>
+          ) : nudge ? (
             <p className="rounded-2xl border border-alux/25 bg-alux/5 px-3 py-2 text-[12px] font-medium text-foreground">
               <span className="mr-1 text-alux" aria-hidden>
                 ✨
@@ -836,7 +920,13 @@ export function AluxFloatingTrigger() {
             business={ctx.business}
             product={ctx.product}
             selection={selection}
-            operationalContext={[selectionTask, explorationHumanSummary(explorationFromSignals(behaviorSummary))].filter(Boolean).join("\n").slice(0, 1400)}
+            operationalContext={[
+              selectionTask,
+              explorationHumanSummary(explorationFromSignals(behaviorSummary)),
+            ]
+              .filter(Boolean)
+              .join("\n")
+              .slice(0, 1400)}
             onReview={() => {
               setOpen(false);
               void navigate({ to: "/cuenta/mi-viaje", search: { vista: "concierge" } });

@@ -2,7 +2,8 @@
 
 ## Alux invita a actuar según el recorrido · 2026-12-02
 - [x] Revisado: travel-intent usa señales recientes y clasifica cuatro vistas sin indicaciones/cupones como «perdido»; no contrasta con las selecciones reales. El dock sólo muestra un punto, no una invitación explícita basada en el recorrido.
-- [ ] Próximo delta de producto: usar memoria por viajero y selecciones reales para ofrecer una propuesta desde sitios explorados, preguntar qué necesita para decidir y permitir seguir explorando; registro para acompañamiento personal y confirmación para guardar/enviar. Reutilizar el panel y controles existentes, sin otro globo, seguimiento ni cerebro paralelo. Preparación registrada; falta implementar y verificar, con cierre de controles históricos y aceptación visual antes de publicar.
+- [x] Autorizado 06:48: invitación dentro del panel existente (≥3 lugares vistos vs. elegidos): «¿Qué te falta para decidir?» / «¿Te propongo un recorrido?», registro sin cuenta y «Sigo explorando»; 6 pruebas y prueba móvil 390 PASS. Publicación pendiente.
+- [ ] (histórico) Próximo delta de producto: usar memoria por viajero y selecciones reales para ofrecer una propuesta desde sitios explorados, preguntar qué necesita para decidir y permitir seguir explorando; registro para acompañamiento personal y confirmación para guardar/enviar. Reutilizar el panel y controles existentes, sin otro globo, seguimiento ni cerebro paralelo. Preparación registrada; falta implementar y verificar, con cierre de controles históricos y aceptación visual antes de publicar.
 
 ## Regreso del selector territorial · 2026-12-02
 - [x] Ampliación 05:48 UTC: enlace «Volver a Cena Romántica en Cenote · Valladolid» desde El Cuyo, validado y probado también tras recarga.
