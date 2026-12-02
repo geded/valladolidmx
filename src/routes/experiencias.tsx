@@ -3,7 +3,11 @@ import { PublicShell } from "@/components/discovery";
 import { buildPublicHead } from "@/lib/discovery/seo";
 import { SITE } from "@/config/site";
 import { getExperiencesListing } from "@/lib/experiences/experience-public-reads.functions";
-import { categoryAncestors, destinationSearch, withDestinationContext } from "@/lib/navigation/category-context";
+import {
+  categoryAncestors,
+  destinationSearch,
+  withDestinationContext,
+} from "@/lib/navigation/category-context";
 import {
   publishedDestinationsQueryOptions,
   useDestinationLabel,
@@ -11,7 +15,14 @@ import {
 import { defineRouteContext, type RouteContextDeclaration } from "@/lib/context-engine";
 import { ExperiencesListingSurface } from "@/components/experience-premium/ExperiencesListingSurface";
 import { getPublishedCompositionBySlug } from "@/lib/experience-builder/public-reads.functions";
-import { experienceCatalogConfig, experienceCatalogHero } from "@/lib/experiences/experience-catalog-hero";
+import {
+  experienceCatalogConfig,
+  experienceCatalogHero,
+} from "@/lib/experiences/experience-catalog-hero";
+import {
+  experienceFacetSearch,
+  readExperienceFacetSelection,
+} from "@/lib/experiences/experience-attributes";
 
 /**
  * H-02 · I5 — Declaración de contexto (patrón I4).
@@ -41,6 +52,7 @@ export const Route = createFileRoute("/experiencias")({
   validateSearch: (search: Record<string, unknown>) => ({
     ...destinationSearch(search),
     ...(typeof search.tema === "string" ? { tema: search.tema } : {}),
+    ...experienceFacetSearch(readExperienceFacetSelection(search.filtros)),
   }),
   loaderDeps: ({ search }) => ({ destino: search.destino }),
   loader: async ({ deps, context }) => {
@@ -50,7 +62,10 @@ export const Route = createFileRoute("/experiencias")({
       getExperiencesListing({ data: { destino: deps.destino ?? null } }),
       getPublishedCompositionBySlug({ data: { slug: "experiencias" } }),
     ]);
-    return { ...listing, catalogHero: experienceCatalogHero(experienceCatalogConfig(composition?.snapshot)) };
+    return {
+      ...listing,
+      catalogHero: experienceCatalogHero(experienceCatalogConfig(composition?.snapshot)),
+    };
   },
   head: () =>
     buildPublicHead({

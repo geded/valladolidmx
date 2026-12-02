@@ -1,5 +1,10 @@
 # Roadmap
 
+## Filtros del catálogo en celular instalado · 2026-12-02
+- [x] Corregir categorías y filtros de Experiencias: respuesta visible, conservación en URL/recarga/regreso y limpieza sin perder destino; misma autoridad pública/preview. 10 pruebas PASS y recorrido en 1440/834/430/390.
+- [x] Revisar controles compartidos de Inicio, Oriente Maya, Valladolid, hoteles, restaurantes, lugares, cenotes y Qué hacer; controles ejercitados y límites documentados en docs/catalog-filters-2026-12-02.md.
+- [ ] Publicación y comprobación en iPhone instalado: requiere publicar y acceso al teléfono real; conciliación histórica Governance e inventario de rutas siguen pendientes fuera de este delta.
+
 ## Alux invita a actuar según el recorrido · 2026-12-02
 - [x] Revisado: travel-intent usa señales recientes y clasifica cuatro vistas sin indicaciones/cupones como «perdido»; no contrasta con las selecciones reales. El dock sólo muestra un punto, no una invitación explícita basada en el recorrido.
 - [x] Autorizado 06:48: invitación dentro del panel existente (≥3 lugares vistos vs. elegidos): «¿Qué te falta para decidir?» / «¿Te propongo un recorrido?», registro sin cuenta y «Sigo explorando»; 6 pruebas y prueba móvil 390 PASS. Publicación pendiente.

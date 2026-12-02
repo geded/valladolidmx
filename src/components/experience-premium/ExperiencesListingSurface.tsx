@@ -17,7 +17,16 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { usePublishedDestinations } from "@/lib/destinations/destination-labels";
-import { CalendarDays, ChevronDown, List, Map as MapIcon, Share2, Star, Users, X } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronDown,
+  List,
+  Map as MapIcon,
+  Share2,
+  Star,
+  Users,
+  X,
+} from "lucide-react";
 
 import {
   PremiumAluxBar,
@@ -48,7 +57,11 @@ import { resolveExperienceCommerce } from "@/lib/experiences/experience-commerce
 import { cn } from "@/lib/utils";
 import { resolveMediaSource } from "@/lib/media/resolve-source";
 import { CATEGORY_ICON_SLUGS } from "@/lib/omxds/category-icon-registry";
-import { resolveExperienceThemeCategory } from "@/lib/experiences/experience-attributes";
+import {
+  experienceFacetSearch,
+  readExperienceFacetSelection,
+  resolveExperienceThemeCategory,
+} from "@/lib/experiences/experience-attributes";
 import type { EditorialMedia } from "@/components/omxds/editorial-media";
 
 /* El mapa sólo se descarga cuando la vista lo necesita. */
@@ -265,9 +278,28 @@ export function ExperiencesListingSurface({
   const { data: publishedDestinations } = usePublishedDestinations();
   const publicCatalog = location.pathname === "/experiencias";
   const [party, setParty] = useState<PartyComposition | null>(null);
-  const [active, setActive] = useState<FilterSelection>({});
+  const [localActive, setLocalActive] = useState<FilterSelection>({});
+  const active = useMemo(
+    () => (publicCatalog ? readExperienceFacetSelection(location.search.filtros) : localActive),
+    [publicCatalog, location.search, localActive],
+  );
+  const setActive = (value: FilterSelection | ((current: FilterSelection) => FilterSelection)) => {
+    const next = typeof value === "function" ? value(active) : value;
+    if (!publicCatalog) {
+      setLocalActive(next);
+      return;
+    }
+    void navigate({
+      to: "/experiencias",
+      search: (previous) => {
+        const { filtros: _filters, ...rest } = previous;
+        return { ...rest, ...experienceFacetSearch(next) };
+      },
+      resetScroll: false,
+    });
+  };
   const [view, setView] = useState<"lista" | "mapa">("lista");
-  const [category, setCategory] = useState<string>(() => {
+  const [localCategory, setCategory] = useState<string>(() => {
     if (!theme) return ALL;
     return (
       resolveExperienceThemeCategory(
@@ -284,6 +316,14 @@ export function ExperiencesListingSurface({
   const anonymousTrip = useAnonymousTrip();
 
   const items = dto.items as readonly StoreCardVM[];
+  const category = publicCatalog
+    ? theme
+      ? (resolveExperienceThemeCategory(
+          theme,
+          items.map((item) => item.eyebrow),
+        ) ?? `tema:${slugify(theme)}`)
+      : ALL
+    : localCategory;
   const facets = useMemo(
     () => buildFacets(items, attributeAxes, attributeValueLabels),
     [items, attributeAxes, attributeValueLabels],
@@ -295,6 +335,7 @@ export function ExperiencesListingSurface({
   const barFacets = facets.filter((facet) => facet.id !== "tipo" && facet.id !== "destino");
 
   useEffect(() => {
+    if (publicCatalog) return;
     if (!theme) {
       setCategory(ALL);
       return;
@@ -305,7 +346,7 @@ export function ExperiencesListingSurface({
         items.map((item) => item.eyebrow),
       ) ?? `tema:${slugify(theme)}`,
     );
-  }, [theme, items]);
+  }, [theme, items, publicCatalog]);
 
   useEffect(() => {
     const count = anonymousTrip.trip?.travelerCount;
@@ -365,14 +406,33 @@ export function ExperiencesListingSurface({
   const selectDestination = (value: string) => {
     if (publicCatalog) {
       const slug = publishedDestinations?.find((d) => d.name === value || d.slug === value)?.slug;
-      void navigate({ to: "/experiencias", search: { ...(slug ? { destino: slug } : {}), ...(theme ? { tema: theme } : {}) } });
+      void navigate({
+        to: "/experiencias",
+        search: (previous) => {
+          const { destino: _destination, ...rest } = previous;
+          return { ...rest, ...(slug ? { destino: slug } : {}) };
+        },
+        resetScroll: false,
+      });
       setDestination(ALL);
     } else setDestination(value);
     if (value !== ALL) rememberContext("territory_viewed", slugify(value));
   };
 
   const selectCategory = (value: string) => {
-    setCategory(value);
+    if (publicCatalog) {
+      void navigate({
+        to: "/experiencias",
+        search: (previous) => {
+          const { tema: _theme, ...rest } = previous;
+          return { ...rest, ...(value !== ALL ? { tema: slugify(value) } : {}) };
+        },
+        resetScroll: false,
+      }).then(goToResults);
+    } else {
+      setCategory(value);
+      requestAnimationFrame(goToResults);
+    }
     if (value !== ALL) rememberContext("category_explored", slugify(value));
   };
 
@@ -406,7 +466,11 @@ export function ExperiencesListingSurface({
   };
 
   const goToResults = () =>
-    document.getElementById("resultados")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("resultados")?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
 
   const heroMedia = items.find((item) => item.mediaUrl);
 
@@ -454,7 +518,12 @@ export function ExperiencesListingSurface({
     setCategory(ALL);
     setDestination(ALL);
     setActive({});
-    if (publicCatalog) void navigate({ to: "/experiencias", search: {} });
+    if (publicCatalog)
+      void navigate({
+        to: "/experiencias",
+        search: (previous) => (previous.destino ? { destino: previous.destino } : {}),
+        resetScroll: false,
+      });
   };
 
   return (
@@ -469,30 +538,44 @@ export function ExperiencesListingSurface({
         eyebrow={dto.hero.eyebrow}
         title={dto.hero.title}
         subtitle={dto.hero.subtitle}
-        media={configuredHero ?? (
-          heroMedia?.mediaUrl
+        media={
+          configuredHero ??
+          (heroMedia?.mediaUrl
             ? {
                 url: heroMedia.mediaUrl,
                 alt: heroMedia.mediaAlt ?? dto.hero.title,
                 asset: heroMedia.mediaAsset,
               }
-            : null
-        )}
-        caption={heroCredit ?? (dto.destinationLabel ? `Experiencias en ${dto.destinationLabel}` : undefined)}
+            : null)
+        }
+        caption={
+          heroCredit ??
+          (dto.destinationLabel ? `Experiencias en ${dto.destinationLabel}` : undefined)
+        }
         searchSlot={
           <HeroSearchPill
             maxWidth="full"
             destinoLabel="Destino"
             destinoPlaceholder="¿Dónde quieres vivirla?"
-            selectedDestino={publicCatalog ? (dto.destinationSlug ? { slug: dto.destinationSlug, name: dto.destinationLabel ?? dto.destinationSlug } : null) : undefined}
+            selectedDestino={
+              publicCatalog
+                ? dto.destinationSlug
+                  ? { slug: dto.destinationSlug, name: dto.destinationLabel ?? dto.destinationSlug }
+                  : null
+                : undefined
+            }
             categoriaLabel="Experiencia"
             categoriaPlaceholder="¿Qué quieres vivir?"
             submitLabel="Buscar"
-            destinoOptionsOverride={publicCatalog ? (publishedDestinations ?? []).map((d) => ({ slug: d.slug, name: d.name })) : (destinationFacet?.options ?? []).map((option) => ({
-              slug: option.value,
-              name: option.label,
-              hint: `${option.count} ${option.count === 1 ? "experiencia" : "experiencias"}`,
-            }))}
+            destinoOptionsOverride={
+              publicCatalog
+                ? (publishedDestinations ?? []).map((d) => ({ slug: d.slug, name: d.name }))
+                : (destinationFacet?.options ?? []).map((option) => ({
+                    slug: option.value,
+                    name: option.label,
+                    hint: `${option.count} ${option.count === 1 ? "experiencia" : "experiencias"}`,
+                  }))
+            }
             categoriaOptionsOverride={(categoryFacet?.options ?? []).map((option) => ({
               slug: option.value,
               name: option.label,
@@ -711,7 +794,9 @@ export function ExperiencesListingSurface({
       </section>
       <ShareSheet
         open={shareTarget !== null}
-        onOpenChange={(open) => { if (!open) setShareTarget(null); }}
+        onOpenChange={(open) => {
+          if (!open) setShareTarget(null);
+        }}
         title={shareTarget?.title ?? dto.hero.title}
         url={shareTarget?.url ?? dto.route}
         heading="Compartir experiencias"
@@ -915,7 +1000,13 @@ function ExperienceStoreCard({
             {...(vm.mediaUrl ? { entityImageUrl: vm.mediaUrl } : {})}
             className="shadow-soft"
           />
-          <Button type="button" variant="outline" size="sm" className="bg-background shadow-soft" onClick={onShare}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="bg-background shadow-soft"
+            onClick={onShare}
+          >
             <Share2 aria-hidden /> Compartir
           </Button>
         </div>
@@ -937,7 +1028,11 @@ function ExperienceStoreCard({
           </a>
         </h3>
         <p className="mt-1 truncate text-xs text-muted-foreground">
-          {[duration, vm.businessName, vm.commercialPlacement === "contratado" ? "Recomendado" : null]
+          {[
+            duration,
+            vm.businessName,
+            vm.commercialPlacement === "contratado" ? "Recomendado" : null,
+          ]
             .filter(Boolean)
             .join(" · ") || "Experiencia publicada"}
         </p>

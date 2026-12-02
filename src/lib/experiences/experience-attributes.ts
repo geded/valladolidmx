@@ -14,6 +14,38 @@ export const EXPERIENCE_TYPE_ATTRIBUTE_KEY = "tipo_experiencia" as const;
 export const EXPERIENCE_LANGUAGE_ATTRIBUTE_KEY = "idioma" as const;
 export const EXPERIENCE_ACCESSIBILITY_ATTRIBUTE_KEY = "accesibilidad" as const;
 
+/** Bounded, browser-safe URL state for the existing catalog facets. */
+export function readExperienceFacetSelection(value: unknown): Record<string, string[]> {
+  if (typeof value !== "string" || value.length > 4000) return {};
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    return Object.fromEntries(
+      Object.entries(parsed)
+        .filter(([key, values]) => key.length <= 80 && Array.isArray(values))
+        .slice(0, 20)
+        .map(([key, values]): [string, string[]] => [
+          key,
+          [
+            ...new Set(
+              (values as unknown[]).filter(
+                (item): item is string => typeof item === "string" && item.length <= 120,
+              ),
+            ),
+          ].slice(0, 20),
+        ])
+        .filter(([, values]) => values.length > 0),
+    );
+  } catch {
+    return {};
+  }
+}
+
+export function experienceFacetSearch(selection: Record<string, string[]>): { filtros?: string } {
+  const clean = readExperienceFacetSelection(JSON.stringify(selection));
+  return Object.keys(clean).length ? { filtros: JSON.stringify(clean) } : {};
+}
+
 function normalizedTheme(value: string): string {
   return value
     .normalize("NFD")
@@ -34,7 +66,9 @@ export function resolveExperienceThemeCategory(
 ): string | null {
   const normalized = normalizedTheme((theme ?? "").trim());
   if (!normalized) return null;
-  const labels = [...new Set(categoryLabels.filter((label): label is string => Boolean(label?.trim())))];
+  const labels = [
+    ...new Set(categoryLabels.filter((label): label is string => Boolean(label?.trim()))),
+  ];
   return (
     labels.find((label) => normalizedTheme(label) === normalized) ??
     labels.find((label) => normalizedTheme(label).startsWith(`${normalized}-`)) ??

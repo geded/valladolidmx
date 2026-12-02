@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
+  "id": "PCA-2026-124",
+  "title": "Respuesta y continuidad de filtros del catálogo de experiencias",
+  "status": "Approved",
+  "branch": "main",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-02 14:02 UTC: «Mira la imagen , es la versión instalada en celular y cuando le doy a esas opciones para ver cenotes y las otras secciones no responde , estando en el link de experiencias , porque ? Revisa esos filtros en toda la plataforma». Corrección localizada de respuesta visible y continuidad de los filtros existentes; sin rediseño, datos, publicación ni cambios en controles de aprobación históricos.",
+  "permissions": [
+    { "operation": "modify", "path": "src/components/experience-premium/ExperiencesListingSurface.tsx" },
+    { "operation": "modify", "path": "src/lib/experiences/experience-attributes.ts" },
+    { "operation": "modify", "path": "src/routes/experiencias.tsx" }
+  ],
+  "public_routes": ["/experiencias"],
+  "required_feature_flags": [],
+  "required_tests": [
+    "Pruebas de URL y lecturas publicadas",
+    "Categoría, filtro, recarga, limpiar conservando destino y regreso en 1440/834/430/390",
+    "Comparación de plantilla completa, lint, build automático, Governance e inventario"
+  ]
+}
