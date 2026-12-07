@@ -75,6 +75,7 @@ import { rememberAuthReturnPath } from "@/lib/navigation/session-context";
 import { getMyPersonalProfile } from "@/lib/traveler/profile-personal.functions";
 import { getMyTravelerProfile } from "@/lib/traveler/traveler-account.functions";
 import { useHidesTravelerSurfaces } from "@/lib/profile-mode/use-profile-mode";
+import { AluxProfileQuestion } from "./AluxProfileQuestion";
 
 /* ─────────────────────────── persistencia local del hilo ─────────────────────────── */
 
@@ -213,19 +214,6 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
     enabled: isAuthed && !hidesTraveler,
     staleTime: 60_000,
   });
-  // Contact stays in the existing account cache/UI; never sent to the model.
-  const profileComplete =
-    personalProfile.isSuccess && travelerProfile.isSuccess
-      ? Boolean(
-          personalProfile.data?.first_name &&
-          personalProfile.data.last_name &&
-          personalProfile.data.phone &&
-          personalProfile.data.country &&
-          travelerProfile.data?.travel_style &&
-          travelerProfile.data.budget_range &&
-          travelerProfile.data.interests.length,
-        )
-      : null;
 
   const [sessionKey, setSessionKey] = useState("");
   const [messages, setMessages] = useState<ThreadMessage[]>([]);
@@ -626,13 +614,15 @@ export function AluxConverseChat(props: AluxConverseChatProps) {
             </Link>
           </Button>
         </div>
-      ) : !hidesTraveler && profileComplete === false ? (
-        <Button variant="outline" size="sm" className="mt-3" asChild>
-          <Link to="/cuenta/perfil" onClick={props.onLeave}>
-            Completar mi perfil
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </Button>
+      ) : !hidesTraveler && user?.id && personalProfile.data && travelerProfile.isSuccess ? (
+        <AluxProfileQuestion
+          key={user.id}
+          userId={user.id}
+          personal={personalProfile.data}
+          travel={travelerProfile.data ?? null}
+          locale={travelerProfile.data?.preferred_language ?? props.locale ?? "es"}
+          onLeave={props.onLeave}
+        />
       ) : null}
       {reviewRequested ? (
         <div className="mt-3 border-t border-alux-border pt-3" role="status">

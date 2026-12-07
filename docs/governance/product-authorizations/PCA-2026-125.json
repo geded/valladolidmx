@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
+  "id": "PCA-2026-125",
+  "title": "Perfil progresivo consentido dentro de Alux",
+  "status": "Approved",
+  "branch": "main",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-07 18:50 UTC: Autorizado a propuesta de puntos 1, 2 y 6. Implementar teléfono con permiso WhatsApp y perfil progresivo, sobre autoridades actuales. Recordatorio comercial 24 h bloqueado por requerir proveedor de correo comercial. Sin publicaciones ni envíos a concierge.",
+  "permissions": [
+    { "operation": "modify", "path": "src/components/alux/AluxConverseChat.tsx" },
+    { "operation": "create", "path": "src/components/alux/AluxProfileQuestion.tsx" },
+    { "operation": "modify", "path": "src/lib/traveler/profile-personal.functions.ts" },
+    },
+    {
+      "operation": "modify",
+      "path": "src/lib/traveler/AGENTS.md"
+    { "operation": "create", "path": "src/lib/traveler/profile-progress.ts" }
+  ],
+  "public_routes": ["/alux"],
+  "required_feature_flags": [],
+  "required_tests": [
+    "Consentimiento explícito y preservación de campos",
+    "Guardado autenticado y lectura tras recarga",
+    "Alux y página preservados en 1440/834/430/390",
+    "Pruebas localizadas, lint, compilación automática y gobernanza"
+  ]
+}

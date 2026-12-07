@@ -8,6 +8,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { profileAnswerSchema, travelAnswerPatch } from "./profile-progress";
 
 export interface PersonalProfile {
   user_id: string;
@@ -178,5 +179,67 @@ export const saveMyConciergeContact = createServerFn({ method: "POST" })
       { onConflict: "user_id" },
     );
     if (consentError) throw new Error(`concierge_consent_write_failed: ${consentError.message}`);
+    return { ok: true as const };
+  });
+
+/** Progressive answers use the same account and consent authority, never CRM duplicates. */
+export const saveMyAluxProfileAnswer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => profileAnswerSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    const db = context.supabase;
+    if (data.step === "name" || data.step === "country" || data.step === "phone") {
+      const parts = data.value.split(/\s+/);
+      const patch =
+        data.step === "name"
+          ? {
+              first_name: parts[0] ?? data.value,
+              last_name: parts.slice(1).join(" ") || null,
+              display_name: data.value,
+            }
+          : data.step === "country"
+            ? { country: data.value }
+            : { phone: data.value };
+      const { error } = await db
+        .from("profiles")
+        .update(patch)
+        .eq("user_id", context.userId)
+        .select("user_id")
+        .single();
+      if (error) throw new Error("No pudimos guardar este dato. Inténtalo otra vez.");
+      if (data.step === "phone") {
+        const { error: consentError } = await db
+          .from("traveler_profiles")
+          .upsert(
+            {
+              user_id: context.userId,
+              whatsapp_contact_consent: data.whatsappConsent,
+              whatsapp_contact_consented_at: data.whatsappConsent ? new Date().toISOString() : null,
+            },
+            { onConflict: "user_id" },
+          );
+        if (consentError)
+          throw new Error(
+            "Tu teléfono se guardó, pero no el permiso de WhatsApp. Inténtalo otra vez.",
+          );
+      }
+    } else {
+      const { data: current, error: readError } = await db
+        .from("traveler_profiles")
+        .select("trip_context")
+        .eq("user_id", context.userId)
+        .maybeSingle();
+      if (readError) throw new Error("No pudimos leer tu perfil. Inténtalo otra vez.");
+      const raw = current?.trip_context;
+      const tripContext =
+        raw && typeof raw === "object" && !Array.isArray(raw)
+          ? (raw as Record<string, unknown>)
+          : {};
+      const patch = travelAnswerPatch(data, tripContext);
+      const { error } = await db
+        .from("traveler_profiles")
+        .upsert({ user_id: context.userId, ...patch }, { onConflict: "user_id" });
+      if (error) throw new Error("No pudimos guardar este dato. Inténtalo otra vez.");
+    }
     return { ok: true as const };
   });

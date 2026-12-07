@@ -1,5 +1,11 @@
 # Roadmap
 
+## Seguimiento progresivo del viajero · 2026-12-07
+- [x] Puntos 1 y 2: preguntas progresivas en conversación compartida/dock, seis idiomas, teléfono y consentimiento explícito, país, fechas, presupuesto, intereses, grupo y estilo; guardado de una respuesta sin borrar otros campos. Datos personales fuera del hilo/modelo, sin prospectos paralelos ni envío a concierge.
+- [ ] Punto 6: recordatorio de reactivación a las 24 h pendiente de servicio de correo comercial; no utilizar correo operativo administrado para campañas de seguimiento.
+- [x] 16 pruebas PASS, lint y compilación automática OK; cuenta de prueba guarda teléfono sin consentimiento, recupera tras recarga, concede permiso y completa perfil; Alux no repite preguntas. 1440/834/430/390 sin desbordes. Integridad Governance PASS; autorizaciones históricas superpuestas siguen pendientes, sin alterarlas.
+- [ ] Mi perfil recupera los datos correctos en la respuesta, pero varios campos del editor aparecen vacíos (problema existente de hidratación); requiere corrección localizada posterior. Publicación, iPhone físico y aceptación visual humana pendientes. Informe docs/alux-profile-followup-2026-12-07.md.
+
 ## Filtros del catálogo en celular instalado · 2026-12-02
 - [x] Corregir categorías y filtros de Experiencias: respuesta visible, conservación en URL/recarga/regreso y limpieza sin perder destino; misma autoridad pública/preview. 10 pruebas PASS y recorrido en 1440/834/430/390.
 - [x] Revisar controles compartidos de Inicio, Oriente Maya, Valladolid, hoteles, restaurantes, lugares, cenotes y Qué hacer; controles ejercitados y límites documentados en docs/catalog-filters-2026-12-02.md.
