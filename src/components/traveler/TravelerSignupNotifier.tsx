@@ -55,7 +55,9 @@ export function TravelerSignupNotifier() {
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
-          const result = await register();
+          const result = await register({
+            data: { locale: navigator.language || document.documentElement.lang || undefined },
+          });
           markChecked(userId);
           if (result.isNew) {
             const { trackIdentified } = await import("@/lib/visitor-intel/session-signals");

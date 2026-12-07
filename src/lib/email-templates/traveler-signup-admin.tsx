@@ -19,6 +19,7 @@ interface Props {
   signupMethodLabel?: string;
   registeredAtLabel?: string;
   savedItemsLabel?: string;
+  languageLabel?: string;
   adminUrl?: string;
 }
 
@@ -30,6 +31,7 @@ const Email = ({
   signupMethodLabel,
   registeredAtLabel,
   savedItemsLabel,
+  languageLabel,
   adminUrl,
 }: Props) => (
   <VisibilityShell
@@ -57,6 +59,9 @@ const Email = ({
       {signupMethodLabel ? (
         <Text style={highlightLine}>Se registró con: {signupMethodLabel}</Text>
       ) : null}
+      <Text style={highlightLine}>
+        Idioma: {languageLabel ?? "No indicado"}
+      </Text>
       {registeredAtLabel ? <Text style={highlightLine}>Fecha: {registeredAtLabel}</Text> : null}
       {savedItemsLabel ? <Text style={highlightLine}>Mi Viaje: {savedItemsLabel}</Text> : null}
     </div>
@@ -76,6 +81,7 @@ export const template = {
     signupMethodLabel: "Google",
     registeredAtLabel: "20 de noviembre de 2026, 16:20",
     savedItemsLabel: "3 lugares guardados",
+    languageLabel: "Inglés",
     adminUrl: "https://www.quehacerenvalladolid.com/admin/turistas",
   },
 } satisfies TemplateEntry;

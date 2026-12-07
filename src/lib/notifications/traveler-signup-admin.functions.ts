@@ -31,10 +31,30 @@ function dateTimeLabel(iso: string): string | undefined {
   }
 }
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  es: "Español",
+  en: "Inglés",
+  fr: "Francés",
+  de: "Alemán",
+  it: "Italiano",
+  pt: "Portugués",
+};
+
+/** Nombre del idioma en español a partir de un código («en-US» → «Inglés»). */
+export function languageLabel(code: unknown): string | undefined {
+  if (typeof code !== "string" || !code.trim()) return undefined;
+  const base = code.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+  return LANGUAGE_NAMES[base] ?? base.toUpperCase();
+}
+
 export const registerTravelerSignup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
+  .inputValidator((input: { locale?: string } | undefined) => ({
+    locale:
+      typeof input?.locale === "string" ? input.locale.slice(0, 20) : undefined,
+  }))
   .handler(
-    async ({ context }): Promise<{ isNew: boolean; emailed: number; savedItems: number }> => {
+    async ({ context, data }): Promise<{ isNew: boolean; emailed: number; savedItems: number }> => {
       const { data: profile } = await context.supabase
         .from("profiles")
         .select("display_name, first_name, last_name, email, phone, created_at")
@@ -108,7 +128,7 @@ export const registerTravelerSignup = createServerFn({ method: "POST" })
 
         const { data: travelerProfile } = await supabaseAdmin
           .from("traveler_profiles")
-          .select("whatsapp_contact_consent")
+          .select("whatsapp_contact_consent, preferred_language")
           .eq("user_id", context.userId)
           .maybeSingle();
 
@@ -127,6 +147,8 @@ export const registerTravelerSignup = createServerFn({ method: "POST" })
           signupMethodLabel: signupMethodLabel(appMetadata?.provider),
           registeredAtLabel: profile.created_at ? dateTimeLabel(profile.created_at) : undefined,
           savedItemsLabel: savedItemsLabel(savedItems),
+          languageLabel:
+            languageLabel(travelerProfile?.preferred_language) ?? languageLabel(data.locale),
           adminUrl: `${SITE.url}/admin/turistas`,
         };
 
