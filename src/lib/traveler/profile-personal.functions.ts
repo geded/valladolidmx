@@ -208,16 +208,14 @@ export const saveMyAluxProfileAnswer = createServerFn({ method: "POST" })
         .single();
       if (error) throw new Error("No pudimos guardar este dato. Inténtalo otra vez.");
       if (data.step === "phone") {
-        const { error: consentError } = await db
-          .from("traveler_profiles")
-          .upsert(
-            {
-              user_id: context.userId,
-              whatsapp_contact_consent: data.whatsappConsent,
-              whatsapp_contact_consented_at: data.whatsappConsent ? new Date().toISOString() : null,
-            },
-            { onConflict: "user_id" },
-          );
+        const { error: consentError } = await db.from("traveler_profiles").upsert(
+          {
+            user_id: context.userId,
+            whatsapp_contact_consent: data.whatsappConsent,
+            whatsapp_contact_consented_at: data.whatsappConsent ? new Date().toISOString() : null,
+          },
+          { onConflict: "user_id" },
+        );
         if (consentError)
           throw new Error(
             "Tu teléfono se guardó, pero no el permiso de WhatsApp. Inténtalo otra vez.",
