@@ -17,6 +17,7 @@ import { template as tripConfirmedTemplate } from "./trip-confirmed";
 import { template as conciergeProposalSentTemplate } from "./concierge-proposal-sent";
 import { template as bookingPaidAdminTemplate } from "./booking-paid-admin";
 import { template as travelerSignupAdminTemplate } from "./traveler-signup-admin";
+import { template as travelerProfileNudgeTemplate } from "./traveler-profile-nudge";
 import { template as businessRequestAdminTemplate } from "./business-request-admin";
 import { template as taxiRideStatusTemplate } from "./taxi-ride-status";
 import { template as proposalPaymentReminderTemplate } from "./proposal-payment-reminder";
@@ -47,6 +48,7 @@ export interface TemplateEntry {
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
   "table-reservation": tableReservationTemplate,
+  "traveler-profile-nudge": travelerProfileNudgeTemplate,
   "coupon-issued": couponIssuedTemplate,
   "coupon-redeemed": couponRedeemedTemplate,
   "coupon-review-reminder": couponReviewReminderTemplate,

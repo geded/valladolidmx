@@ -247,5 +247,12 @@ export async function runTripJourneyEmails(
     }
   }
 
-  return { body: { ok: true, results } };
+  let profileNudge: Awaited<ReturnType<typeof import("./traveler-profile-nudge.server").runTravelerProfileNudge>> | null = null;
+  try {
+    profileNudge = await (await import("./traveler-profile-nudge.server")).runTravelerProfileNudge(supabase);
+  } catch (err) {
+    console.error("profile nudge step failed", err instanceof Error ? err.message : String(err));
+  }
+
+  return { body: { ok: true, results, profileNudge } };
 }
