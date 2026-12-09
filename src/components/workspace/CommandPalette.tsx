@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/useAuth";
 /**
  * CommandPalette — única superficie ⌘K del Workspace Engine.
  * Consume EXCLUSIVAMENTE el Navigation Registry y los commands
@@ -19,14 +20,15 @@ import { getNavItemsForWorkspace } from "@/lib/workspace/navigation-registry";
 import { useAvailableActions, useWorkspaceContext } from "./context/WorkspaceContextProvider";
 
 export function CommandPalette() {
+  const { roles } = useAuth();
   const { paletteOpen, setPaletteOpen, workspace, workspaces, setActiveWorkspace } = useWorkspace();
   const navigate = useNavigate();
   const contextActions = useAvailableActions();
   const { workspaceId, selection, focused } = useWorkspaceContext();
 
   const navItems = useMemo(
-    () => (workspace ? getNavItemsForWorkspace(workspace.id, "palette") : []),
-    [workspace, paletteOpen],
+    () => (workspace ? getNavItemsForWorkspace(workspace.id, "palette", roles) : []),
+    [workspace, paletteOpen, roles],
   );
 
   const commands = workspace?.commands ?? [];

@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/useAuth";
 /**
  * WorkspaceBottomNav — barra inferior móvil de 5 destinos.
  * Centro reservado para acción primaria del workspace (NavItem.primary).
@@ -12,13 +13,14 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 export function WorkspaceBottomNav() {
+  const { roles } = useAuth();
   const { workspace, setPaletteOpen } = useWorkspace();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [moreOpen, setMoreOpen] = useState(false);
 
   if (!workspace) return null;
-  const bottomItems = getNavItemsForWorkspace(workspace.id, "bottom");
-  const sidebarItems = getNavItemsForWorkspace(workspace.id, "sidebar");
+  const bottomItems = getNavItemsForWorkspace(workspace.id, "bottom", roles);
+  const sidebarItems = getNavItemsForWorkspace(workspace.id, "sidebar", roles);
   const primary = bottomItems.find((i) => i.primary);
   const others = bottomItems.filter((i) => i !== primary).slice(0, 3);
   // "Más" es la navegación completa en móvil. Algunos destinos operativos

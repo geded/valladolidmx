@@ -12,6 +12,8 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useAuth } from "@/hooks/useAuth";
 import { type AppRole } from "@/types/auth";
 import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
+import { bootstrapWorkspaceDefinitions } from "@/lib/workspace/definitions";
+import { canAccessWorkspaceNavigationPath } from "@/lib/workspace/navigation-registry";
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 
 const EDITORIAL_ROLES: AppRole[] = ["super_admin", "admin", "editor"];
@@ -48,10 +50,18 @@ function CmsLayout() {
     );
   }
 
+  bootstrapWorkspaceDefinitions();
+  const allowedArea = canAccessWorkspaceNavigationPath("cms", location.pathname, roles);
   return (
     <WorkspaceProvider initialWorkspaceId="cms">
       <WorkspaceShell title="CMS Studio">
-        <Outlet />
+        {allowedArea ? <Outlet /> : (
+          <section className="mx-auto max-w-md py-12 text-center">
+            <h1 className="text-2xl font-semibold">Acceso restringido</h1>
+            <p className="mt-3 text-sm text-muted-foreground">Esta sección está reservada al fundador y a los administradores.</p>
+            <Link to="/cms" className="mt-6 inline-flex text-primary underline">Volver al CMS</Link>
+          </section>
+        )}
       </WorkspaceShell>
     </WorkspaceProvider>
   );

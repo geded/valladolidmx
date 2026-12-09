@@ -8,6 +8,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { EDITORIAL_STATUS_ORDER, getEditorialStatusLabel } from "@/lib/cms/editorial-language";
+import { Sparkles } from "lucide-react";
+import { bootstrapWorkspaceDefinitions } from "@/lib/workspace/definitions";
+import { canAccessWorkspaceNavigationPath } from "@/lib/workspace/navigation-registry";
 import { useAuth } from "@/hooks/useAuth";
 import { canViewTravelOps } from "@/lib/admin/travel-ops-access";
 
@@ -20,6 +23,10 @@ export const Route = createFileRoute("/_authenticated/cms/")({
         content: "Panel administrativo del CMS Studio de Valladolid.mx.",
       },
       { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: "CMS Studio · Valladolid.mx" },
+      { property: "og:description", content: "Administración editorial de Valladolid.mx." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: CmsDashboard,
@@ -125,8 +132,12 @@ const ENTITIES: EntityCard[] = [
 
 function CmsDashboard() {
   const { roles } = useAuth();
+  bootstrapWorkspaceDefinitions();
   /* «Viajes en curso» sólo se muestra a quien el servidor deja abrirlo. */
-  const entities = ENTITIES.filter((e) => e.key !== "travel_plans_ops" || canViewTravelOps(roles));
+  const entities = ENTITIES.filter((e) =>
+    canAccessWorkspaceNavigationPath("cms", e.to, roles) &&
+    (e.key !== "travel_plans_ops" || canViewTravelOps(roles)),
+  );
   return (
     <div className="mx-auto w-full max-w-5xl">
       <header className="border-b border-border pb-6">
@@ -141,6 +152,15 @@ function CmsDashboard() {
       </header>
 
       <section className="mt-8 grid gap-3 sm:grid-cols-2">
+        <Link
+          to="/cms/landing-seo"
+          className="group flex flex-col gap-2 rounded-2xl border border-primary/30 bg-primary/5 p-5 transition-colors hover:bg-primary/10"
+        >
+          <Sparkles className="size-5 text-primary" aria-hidden />
+          <h2 className="mt-1 text-lg font-semibold">Páginas para Google (Landings)</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Contenido, fotografías y vista previa de tus páginas.</p>
+          <span className="mt-2 text-xs font-semibold text-primary">Abrir páginas →</span>
+        </Link>
         <Link
           to="/cms/experience-builder"
           search={{ mode: "visual", page: undefined, block: undefined }}

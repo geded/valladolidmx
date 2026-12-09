@@ -34,10 +34,28 @@ function surfacesOf(item: NavItem): NavSurface[] {
   return item.surfaces ?? ["sidebar", "palette"];
 }
 
-export function getNavItemsForWorkspace(workspaceId: string, surface: NavSurface): NavItem[] {
+/** UI visibility only; server functions retain independent authorization. */
+export function canViewNavItem(item: Pick<NavItem, "roles">, roles: readonly string[]): boolean {
+  return !item.roles?.length || item.roles.some((role) => roles.includes(role));
+}
+
+/** Resolve the most specific registered area, including its detail pages. */
+export function canAccessWorkspaceNavigationPath(
+  workspaceId: string, pathname: string, roles: readonly string[],
+): boolean {
+  const navigation = listWorkspaces().find((w) => w.id === workspaceId)?.navigation ?? [];
+  const item = [...navigation, ...extra.values()]
+    .filter((i) => i.workspaceId === workspaceId && (pathname === i.to || pathname.startsWith(`${i.to}/`)))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+  return !item || canViewNavItem(item, roles);
+}
+
+export function getNavItemsForWorkspace(
+  workspaceId: string, surface: NavSurface, roles: readonly string[] = [],
+): NavItem[] {
   const fromDef = listWorkspaces().find((w) => w.id === workspaceId)?.navigation ?? [];
   const all = [...fromDef, ...extra.values()].filter(
-    (i) => i.workspaceId === workspaceId && surfacesOf(i).includes(surface),
+    (i) => i.workspaceId === workspaceId && surfacesOf(i).includes(surface) && canViewNavItem(i, roles),
   );
   return all.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }

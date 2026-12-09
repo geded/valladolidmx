@@ -15,7 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import { bootstrapWorkspaceDefinitions } from "@/lib/workspace/definitions";
-import { getWorkspace, listWorkspaces } from "@/lib/workspace/workspace-registry";
+import { listWorkspaces } from "@/lib/workspace/workspace-registry";
 import type { WorkspaceDefinition } from "@/lib/workspace/types";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfileModeState } from "@/lib/profile-mode/use-profile-mode";
@@ -144,7 +144,7 @@ export function WorkspaceProvider({
     const ws =
       accessibleWorkspaces.find((w) => w.id === prefs.activeWorkspaceId) ??
       accessibleWorkspaces.find((w) => w.id === initialWorkspaceId) ??
-      getWorkspace(prefs.activeWorkspaceId);
+      accessibleWorkspaces[0];
     return {
       workspace: ws,
       workspaces: accessibleWorkspaces,

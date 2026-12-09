@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/useAuth";
 import { useMemo } from "react";
 import { Command, Sparkles, PanelRight, ArrowLeft, ChevronRight } from "lucide-react";
 import { Link, useRouterState, useRouter } from "@tanstack/react-router";
@@ -80,6 +81,7 @@ export function WorkspaceTopbar({
   title?: string;
   titleAsText?: boolean;
 }) {
+  const { roles } = useAuth();
   const { setPaletteOpen, inspector, setInspector, workspace } = useWorkspace();
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -89,9 +91,9 @@ export function WorkspaceTopbar({
   const { crumbs, parentTo } = useMemo<{ crumbs: Crumb[]; parentTo: string | null }>(() => {
     if (!workspace) return { crumbs: [], parentTo: null };
     const navItems = [
-      ...getNavItemsForWorkspace(workspace.id, "sidebar"),
-      ...getNavItemsForWorkspace(workspace.id, "bottom"),
-      ...getNavItemsForWorkspace(workspace.id, "palette"),
+      ...getNavItemsForWorkspace(workspace.id, "sidebar", roles),
+      ...getNavItemsForWorkspace(workspace.id, "bottom", roles),
+      ...getNavItemsForWorkspace(workspace.id, "palette", roles),
     ];
     // Dedupe by id, orden por longitud de "to" descendente para match más específico primero.
     const uniq = Array.from(new Map(navItems.map((i) => [i.id, i])).values()).sort(
@@ -142,7 +144,7 @@ export function WorkspaceTopbar({
     }
 
     return { crumbs: list, parentTo: parent };
-  }, [workspace, pathname, router]);
+  }, [workspace, pathname, router, roles]);
 
   const canGoBack = Boolean(parentTo);
   const handleBack = () => {

@@ -959,6 +959,7 @@ const cms: WorkspaceDefinition = {
     },
     {
       id: "cms.visibilidad",
+      roles: ["super_admin", "admin"],
       workspaceId: "cms",
       label: "Paquetes de visibilidad",
       icon: Sparkles,
@@ -969,6 +970,7 @@ const cms: WorkspaceDefinition = {
     },
     {
       id: "cms.visibilidad.solicitudes",
+      roles: ["super_admin", "admin"],
       workspaceId: "cms",
       label: "Solicitudes de visibilidad",
       icon: Bell,
@@ -979,6 +981,7 @@ const cms: WorkspaceDefinition = {
     },
     {
       id: "cms.visibilidad.spotlight",
+      roles: ["super_admin", "admin"],
       workspaceId: "cms",
       label: "Founder Spotlight",
       icon: Sparkles,
@@ -1066,7 +1069,7 @@ const cms: WorkspaceDefinition = {
          mismo Experience Builder — sin editor paralelo). */
       id: "cms.landing-seo",
       workspaceId: "cms",
-      label: "Páginas para Google",
+      label: "Páginas para Google (Landings)",
       icon: Sparkles,
       to: "/cms/landing-seo",
       group: "estudio",

@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/useAuth";
 /**
  * WorkspaceSidebar — adaptable: expanded (256) | rail (64) | hidden | floating.
  * Lee Items exclusivamente del Navigation Registry.
@@ -17,12 +18,13 @@ const WIDTH = {
 } as const;
 
 export function WorkspaceSidebar() {
+  const { roles } = useAuth();
   const { workspace, sidebar, toggleSidebar } = useWorkspace();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   if (!workspace || sidebar === "hidden") return null;
   const collapsed = sidebar === "rail";
-  const items = getNavItemsForWorkspace(workspace.id, "sidebar");
+  const items = getNavItemsForWorkspace(workspace.id, "sidebar", roles);
   const grouped = groupNavItems(items);
 
   return (

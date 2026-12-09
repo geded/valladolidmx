@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/useAuth";
 /**
  * AluxWorkspaceChat — conversación interna del Copiloto del área de trabajo.
  *
@@ -56,6 +57,7 @@ export function AluxWorkspaceChat({
   starters?: string[];
   description?: string;
 }) {
+  const { roles } = useAuth();
   const { workspace } = useWorkspace();
   const alux = useAluxBrand();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -86,7 +88,7 @@ export function AluxWorkspaceChat({
           workspaceId: workspace.id,
           workspaceLabel: workspace.label,
           route: pathname,
-          areas: getNavItemsForWorkspace(workspace.id, "sidebar").map((i) => i.label),
+          areas: getNavItemsForWorkspace(workspace.id, "sidebar", roles).map((i) => i.label),
           question: q,
           ...(subject ? { subject } : {}),
           history,

@@ -1,5 +1,12 @@
 # Roadmap
 
+## Acceso editorial y landings · 2026-12-09
+- [x] Añadir acceso directo a Páginas para Google (Landings) en el CMS y facilitar su entrada móvil.
+- [x] Filtrar navegación compartida y portada por roles, sin cambiar el Portal Empresarial ni sus paquetes.
+- [x] Editor real: abrir Zazil y su editor; cinco rutas administrativas bloqueadas. 15 pruebas PASS, administradores y Portal conservados por pruebas; CMS 1440/834/430/390 sin desbordes, compilación automática OK.
+- [ ] Conciliar revisiones históricas de nueve archivos: espera autorización en tarjeta; no publicar. Informe docs/cms-landings-access-2026-12-09.md.
+- [ ] Desborde móvil existente del editor de landing: fuera de esta corrección; requiere delta posterior autorizado.
+
 ## Landing de Zazil Tunich · prioridad Founder · 2026-12-09
 - [x] Identificar composición existente `landing-business-zazil-tunich`, estado borrador y autoridad compartida `SeoLandingSurface`; la ficha territorial es otra superficie y se preserva.
 - [x] Conectar acciones de Mi Viaje y guardado sobre la entidad CMS existente; comprobar ambos estados tras recarga, sin guardar URLs relativas conceptuales que invalidan el contrato de viaje. 7 pruebas nuevas y 35 existentes PASS.
