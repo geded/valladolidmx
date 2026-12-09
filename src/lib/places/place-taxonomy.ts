@@ -78,6 +78,52 @@ export const PLACE_ATTRACTION_FAMILY_PLURALS: Record<PlaceAttractionFamily, stri
   intangible: "Intangibles",
 };
 
+/**
+ * Cómo se llama cada familia ANTE EL VIAJERO. `Tangibles` e `Intangibles` son
+ * lenguaje del Inventario de Atractivos y del CMS; el visitante no los usa.
+ * La autoridad documental sigue siendo `PLACE_ATTRACTION_FAMILIES`.
+ */
+export const PLACE_ATTRACTION_FAMILY_DISCOVERY_LABELS: Record<PlaceAttractionFamily, string> = {
+  tangible: "Lugares para visitar",
+  intangible: "Tradiciones y cultura viva",
+};
+
+export type PlaceFamilyFilterCounts = {
+  total: number;
+  tangible: number;
+  intangible: number;
+};
+
+export type PlaceFamilyFilterOption = {
+  value: "" | PlaceAttractionFamily;
+  label: string;
+  count: number;
+};
+
+/**
+ * Fila de familias del catálogo de Lugares. Aporta algo sólo cuando existen
+ * lugares de las dos familias: con una sola, «Todos» y la familia disponible
+ * muestran exactamente lo mismo, así que la fila se oculta por completo.
+ */
+export function placeFamilyFilterOptions(
+  counts: PlaceFamilyFilterCounts,
+): PlaceFamilyFilterOption[] {
+  if (counts.tangible <= 0 || counts.intangible <= 0) return [];
+  return [
+    { value: "", label: "Todos", count: counts.total },
+    {
+      value: "tangible",
+      label: PLACE_ATTRACTION_FAMILY_DISCOVERY_LABELS.tangible,
+      count: counts.tangible,
+    },
+    {
+      value: "intangible",
+      label: PLACE_ATTRACTION_FAMILY_DISCOVERY_LABELS.intangible,
+      count: counts.intangible,
+    },
+  ];
+}
+
 export function isPlaceAttractionFamily(value: unknown): value is PlaceAttractionFamily {
   return (
     typeof value === "string" &&

@@ -1,5 +1,11 @@
 # Roadmap
 
+## Fila de familias de Lugares · 2026-12-09
+- [x] Corrección autorizada 02:56 UTC (ambas opciones): la fila «Todos / Tangibles / Intangibles» se oculta cuando no existen lugares de las dos familias y, cuando sí existen, se llama «Lugares para visitar» y «Tradiciones y cultura viva». Sin cambios de plantilla, contenido, fichas, datos, navegación ni permisos. PCA-2026-128; informe docs/place-family-filters-2026-12-09.md.
+- [x] Verificación: 6 pruebas nuevas y 15 existentes PASS; en el navegador la fila ya no aparece en Valladolid (móvil y escritorio) ni en el catálogo general, el buscador y «Tipo de lugar» siguen funcionando y las 4 fichas se muestran; con datos simulados de las dos familias la fila aparece con los nombres nuevos y filtra.
+- [ ] La ficha pública sigue mostrando «Familia de atractivo: Atractivo tangible» (otra superficie, no autorizada); decidir si se quita o se nombra igual que la fila.
+- [ ] Publicación, iPhone físico y aceptación visual humana pendientes. Autorización global sigue bloqueada por el JSON histórico de PCA-2026-125, ajena a este delta.
+
 ## Continuidad territorial de Qué hacer y Eventos · 2026-12-09
 - [x] Corrección autorizada 02:38 UTC: «Qué hacer» y «Eventos» abren sus catálogos existentes filtrados por el destino activo; «Qué hacer» muestra el nombre del destino y el enlace «Ver todos» de Eventos conserva el mismo territorio. Si la dirección territorial de Qué hacer no tiene categoría CMS, usa ese catálogo con redirección temporal; Eventos conserva su página territorial cuando sí existe. Sin cambios de plantilla, contenido, secciones, mapas, Alux o Mi Viaje.
 - [x] Verificación: 31 pruebas territoriales y de contratos PASS; recorrido Valladolid → Qué hacer → Eventos → Valladolid y enlaces de Izamal comprobados; 1440/834/430/390 sin desbordes ni errores de ejecución. Compilación automática OK.

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
+  "id": "PCA-2026-128",
+  "title": "Fila de familias de Lugares clara para el viajero",
+  "status": "Approved",
+  "branch": "main",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-09 02:56 UTC: Si autorizado ambas. Opción 1: ocultar la fila cuando no aporta (una sola familia). Opción 2: nombrar las dos familias con palabras claras. Delta localizado sobre la fila de filtros de Lugares; sin rediseño, sin cambios de plantilla, contenido, datos, navegación ni permisos.",
+  "permissions": [
+    { "operation": "modify", "path": "src/lib/places/place-taxonomy.ts" },
+    { "operation": "modify", "path": "src/components/listing-premium/TerritorialListingReviewSurface.tsx" },
+    { "operation": "create", "path": "scripts/places-family-filter.test.ts" },
+    { "operation": "create", "path": "docs/place-family-filters-2026-12-09.md" },
+    { "operation": "modify", "path": "roadmap.md" },
+    {
+      "operation": "modify",
+      "path": "docs/governance/generated/GOVERNANCE-ARTIFACT-INVENTORY.json"
+    }
+  ],
+  "public_routes": ["/oriente-maya/{destino}/lugares", "/lugares"],
+  "required_feature_flags": [],
+  "required_tests": [
+    "Fila oculta con una sola familia",
+    "Etiquetas claras con las dos familias",
+    "Sin lenguaje técnico del inventario",
+    "Conservación de buscador, tipo de lugar y filtros existentes",
+    "Gobernanza y compilación"
+  ]
+}

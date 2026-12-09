@@ -40,6 +40,7 @@ import {
 } from "@/components/visibility/BusinessEventTrackers";
 import type { FavoriteEntityKind } from "@/lib/traveler/traveler-favorites.functions";
 import type { TravelItemKind } from "@/lib/traveler/travel-plans.functions";
+import { placeFamilyFilterOptions } from "@/lib/places/place-taxonomy";
 
 const MEDIA = "/api/public/studio-media/governed/v1p1c";
 
@@ -2443,8 +2444,9 @@ function PlaceListingBody({
   );
 
   /* Clasificación principal del Inventario de Atractivos del Oriente Maya:
-     dos familias documentales (tangibles e intangibles). Se muestra siempre,
-     por encima del tipo específico y de las categorías de descubrimiento. */
+     dos familias documentales (tangibles e intangibles). Ante el viajero se
+     nombran con palabras de viaje y sólo se muestran cuando existen las dos;
+     con una sola familia, «Todos» y esa familia muestran lo mismo. */
   const familyCounts = useMemo(() => {
     const counts = { total: 0, tangible: 0, intangible: 0 };
     for (const item of items) {
@@ -2456,6 +2458,16 @@ function PlaceListingBody({
     }
     return counts;
   }, [items, matches]);
+
+  const familyFilterOptions = useMemo(
+    () => placeFamilyFilterOptions(familyCounts),
+    [familyCounts],
+  );
+  /* Si la fila deja de aportar (una sola familia), el filtro activo se limpia
+     para que ningún lugar quede oculto por una selección invisible. */
+  useEffect(() => {
+    if (family && familyFilterOptions.length === 0) setFamily("");
+  }, [family, familyFilterOptions.length]);
 
   const hasActiveFilters =
     Boolean(query || family || subzona || placeType || category || (!locked && destino)) ||
@@ -2495,18 +2507,13 @@ function PlaceListingBody({
         />
         <AluxBar profile={profile} />
 
-        <div
-          role="group"
-          aria-label="Familia de atractivo"
-          className="mt-4 flex flex-wrap items-center gap-2"
-        >
-          {[
-            { value: "", label: "Todos", count: familyCounts.total },
-            { value: "tangible", label: "Tangibles", count: familyCounts.tangible },
-            { value: "intangible", label: "Intangibles", count: familyCounts.intangible },
-          ]
-            .filter((option) => option.value === "" || option.count > 0)
-            .map((option) => {
+        {familyFilterOptions.length > 0 ? (
+          <div
+            role="group"
+            aria-label="Filtrar lugares"
+            className="mt-4 flex flex-wrap items-center gap-2"
+          >
+            {familyFilterOptions.map((option) => {
               const active = family === option.value;
               return (
                 <button
@@ -2529,7 +2536,8 @@ function PlaceListingBody({
                 </button>
               );
             })}
-        </div>
+          </div>
+        ) : null}
 
         <section className="mt-3 rounded-2xl border border-[var(--border)] bg-card p-3 shadow-sm sm:p-4">
           <div className="flex flex-wrap gap-2 lg:grid lg:grid-cols-[1.4fr_repeat(3,1fr)_auto]">
