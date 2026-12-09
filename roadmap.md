@@ -1,6 +1,10 @@
 # Roadmap
 
-## Acceso editorial y landings · 2026-12-09
+## Seguridad · revisión profunda 2026-12-09
+- [x] Revisión profunda terminada: 1 hallazgo serio y 17 avisos en `agent_security_v2` (pasada incompleta, pueden aparecer más); dependencias, base de datos y conexiones sin hallazgos.
+- [ ] Serio: `listEventsForDestination` firma la foto de un evento con el cliente privilegiado sin comprobar si el archivo está publicado; un editor puede asignar la foto de otra persona a un evento publicado y el listado público entrega un enlace a ese archivo privado. Arreglo identificado: proyectar `status` y `deleted_at` en las dos consultas y firmar sólo archivos publicados, igual que `variant-bundles.server.ts`. Espera autorización en tarjeta.
+- [ ] Avisos de dinero y datos, pendientes de autorización: liberar reservas ajenas (`commerce_hold_release`), avisos de taxi a cualquier cuenta (`_taxi_notify`), sondeo de prospectos por teléfono, empresas en borrador visibles (`findSimilarBusinesses`), estado de revisión de otra empresa, visibilidad pagada gratis para el propio administrador, publicar medios sin aprobación y subidas sin límite de tamaño.
+- [ ] No publicar mientras el hallazgo serio siga abierto, salvo que el Founder elija publicar primero.
 - [x] Añadir acceso directo a Páginas para Google (Landings) en el CMS y facilitar su entrada móvil.
 - [x] Filtrar navegación compartida y portada por roles, sin cambiar el Portal Empresarial ni sus paquetes.
 - [x] Editor real: abrir Zazil y su editor; cinco rutas administrativas bloqueadas. 15 pruebas PASS, administradores y Portal conservados por pruebas; CMS 1440/834/430/390 sin desbordes, compilación automática OK.
