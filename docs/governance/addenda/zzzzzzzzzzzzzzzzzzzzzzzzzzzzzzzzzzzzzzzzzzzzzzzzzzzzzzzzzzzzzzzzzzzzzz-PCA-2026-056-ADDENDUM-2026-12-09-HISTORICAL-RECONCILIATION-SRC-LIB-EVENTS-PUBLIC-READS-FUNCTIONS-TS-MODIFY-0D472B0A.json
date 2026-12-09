@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-056-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-EVENTS-PUBLIC-READS-FUNCTIONS-TS-MODIFY-0D472B0A",
+  "status": "Approved",
+  "parent": "PCA-2026-056",
+  "blueprint": "docs/blueprint/19.29-G5-RESPONSIVE-VISUAL-REMEDIATION-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/events/public-reads.functions.ts",
+    "previous_sha256": "74df02966c244e3767bb5d48ca2c6cc8b94707bc3d786c5fca48f0a7d73dfdb7",
+    "current_sha256": "2c8d763a33bc54a57b13df3ccc730de6561299f893d77481530387c61d370f14",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

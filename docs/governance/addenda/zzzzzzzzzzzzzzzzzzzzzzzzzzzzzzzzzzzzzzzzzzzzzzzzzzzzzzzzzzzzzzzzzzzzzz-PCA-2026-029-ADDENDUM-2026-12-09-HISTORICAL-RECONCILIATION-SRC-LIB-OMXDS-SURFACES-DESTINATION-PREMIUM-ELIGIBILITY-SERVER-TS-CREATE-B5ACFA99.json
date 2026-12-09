@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-029-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-OMXDS-SURFACES-DESTINATION-PREMIUM-ELIGIBILITY-SERVER-TS-CREATE-B5ACFA99",
+  "status": "Approved",
+  "parent": "PCA-2026-029",
+  "blueprint": "docs/blueprint/19.26-V1-P1-GOVERNANCE-GATE-RECONCILIATION-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/lib/omxds/surfaces/destination-premium-eligibility.server.ts",
+    "previous_sha256": "6abd483fcecb72def21812a6d512accb7b32f1bbbb26ee4f9c1f2b1b95ff25f3",
+    "current_sha256": "7fd562ac0bd1693d87dcbbfb066f6fd1e9f80848529de7fc329f325d1c18c28e",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

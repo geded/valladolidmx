@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-059-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-TRAVELER-DESTINATION-CONTEXT-FUNCTIONS-TS-MODIFY-37EABB80",
+  "status": "Approved",
+  "parent": "PCA-2026-059",
+  "blueprint": "docs/blueprint/G8-R1-F1L-PR58-PRODUCT-AUTHORIZATION-RECONCILIATION-MANIFEST-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/traveler/destination-context.functions.ts",
+    "previous_sha256": "6473524e09437568b1ba4d75701c5fd60482e0e475715784c6f2953481a3c3cf",
+    "current_sha256": "d8bba5492e9a25021a48157496cb8d92f1764eb71a8be0e11d19c8426985a268",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

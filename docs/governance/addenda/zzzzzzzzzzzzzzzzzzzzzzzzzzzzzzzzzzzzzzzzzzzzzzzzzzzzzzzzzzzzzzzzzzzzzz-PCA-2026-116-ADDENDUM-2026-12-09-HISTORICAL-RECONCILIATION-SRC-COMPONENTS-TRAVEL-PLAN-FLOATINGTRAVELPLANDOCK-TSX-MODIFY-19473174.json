@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-116-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-TRAVEL-PLAN-FLOATINGTRAVELPLANDOCK-TSX-MODIFY-19473174",
+  "status": "Approved",
+  "parent": "PCA-2026-116",
+  "blueprint": "docs/blueprint/19.48-CRM-ALUX-PROSPECTOS-PROPOSAL-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/travel-plan/FloatingTravelPlanDock.tsx",
+    "previous_sha256": "67533cc8ebe7ea7f0e73f6407b3604109ab804c5f45b176c2e0904c444b625fd",
+    "current_sha256": "2d6c9865b656bb4f0e95754a7946a6a9e35bdf405d97088597c048ba3951c8f6",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

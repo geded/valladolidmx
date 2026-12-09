@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-105-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-TRAVELER-TRAVEL-PLANS-FUNCTIONS-TS-MODIFY-599C9BE7",
+  "status": "Approved",
+  "parent": "PCA-2026-105",
+  "blueprint": "docs/blueprint/16.AC1-ANONYMOUS-TRAVEL-CONTINUITY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/traveler/travel-plans.functions.ts",
+    "previous_sha256": "8b0eedf2fe260d2db48f70e2ef72867f4d1f6a93d4239f7f3de8354e452d6c1b",
+    "current_sha256": "c07c0b7b13b41441bd62afe56e6662194acb29015e98790816aca13ba499fe1e",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

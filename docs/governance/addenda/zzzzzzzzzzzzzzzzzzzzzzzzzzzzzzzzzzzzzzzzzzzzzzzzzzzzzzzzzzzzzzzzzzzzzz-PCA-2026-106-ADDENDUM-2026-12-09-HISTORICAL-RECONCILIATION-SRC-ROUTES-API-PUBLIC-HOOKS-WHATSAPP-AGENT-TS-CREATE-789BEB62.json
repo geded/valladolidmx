@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-106-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-ROUTES-API-PUBLIC-HOOKS-WHATSAPP-AGENT-TS-CREATE-789BEB62",
+  "status": "Approved",
+  "parent": "PCA-2026-106",
+  "blueprint": "docs/blueprint/16.AC1-ANONYMOUS-TRAVEL-CONTINUITY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/routes/api/public/hooks/whatsapp-agent.ts",
+    "previous_sha256": "51570c76d9912b8cb873f80efe83eb5ad91c32117b4e195093e3dbbcffda6f9a",
+    "current_sha256": "a837648500804501cb870b99db11aa8b4274e763eb6f98911f51b94f809db53c",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

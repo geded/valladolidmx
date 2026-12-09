@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-059-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-EXPERIENCE-BUILDER-ADAPTERS-DESTINATION-RELATED-TO-BLOCK-TS-MODIFY-66303DA5",
+  "status": "Approved",
+  "parent": "PCA-2026-059",
+  "blueprint": "docs/blueprint/G8-R1-F1L-PR58-PRODUCT-AUTHORIZATION-RECONCILIATION-MANIFEST-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/experience-builder/adapters/destination-related-to-block.ts",
+    "previous_sha256": "d9e042b39026ece886049550219743144067f0b30ee3d36d33a99fdb250863f7",
+    "current_sha256": "593dec7926f3a17b4e91e424c97fc74747e948f605d77b51f975334123dd6c1a",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

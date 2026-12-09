@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-112-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-ROUTES-AUTHENTICATED-CONCIERGE-RESERVACIONES-TSX-MODIFY-1512FC44",
+  "status": "Approved",
+  "parent": "PCA-2026-112",
+  "blueprint": "docs/blueprint/19.48-CRM-ALUX-PROSPECTOS-PROPOSAL-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/routes/_authenticated/concierge/reservaciones.tsx",
+    "previous_sha256": "cdd3ab217b1127cc62ccd52eb92dc934047fcfb010deabe9ce1218a06dbf0f2a",
+    "current_sha256": "968e986c782d61ad82794f957af93c561be60d0da99deecad18bc567c56d1b97",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-107-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-VISITOR-INTEL-PAGEPERFORMANCEPANEL-TSX-MODIFY-E3F22C37",
+  "status": "Approved",
+  "parent": "PCA-2026-107",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/visitor-intel/PagePerformancePanel.tsx",
+    "previous_sha256": "3a9ab5603629cb484e57a3deb4f2bb25104fc53683e0d49d1445294097ebc6c2",
+    "current_sha256": "3e5a79cb87412f8ee11d66f06a1950061963cb3dfef29231db582659b01382d0",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

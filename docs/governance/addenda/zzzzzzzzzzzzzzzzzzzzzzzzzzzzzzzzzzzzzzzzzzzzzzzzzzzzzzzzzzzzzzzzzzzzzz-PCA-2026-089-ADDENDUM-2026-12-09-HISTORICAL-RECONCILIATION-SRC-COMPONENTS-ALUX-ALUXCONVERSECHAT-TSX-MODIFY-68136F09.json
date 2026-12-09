@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-089-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-ALUX-ALUXCONVERSECHAT-TSX-MODIFY-68136F09",
+  "status": "Approved",
+  "parent": "PCA-2026-089",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/alux/AluxConverseChat.tsx",
+    "previous_sha256": "b8263a5280402569275124d64a5412037bc34423d0470e44cbf3bdb331170b3a",
+    "current_sha256": "9a04480c2e96f0b9a963b5b5df871361d9408a3019c917ccdaefe80d71bf3b07",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

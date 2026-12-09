@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-056-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-DISCOVERY-SEO-TS-MODIFY-726E110B",
+  "status": "Approved",
+  "parent": "PCA-2026-056",
+  "blueprint": "docs/blueprint/19.29-G5-RESPONSIVE-VISUAL-REMEDIATION-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/discovery/seo.ts",
+    "previous_sha256": "421f7b837e62ac09aa42e10fbf6f7f59ea762486ff163d003dd83724eb34075c",
+    "current_sha256": "79c252578bfa5c2dbcd1a55674ee027153195d40ccde9e5d9aaf49ebf0e844c0",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

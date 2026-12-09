@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-081-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-VITE-CONFIG-TS-MODIFY-75EA7F3E",
+  "status": "Approved",
+  "parent": "PCA-2026-081",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "vite.config.ts",
+    "previous_sha256": "2a833bcd53164d8e6055b5b7c32ffcb22f4eb79aea0a64d947cefbdd7d56fefc",
+    "current_sha256": "d9eb51cc604547e2ca0742a77cd3e5e86c1e1e613f547f88d9e8bd65a5a1d0f0",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

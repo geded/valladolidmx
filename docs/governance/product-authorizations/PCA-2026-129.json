@@ -10,14 +10,6 @@
     {
       "operation": "modify",
       "path": "src/lib/places/place-public-contract.ts"
-    },
-    {
-      "operation": "create",
-      "path": "scripts/place-card-family-label.test.ts"
-    },
-    {
-      "operation": "create",
-      "path": "docs/place-card-family-label-2026-12-09.md"
     }
   ],
   "public_routes": [

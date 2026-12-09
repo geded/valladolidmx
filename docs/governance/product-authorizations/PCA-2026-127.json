@@ -7,14 +7,22 @@
   "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
   "founder_authority": "Founder 2026-12-09 02:38 UTC: Autorizado. Corregir únicamente la continuidad territorial de Qué hacer y Eventos propuesta en la revisión inmediatamente anterior, conservando intacta la plantilla aprobada.",
   "permissions": [
-    { "operation": "modify", "path": "src/components/surfaces/DestinationSurface.tsx" },
-    { "operation": "modify", "path": "src/lib/listings/listing-public-contract.ts" },
-    { "operation": "modify", "path": "src/routes/que-hacer.tsx" },
-    { "operation": "modify", "path": "src/routes/oriente-maya/$destino.$categoria.index.tsx" },
-    { "operation": "modify", "path": "scripts/listings/territorial-navigation.test.ts" },
-    { "operation": "modify", "path": "roadmap.md" },
-    { "operation": "create", "path": "docs/governance/product-authorizations/PCA-2026-127.json" },
-    { "operation": "modify", "path": "docs/governance/generated/GOVERNANCE-ARTIFACT-INVENTORY.json" }
+    {
+      "operation": "modify",
+      "path": "src/components/surfaces/DestinationSurface.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/lib/listings/listing-public-contract.ts"
+    },
+    {
+      "operation": "modify",
+      "path": "src/routes/que-hacer.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/routes/oriente-maya/$destino.$categoria.index.tsx"
+    }
   ],
   "public_routes": [
     "/oriente-maya/{destino}",

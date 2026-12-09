@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-063-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-TRAVELER-ANONYMOUS-DRAFT-HOOKS-TS-MODIFY-49E92EEB",
+  "status": "Approved",
+  "parent": "PCA-2026-063",
+  "blueprint": "docs/blueprint/G8-R1-F1L-PR58-PRODUCT-AUTHORIZATION-RECONCILIATION-MANIFEST-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/traveler/anonymous-draft/hooks.ts",
+    "previous_sha256": "360e83cb4b773f67d55527fc75c39b21e144498f27dc20f283ab0f0af0816791",
+    "current_sha256": "90ff1446edf20f3ffa6d6365564b9a64b11d66b57887bb1cc36ffdb148e7c797",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

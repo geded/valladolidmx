@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-099-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-VISITOR-INTEL-PAGE-PERFORMANCE-FUNCTIONS-TS-MODIFY-364E2345",
+  "status": "Approved",
+  "parent": "PCA-2026-099",
+  "blueprint": "docs/blueprint/16.AC1-ANONYMOUS-TRAVEL-CONTINUITY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/visitor-intel/page-performance.functions.ts",
+    "previous_sha256": "be409fdf9c103fb8acaa0edf08fbf379004851ae36bf7fc05d292a9c0651ba8a",
+    "current_sha256": "ab73eae0d54a864bc10d05a9c2ca1734e97a90e589ec72eb8ebadeb68be4cb72",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

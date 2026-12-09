@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-063-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-EXPERIENCE-PREMIUM-EXPERIENCESLISTINGSURFACE-TSX-CREATE-EB78BE59",
+  "status": "Approved",
+  "parent": "PCA-2026-063",
+  "blueprint": "docs/blueprint/G8-R1-F1L-PR58-PRODUCT-AUTHORIZATION-RECONCILIATION-MANIFEST-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/components/experience-premium/ExperiencesListingSurface.tsx",
+    "previous_sha256": "dd62e6a08e5d63c6a2ea22f8fa6f8e6219f88481ca5beb71bbb010fb837b529f",
+    "current_sha256": "102253bb4fb28189556ae2c9b15d0c8252a358a4a07cecb45fbe6576b4787b87",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

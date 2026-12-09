@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-063-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-ROUTES-EDITORIAL-ROUTE-PUBLIC-READS-SERVER-TS-CREATE-0C57DE3C",
+  "status": "Approved",
+  "parent": "PCA-2026-063",
+  "blueprint": "docs/blueprint/G8-R1-F1L-PR58-PRODUCT-AUTHORIZATION-RECONCILIATION-MANIFEST-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/lib/routes-editorial/route-public-reads.server.ts",
+    "previous_sha256": "076afccbd52ecf7f8fd666478814aed480a7f4fa5d66ab71001555f793b35d47",
+    "current_sha256": "8d77fc1d77bb24fe508424a3fc921f4467400bc734bd1b14077ea9df958cd889",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

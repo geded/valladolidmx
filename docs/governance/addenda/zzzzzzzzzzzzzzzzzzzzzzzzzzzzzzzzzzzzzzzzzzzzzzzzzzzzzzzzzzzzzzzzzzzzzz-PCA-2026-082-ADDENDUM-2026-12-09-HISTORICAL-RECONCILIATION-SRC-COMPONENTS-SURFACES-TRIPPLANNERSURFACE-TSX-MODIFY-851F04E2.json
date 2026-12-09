@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-082-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-SURFACES-TRIPPLANNERSURFACE-TSX-MODIFY-851F04E2",
+  "status": "Approved",
+  "parent": "PCA-2026-082",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/surfaces/TripPlannerSurface.tsx",
+    "previous_sha256": "d6cf09672110571c6b35a62d6a169d2bcef19bc17a3d9c6d5e25148736fb5bdb",
+    "current_sha256": "29a7359bc8ae81ed9ae8b961f0bb406c6b68a62d5be2743146ff4a360fade8fb",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

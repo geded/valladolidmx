@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-096-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-MAPS-GOOGLE-MAPS-LOADER-TS-MODIFY-7252C06B",
+  "status": "Approved",
+  "parent": "PCA-2026-096",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/maps/google-maps-loader.ts",
+    "previous_sha256": "3bcc19b3586ffb880ef4214874d1ff9aaf5c6d5d69e250c7493108dfe63a841b",
+    "current_sha256": "1c55d194bfaf98870484ea82aa5942f05691691d1c0a58e9c33bff25753a3bea",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-111-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-CRM-WHATSAPP-OUTBOX-SERVER-TS-CREATE-CFBC48B3",
+  "status": "Approved",
+  "parent": "PCA-2026-111",
+  "blueprint": "docs/blueprint/19.48-CRM-ALUX-PROSPECTOS-PROPOSAL-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/lib/crm/whatsapp/outbox.server.ts",
+    "previous_sha256": "9f4468b5b20e764b7f1143ddad805476584794931a5abbf3169fdda09ca40034",
+    "current_sha256": "0c5be7892f2ceba00b0b4cc580c9c1febfa68fc2d7dc4b72f6b04fc718d64b7d",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

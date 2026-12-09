@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-083-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-HOME-HEROSEARCHPILL-TSX-MODIFY-C64C8366",
+  "status": "Approved",
+  "parent": "PCA-2026-083",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/home/HeroSearchPill.tsx",
+    "previous_sha256": "2408bb1153978234e6816f9113b994379926f970bbb1235a9910167aa31ec389",
+    "current_sha256": "b0e63c57b60ddc043ec4011063d3568d53235def0adb8fbf46b65921a40cb1b4",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

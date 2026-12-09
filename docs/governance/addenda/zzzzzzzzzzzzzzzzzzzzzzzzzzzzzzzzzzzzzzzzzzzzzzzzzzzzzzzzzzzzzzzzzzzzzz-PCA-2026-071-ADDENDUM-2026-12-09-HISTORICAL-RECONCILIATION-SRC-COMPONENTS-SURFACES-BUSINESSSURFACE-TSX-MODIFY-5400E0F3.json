@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-071-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-SURFACES-BUSINESSSURFACE-TSX-MODIFY-5400E0F3",
+  "status": "Approved",
+  "parent": "PCA-2026-071",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/surfaces/BusinessSurface.tsx",
+    "previous_sha256": "7d3041ad37f92df64ee9c412d91853ca3e5e7717e470c7ba1b05a8cde505f5c7",
+    "current_sha256": "65845c673eb80c7ab0a9eebbe9effb6cd13d7ecda3914080110f7875b2d054e2",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

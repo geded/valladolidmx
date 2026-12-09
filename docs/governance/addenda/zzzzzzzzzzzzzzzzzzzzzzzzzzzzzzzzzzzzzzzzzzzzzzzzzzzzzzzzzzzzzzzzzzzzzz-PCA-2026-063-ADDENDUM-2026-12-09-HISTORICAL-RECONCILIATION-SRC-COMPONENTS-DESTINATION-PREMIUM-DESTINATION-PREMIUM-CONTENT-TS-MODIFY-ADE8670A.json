@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-063-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-DESTINATION-PREMIUM-DESTINATION-PREMIUM-CONTENT-TS-MODIFY-ADE8670A",
+  "status": "Approved",
+  "parent": "PCA-2026-063",
+  "blueprint": "docs/blueprint/G8-R1-F1L-PR58-PRODUCT-AUTHORIZATION-RECONCILIATION-MANIFEST-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/destination-premium/destination-premium-content.ts",
+    "previous_sha256": "074f230221c847c44aee09f0c4b590ebc579ac7510751e6e7576dd739d9b2f3b",
+    "current_sha256": "10502f374a5a2c627baa307eb536b14e6481a0895008196a41d64373e2b17e09",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-107-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-ROUTES-AUTHENTICATED-CMS-DEMO-PACK-TSX-MODIFY-DB4C26CF",
+  "status": "Approved",
+  "parent": "PCA-2026-107",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/routes/_authenticated/cms/demo-pack.tsx",
+    "previous_sha256": "b442fcf3fea8efe13c726096a87fdb02994b94512c4ae54ac980858e6666805b",
+    "current_sha256": "e7c10c3e83b063b020197c7c6dd6122b2aefbb8d3a2b233be0bc131c06c24003",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

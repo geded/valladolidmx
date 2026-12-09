@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-076-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-ROUTES-INDEX-TSX-MODIFY-99CCA8A6",
+  "status": "Approved",
+  "parent": "PCA-2026-076",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/routes/index.tsx",
+    "previous_sha256": "5b719f5bf9241ca983fdeb6031e5b8a414aa0ec68f81168cb0bd1dff20e41eaf",
+    "current_sha256": "4b0f5274194d91eadc850ba3b98de09ce0dd434834342e2353ea0110f6f88fd9",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

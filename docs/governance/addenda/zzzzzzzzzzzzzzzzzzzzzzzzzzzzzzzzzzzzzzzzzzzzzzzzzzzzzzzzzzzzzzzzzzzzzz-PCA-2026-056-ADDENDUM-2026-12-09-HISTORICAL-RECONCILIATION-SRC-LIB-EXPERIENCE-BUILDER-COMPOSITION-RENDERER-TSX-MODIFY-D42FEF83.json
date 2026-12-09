@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-056-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-EXPERIENCE-BUILDER-COMPOSITION-RENDERER-TSX-MODIFY-D42FEF83",
+  "status": "Approved",
+  "parent": "PCA-2026-056",
+  "blueprint": "docs/blueprint/19.29-G5-RESPONSIVE-VISUAL-REMEDIATION-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/experience-builder/composition-renderer.tsx",
+    "previous_sha256": "1492a3d69e602a5c7161130ae511562305a8a79bdb06c3aa14471064b77357af",
+    "current_sha256": "c18da039119940996edfb38f19ea7a669a54dbdd42ef6b27140dbf5209e576c6",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

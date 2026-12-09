@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-095-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-DISCOVERY-PULLTOREFRESHINDICATOR-TSX-CREATE-E773F300",
+  "status": "Approved",
+  "parent": "PCA-2026-095",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/components/discovery/PullToRefreshIndicator.tsx",
+    "previous_sha256": "2d5870b8e2c13a417d8fe69884551b13e15f90b7fa5ab9f58ea9191dd5a760db",
+    "current_sha256": "051578dbaeef24a700595fe2e6af54804fe49436a77303932c520567cbcc4302",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

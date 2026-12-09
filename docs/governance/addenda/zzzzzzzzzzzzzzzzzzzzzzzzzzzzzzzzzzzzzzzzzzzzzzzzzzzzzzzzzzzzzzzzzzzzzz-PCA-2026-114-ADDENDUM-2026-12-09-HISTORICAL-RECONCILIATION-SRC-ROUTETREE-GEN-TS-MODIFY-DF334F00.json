@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-114-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-ROUTETREE-GEN-TS-MODIFY-DF334F00",
+  "status": "Approved",
+  "parent": "PCA-2026-114",
+  "blueprint": "docs/blueprint/19.48-CRM-ALUX-PROSPECTOS-PROPOSAL-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/routeTree.gen.ts",
+    "previous_sha256": "9c9a01c2fa7003fda400bcb99dbbe1612c64deb4fe838b6d685fb8929ec65bfa",
+    "current_sha256": "031767739d65643acc64ea0116fec04cd0b1804d1d1ed71e5c4511a38702b215",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

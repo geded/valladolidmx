@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-104-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-HOOKS-USEAUTH-TSX-MODIFY-F697BF9D",
+  "status": "Approved",
+  "parent": "PCA-2026-104",
+  "blueprint": "docs/blueprint/16.AC1-ANONYMOUS-TRAVEL-CONTINUITY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/hooks/useAuth.tsx",
+    "previous_sha256": "cfc54b3ee93c0f9b53d43933ce9fc4cc5a46738ba9f85b63e5434ff46fce53d0",
+    "current_sha256": "58b80f6194ab07f4eed48a111e5e31c2286a69c7f19f94e96e2da50eabb106ec",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-104-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-ROUTES-AUTHENTICATED-CUENTA-ROUTE-TSX-MODIFY-11ACFBC5",
+  "status": "Approved",
+  "parent": "PCA-2026-104",
+  "blueprint": "docs/blueprint/16.AC1-ANONYMOUS-TRAVEL-CONTINUITY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/routes/_authenticated/cuenta/route.tsx",
+    "previous_sha256": "29b7ab916ceafab320530c142cfb24a3d8d42e135d724d81eae64851df416859",
+    "current_sha256": "8d2729a9e3f6e1cdeb3a00f6cae0965285de16b20fbbe6efc2592f66fea0826d",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

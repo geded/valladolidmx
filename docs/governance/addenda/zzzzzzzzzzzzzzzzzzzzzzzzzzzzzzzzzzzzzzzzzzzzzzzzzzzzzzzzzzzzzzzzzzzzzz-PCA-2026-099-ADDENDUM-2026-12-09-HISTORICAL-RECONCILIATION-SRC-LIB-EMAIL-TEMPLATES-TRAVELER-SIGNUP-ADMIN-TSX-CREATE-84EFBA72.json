@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-099-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-EMAIL-TEMPLATES-TRAVELER-SIGNUP-ADMIN-TSX-CREATE-84EFBA72",
+  "status": "Approved",
+  "parent": "PCA-2026-099",
+  "blueprint": "docs/blueprint/16.AC1-ANONYMOUS-TRAVEL-CONTINUITY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/lib/email-templates/traveler-signup-admin.tsx",
+    "previous_sha256": "56f082adb06c261149df97267902b0fd281bcb833118a18e61a1799534369a89",
+    "current_sha256": "30a0e5fba2c773674044970d7821a87a8ed8c720393a39fd2d5535d4af7e7b3e",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

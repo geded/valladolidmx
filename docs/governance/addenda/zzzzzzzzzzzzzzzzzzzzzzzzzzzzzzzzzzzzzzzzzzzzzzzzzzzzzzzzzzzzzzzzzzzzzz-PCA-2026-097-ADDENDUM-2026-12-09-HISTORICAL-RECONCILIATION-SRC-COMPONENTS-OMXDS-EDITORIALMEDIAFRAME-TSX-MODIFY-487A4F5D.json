@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-097-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-OMXDS-EDITORIALMEDIAFRAME-TSX-MODIFY-487A4F5D",
+  "status": "Approved",
+  "parent": "PCA-2026-097",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/omxds/EditorialMediaFrame.tsx",
+    "previous_sha256": "2aa41f1cbc3d4c4baccc3e0c7f64fa2beaae395efab7b9607ca67e61d8d97691",
+    "current_sha256": "1709b0937f5738fe754d5b8128b333685f2683364648a8143ca921fdb11af14c",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-115-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-ROUTES-AUTHENTICATED-CUENTA-INDEX-TSX-MODIFY-2A67D2D7",
+  "status": "Approved",
+  "parent": "PCA-2026-115",
+  "blueprint": "docs/blueprint/19.48-CRM-ALUX-PROSPECTOS-PROPOSAL-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/routes/_authenticated/cuenta/index.tsx",
+    "previous_sha256": "e1ed5c72b0fb84b1e5bb64a13c01379b929eb8902c88f76f114d7ff86aea76ce",
+    "current_sha256": "e5ff5d2e21b73e08c8aef70a916db5d61c83ed25a2551bbaffbdc14f07d71ea7",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-114-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-CRM-AGENTS-MD-MODIFY-63AB3765",
+  "status": "Approved",
+  "parent": "PCA-2026-114",
+  "blueprint": "docs/blueprint/19.48-CRM-ALUX-PROSPECTOS-PROPOSAL-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/crm/AGENTS.md",
+    "previous_sha256": "e85ced86667675a1ea3547b0630dc88d3fb77a876225c6923ea896d112f8ff37",
+    "current_sha256": "476aaf003e187733b6cdee7c551d34f482dea0e8c4a6e816669b9a5e7ede2375",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-112-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-CRM-WHATSAPP-RULES-TS-MODIFY-BDB59E1D",
+  "status": "Approved",
+  "parent": "PCA-2026-112",
+  "blueprint": "docs/blueprint/19.48-CRM-ALUX-PROSPECTOS-PROPOSAL-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/crm/whatsapp/rules.ts",
+    "previous_sha256": "12a550ad31e72fcf2dc1085e91042d7c699cf5c56d4c9488876fc10db634b9c4",
+    "current_sha256": "e08dbd0798417f51071d017807ca25c10829e682155000e6aa79e3bb64fa20cf",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

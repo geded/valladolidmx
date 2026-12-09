@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-112-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-CRM-PROSPECTCLOSUREPANEL-TSX-MODIFY-1607130C",
+  "status": "Approved",
+  "parent": "PCA-2026-112",
+  "blueprint": "docs/blueprint/19.48-CRM-ALUX-PROSPECTOS-PROPOSAL-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/crm/ProspectClosurePanel.tsx",
+    "previous_sha256": "9e7b8768f8b24991627f06e10d9eb903a7fa46da85c38c6f440f1650aaa82a76",
+    "current_sha256": "09af81d7126e0eb2ef4f1b6232693e5ff05094cd36b61e99bd6aeb9326ae456a",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

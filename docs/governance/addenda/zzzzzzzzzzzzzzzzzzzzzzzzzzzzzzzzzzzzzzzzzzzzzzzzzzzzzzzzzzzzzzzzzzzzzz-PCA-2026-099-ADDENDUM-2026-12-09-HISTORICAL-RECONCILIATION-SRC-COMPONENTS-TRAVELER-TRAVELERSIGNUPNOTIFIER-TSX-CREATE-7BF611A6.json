@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-099-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-COMPONENTS-TRAVELER-TRAVELERSIGNUPNOTIFIER-TSX-CREATE-7BF611A6",
+  "status": "Approved",
+  "parent": "PCA-2026-099",
+  "blueprint": "docs/blueprint/16.AC1-ANONYMOUS-TRAVEL-CONTINUITY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/components/traveler/TravelerSignupNotifier.tsx",
+    "previous_sha256": "e334c9aeb778befdc7b02184b162fe647d009a0731fae8ebf242de40a0fb883f",
+    "current_sha256": "bfd02867356cd6048558b2292b6c469c9dc690e56567664aab7bb1c41fa34f4e",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

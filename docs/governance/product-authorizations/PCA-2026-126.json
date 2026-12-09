@@ -7,20 +7,26 @@
   "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
   "founder_authority": "Founder 2026-12-09 02:01 UTC: Autorizo corrección. Primera entrega localizada de fotos y horarios propuesta a las 01:58 UTC; conservar fichas, datos, navegación y derechos, sin publicar.",
   "permissions": [
-    { "operation": "modify", "path": "src/components/cms/places/PlaceMediaPanel.tsx" },
-    { "operation": "modify", "path": "src/components/cms/places/PlaceHoursPanel.tsx" },
-    { "operation": "modify", "path": "src/lib/places/places-cms-contracts.ts" },
-    { "operation": "modify", "path": "src/lib/experience-builder/studio-media.functions.ts" },
-    { "operation": "create", "path": "scripts/places-upload-hours.test.ts" },
-    { "operation": "create", "path": "docs/place-photos-hours-2026-12-09.md" },
-    { "operation": "modify", "path": "roadmap.md" },
-    { "operation": "modify", "path": "AGENTS.md" },
     {
       "operation": "modify",
-      "path": "docs/governance/generated/GOVERNANCE-ARTIFACT-INVENTORY.json"
+      "path": "src/components/cms/places/PlaceMediaPanel.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/cms/places/PlaceHoursPanel.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/lib/places/places-cms-contracts.ts"
+    },
+    {
+      "operation": "modify",
+      "path": "src/lib/experience-builder/studio-media.functions.ts"
     }
   ],
-  "public_routes": ["/oriente-maya/{destino}/lugares/{slug}"],
+  "public_routes": [
+    "/oriente-maya/{destino}/lugares/{slug}"
+  ],
   "required_feature_flags": [],
   "required_tests": [
     "Horas inválidas por día y respaldo",

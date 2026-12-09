@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-104-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-LIB-TRAVELER-OFFLINE-DOCUMENTS-TS-MODIFY-7D13CA84",
+  "status": "Approved",
+  "parent": "PCA-2026-104",
+  "blueprint": "docs/blueprint/16.AC1-ANONYMOUS-TRAVEL-CONTINUITY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/traveler/offline-documents.ts",
+    "previous_sha256": "2215132a69307ab900d8392e696a0170bcfce79dae51df10097ac3830fe659cf",
+    "current_sha256": "0f20506faf93a4f17e9530616f6da55d8b72bcb93d1f06e1dd8ed555d3b44ee6",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

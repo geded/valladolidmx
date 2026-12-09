@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-107-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-ROUTES-AUTHENTICATED-CMS-ALUX-CONOCIMIENTO-TSX-MODIFY-B463766A",
+  "status": "Approved",
+  "parent": "PCA-2026-107",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/routes/_authenticated/cms/alux.conocimiento.tsx",
+    "previous_sha256": "30ee28251b787ff53d8ceec99be3caf358b1e89053de2d5aca6853c9ccc0f0f1",
+    "current_sha256": "b3caff9daffe02f80c0d48d24fa1db1d960b93227c3e17622ed96c7c222c3d21",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}

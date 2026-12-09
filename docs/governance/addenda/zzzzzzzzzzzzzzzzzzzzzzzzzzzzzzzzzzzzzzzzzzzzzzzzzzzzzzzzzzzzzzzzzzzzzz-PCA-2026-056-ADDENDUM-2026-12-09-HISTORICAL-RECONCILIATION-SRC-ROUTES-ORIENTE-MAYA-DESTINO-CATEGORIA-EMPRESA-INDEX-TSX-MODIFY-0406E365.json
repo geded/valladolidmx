@@ -1,0 +1,20 @@
+{
+  "id": "PCA-2026-056-ADDENDUM-2026-12-09-HISTORICAL-RECONCILIATION-SRC-ROUTES-ORIENTE-MAYA-DESTINO-CATEGORIA-EMPRESA-INDEX-TSX-MODIFY-0406E365",
+  "status": "Approved",
+  "parent": "PCA-2026-056",
+  "blueprint": "docs/blueprint/19.29-G5-RESPONSIVE-VISUAL-REMEDIATION-v1.0.md",
+  "founder_authority": "Respuesta Founder del 2026-12-09 03:06 UTC: «Autorizo actualizar los registros históricos». Registra como vigente la versión actual del archivo, sin rediseño, publicación ni despliegue.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/routes/oriente-maya/$destino.$categoria.$empresa.index.tsx",
+    "previous_sha256": "7a5dae839f085ec97ee18d729f575df1e9809254cccb8bdc53034b49a46c9ace",
+    "current_sha256": "6928700f9a9e42b5bd3b1298700bcee28a577286c33f974d113d7685b7ccaf6b",
+    "semantic_change": "Reconciliación de la versión vigente tras mejoras posteriores autorizadas.",
+    "authority": "Founder · Reconciliación de registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Lo que autoriza el permiso original no cambia.",
+    "Cualquier cambio posterior del archivo vuelve a fallar cerrado."
+  ],
+  "recorded_at": "2026-12-09"
+}
