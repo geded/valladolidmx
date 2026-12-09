@@ -1,0 +1,22 @@
+{
+  "id": "PCA-2026-087-ADDENDUM-20261209-HOME-EXPERIENCES-001",
+  "status": "Approved",
+  "parent": "PCA-2026-087",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Autorización Founder del 2026-12-09, opción «Actualizar esos registros»: reconocer exclusivamente la revisión exacta de el ajuste de experiencias de Inicio (sólo experiencias del catálogo con sus fotos publicadas); no acepta revisiones futuras ni autoriza publicación.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/lib/experience-builder/smart-blocks.server.ts",
+    "previous_sha256": "8ed3b65063c001297ad5f8448aa8590ac67b1f16d8d097b5816fae76702b378b",
+    "current_sha256": "f78ae0667f1d3a095721b23a40fc525a360db53e15fd113294c921545a34cf71",
+    "semantic_change": "Inicio lee sólo productos tipo experiencia y firma sus portadas publicadas igual que el catálogo /experiencias, sin cambiar diseño ni orden de secciones.",
+    "authority": "Founder · conciliación localizada de experiencias de Inicio · 2026-12-09"
+  },
+  "invariants": [
+    "Sólo esta revisión exacta queda reconocida",
+    "Sin comodines ni aceptación de futuros SHA-256",
+    "Portal empresarial, diseño y permisos reales preservados",
+    "Sin publicación, datos reales, pagos, reservaciones, cron, secretos ni RLS"
+  ],
+  "recorded_at": "2026-12-09"
+}
