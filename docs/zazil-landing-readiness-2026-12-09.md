@@ -31,7 +31,7 @@ La composición antigua `biz-zazil-tunich` no es la landing promocional vigente.
 - Viaje anónimo real: Guardar + Agregar a Mi Viaje, recarga y lectura de ambos estados activos, sin datos simulados ni filas remotas. Apertura de Alux con selección correcta y resumen oficial, sin errores de página.
 - Preview de la composición real comparada a 1440/834/430/390, sin desborde horizontal; sección, orden y contenido conservados. Diferencia autorizada: controles activos y confirmación de selección. No se acredita preservación de fotos rotas ni aceptación visual humana.
 - Ficha comercial y tres productos abren; enlace de nado falla y enlace actual `/inframundo-maya` abre. No se tocaron fichas públicas ni otras landings.
-- Compilación automática OK. Integridad, dependencias y conocimiento PASS. Product Authorization bloqueado por dos revisiones históricas exactas en PCA-2026-063; se pidió autorización localizada para conciliarlas, sin hacerlo unilateralmente.
+- Compilación automática OK. Integridad, dependencias, conocimiento y Product Authorization PASS. Con autorización Founder del 2026-12-09 se añadieron dos adendas exactas a PCA-2026-063 para las revisiones de `SeoLandingSurface.tsx` y `seo-landing-surface-vm.ts`; los manifiestos originales quedaron intactos y no se aceptan revisiones futuras. Inventario de gobernanza regenerado; `governance:check` PASS.
 - Publicación no realizada. Copalli y otras landings diferidas hasta validar esta primera.
 
 ## Rollback

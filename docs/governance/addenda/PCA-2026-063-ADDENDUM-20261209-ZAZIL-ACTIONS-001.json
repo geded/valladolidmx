@@ -1,0 +1,22 @@
+{
+  "id": "PCA-2026-063-ADDENDUM-20261209-ZAZIL-ACTIONS-001",
+  "status": "Approved",
+  "parent": "PCA-2026-063",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Autorización Founder del 2026-12-09, opción «Actualizar esos dos registros»: reconocer exclusivamente la revisión exacta de SeoLandingSurface.tsx para conectar Guardar y Mi Viaje en la landing existente de Zazil Tunich; no acepta revisiones futuras ni autoriza publicación.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/components/seo-landing/SeoLandingSurface.tsx",
+    "previous_sha256": "c6d031389dee2ee1eca74e00c3a881ba8fb1fa5c6f71bf5bcf135a34f5dcb8c1",
+    "current_sha256": "d5ea91e7a1eec058b59d5e362a9d99f431636ca7139790ed97c5e44da00a2633",
+    "semantic_change": "Conecta los controles existentes Guardar y Mi Viaje a la entidad CMS y registra clics mediante el canal existente, conservando posiciones, diseño y recorrido territorial.",
+    "authority": "Founder · actualización localizada de dos registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Sólo esta revisión exacta queda reconocida",
+    "Sin comodines ni aceptación de futuros SHA-256",
+    "Diseño, contenido, ficha territorial y demás landings preservados",
+    "Sin publicación, datos reales, pagos, reservaciones, mapas, cron, secretos ni RLS"
+  ],
+  "recorded_at": "2026-12-09"
+}

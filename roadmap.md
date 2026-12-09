@@ -5,7 +5,7 @@
 - [x] Conectar acciones de Mi Viaje y guardado sobre la entidad CMS existente; comprobar ambos estados tras recarga, sin guardar URLs relativas conceptuales que invalidan el contrato de viaje. 7 pruebas nuevas y 35 existentes PASS.
 - [x] Revisar Alux, enlaces, territorio y medición: selección real y resumen de reseñas comprobados; preview 1440/834/430/390 sin desbordes. Informe `docs/zazil-landing-readiness-2026-12-09.md`.
 - [ ] Cerrar fotos conceptuales/rotas, horario sin respaldo en CMS, coordenadas antiguas y enlace de nado desactualizado; requieren actualización editorial con datos acreditados, sin inventarlos. Validación de compra/reserva y medición en host publicado pendientes.
-- [ ] Conciliar dos revisiones históricas de PCA-2026-063: autorización localizada solicitada; no modificar evidencias sin respuesta.
+- [x] Conciliar dos revisiones históricas de PCA-2026-063: autorización Founder 14:22 UTC; dos adendas exactas para `SeoLandingSurface.tsx` y `seo-landing-surface-vm.ts`, sin modificar los manifiestos originales ni aceptar revisiones futuras. `governance:check` PASS e inventario regenerado.
 - [ ] Publicación y aceptación editorial del Founder: no publicar automáticamente ni reemplazar fotos conceptuales por medios no acreditados.
 - [ ] Después de validar Zazil Tunich, ajustar las demás landings y crear Copalli; fuera de la entrega actual por la prioridad indicada.
 

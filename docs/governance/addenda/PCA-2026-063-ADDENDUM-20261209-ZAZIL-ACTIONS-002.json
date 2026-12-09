@@ -1,0 +1,22 @@
+{
+  "id": "PCA-2026-063-ADDENDUM-20261209-ZAZIL-ACTIONS-002",
+  "status": "Approved",
+  "parent": "PCA-2026-063",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Autorización Founder del 2026-12-09, opción «Actualizar esos dos registros»: reconocer exclusivamente la revisión exacta de seo-landing-surface-vm.ts para validar la entidad y los medios usados por Guardar y Mi Viaje en la landing existente de Zazil Tunich; no acepta revisiones futuras ni autoriza publicación.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/lib/experience-builder/seo-landing/seo-landing-surface-vm.ts",
+    "previous_sha256": "a64d7b6360760a0c44f9c59caf6eacbe4c62b217258ea164fd341c00f6cdfd85",
+    "current_sha256": "e2ebb51fa2d77efe602711b6079755a9a872395a786d9758f35ae3c52358fe88",
+    "semantic_change": "Valida referencias canónicas de entidad y descarta medios relativos conceptuales en las acciones de viaje, evitando selecciones que no sobreviven a una recarga.",
+    "authority": "Founder · actualización localizada de dos registros históricos · 2026-12-09"
+  },
+  "invariants": [
+    "Sólo esta revisión exacta queda reconocida",
+    "Sin comodines ni aceptación de futuros SHA-256",
+    "Contratos existentes, ficha territorial y demás landings preservados",
+    "Sin publicación, datos reales, pagos, reservaciones, mapas, cron, secretos ni RLS"
+  ],
+  "recorded_at": "2026-12-09"
+}
