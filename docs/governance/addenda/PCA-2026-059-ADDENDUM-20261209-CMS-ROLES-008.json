@@ -1,0 +1,22 @@
+{
+  "id": "PCA-2026-059-ADDENDUM-20261209-CMS-ROLES-008",
+  "status": "Approved",
+  "parent": "PCA-2026-059",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Autorización Founder del 2026-12-09, opción «Actualizar esos registros»: reconocer exclusivamente la revisión exacta de la corrección de accesos del menú CMS (PCA-2026-131); no acepta revisiones futuras ni autoriza publicación.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/routes/_authenticated/cms.tsx",
+    "previous_sha256": "2301889d6ab927f439fcf9cf977136f9f05d93107b14c1614c39983cc79b6f56",
+    "current_sha256": "1bc5417584d9a504bbd175a596020311a9e57a60b847032272ba5e757563e25c",
+    "semantic_change": "Filtra la navegación del CMS por rol, oculta al editor áreas de Fundador/Administrador y añade acceso directo a «Páginas para Google (Landings)», sin cambiar el Portal empresarial.",
+    "authority": "Founder · conciliación localizada de registros históricos del menú CMS · 2026-12-09"
+  },
+  "invariants": [
+    "Sólo esta revisión exacta queda reconocida",
+    "Sin comodines ni aceptación de futuros SHA-256",
+    "Portal empresarial, diseño y permisos reales preservados",
+    "Sin publicación, datos reales, pagos, reservaciones, cron, secretos ni RLS"
+  ],
+  "recorded_at": "2026-12-09"
+}
