@@ -156,7 +156,7 @@ export const SMART_BLOCK_TABLES: Record<string, TableSpec> = {
   products: {
     select:
       "id, slug, name, tagline, cover_media_id, price_amount, price_currency, metadata, businesses:business_id ( id, slug, status, deleted_at, source_review_state, destinations:destination_id ( slug ), business_categories:primary_category_id ( slug ) )",
-    filterable: ["status", "deleted_at", "slug", "name"],
+    filterable: ["status", "deleted_at", "slug", "name", "product_type"],
     defaultOrder: { column: "name", ascending: true },
     adapt: (row) => {
       const slug = str(row.slug);
@@ -429,6 +429,23 @@ async function resolveStableMedia(ids: string[]): Promise<Map<string, string>> {
       const bucket = str(m.storage_bucket);
       const path = str(m.storage_path);
       if (!id || !bucket || !path) continue;
+      // Portadas de experiencias: mismas fotos publicadas que muestra el
+      // catálogo /experiencias (firmadas desde el bucket privado de productos).
+      if (
+        bucket === "products" &&
+        str(m.status) === "published" &&
+        !str(m.deleted_at) &&
+        m.is_demo_seed !== true
+      ) {
+        try {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data: signed } = await signedUrlMemo(supabaseAdmin, bucket, path, 60 * 60 * 6);
+          if (signed?.signedUrl) out.set(id, signed.signedUrl);
+        } catch {
+          /* fail-closed: la tarjeta conserva su contenido sin medio */
+        }
+        continue;
+      }
       const accredited = isAccreditedDestinationMedia({
         storage_bucket: bucket,
         storage_path: path,
@@ -893,6 +910,8 @@ export async function resolveHomePremiumRealContentQuery(): Promise<HomeRealCont
       resolveSmartBlockQuery({
         select: ["slug", "name", "short_description", "cover_image_url", "href"],
         table: "products",
+        // Sólo experiencias: la misma familia que el catálogo /experiencias.
+        filters: [{ column: "product_type", op: "eq", value: "experiencia" }],
         limit: 6,
       }),
       resolveSmartBlockQuery({

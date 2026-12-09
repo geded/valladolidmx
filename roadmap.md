@@ -895,3 +895,6 @@
 ## Fichas de experiencia nivel Viator/GetYourGuide · 2026-11-30
 - [x] Detalles de confianza en el editor (destacados, incluye/no incluye, itinerario, encuentro/regreso, idiomas, accesibilidad, requisitos, qué llevar, cancelación gratis, confirmación, precios por persona, preguntas) y avance 8/8 con mínimo 5 fotos; se muestran en la ficha existente sin cambiar su diseño.
 - [ ] Captura de datos reales por experiencia, publicación y aceptación visual: pendientes del Founder. Cobro por tipo de persona y fotos de viajeros en reseñas: fase siguiente.
+
+- [x] Inicio: experiencias deben venir del catálogo de experiencias actualizado (pedido 2026-12-09)
+- [x] Landing Zazil Tunich: fotos reales de la ficha y «Visita al Inframundo Maya» en el borrador (2026-12-09)
