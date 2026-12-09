@@ -1,9 +1,14 @@
 # Roadmap
 
+## Ficha de lugar · nombre de la familia · 2026-12-09
+- [x] Corrección autorizada 03:02 UTC (opción «Nombrarla igual que la fila»): los datos esenciales de la ficha pública muestran «Categoría: Lugares para visitar» o «Categoría: Tradiciones y cultura viva» en lugar de «Familia de atractivo: Atractivo tangible». El Inventario de Atractivos y el CMS conservan sus nombres oficiales. PCA-2026-129; informe docs/place-card-family-label-2026-12-09.md.
+- [x] Verificación: 5 pruebas nuevas y 26 existentes PASS (fila de familias, coherencia territorial, fotos y horarios, contrato público de Lugares); ficha real de la Calzada de los Frailes comprobada en el navegador.
+- [ ] Publicación, iPhone físico y aceptación visual humana pendientes. Autorización global sigue bloqueada por el JSON histórico de PCA-2026-125, ajena a este delta.
+
 ## Fila de familias de Lugares · 2026-12-09
 - [x] Corrección autorizada 02:56 UTC (ambas opciones): la fila «Todos / Tangibles / Intangibles» se oculta cuando no existen lugares de las dos familias y, cuando sí existen, se llama «Lugares para visitar» y «Tradiciones y cultura viva». Sin cambios de plantilla, contenido, fichas, datos, navegación ni permisos. PCA-2026-128; informe docs/place-family-filters-2026-12-09.md.
 - [x] Verificación: 6 pruebas nuevas y 15 existentes PASS; en el navegador la fila ya no aparece en Valladolid (móvil y escritorio) ni en el catálogo general, el buscador y «Tipo de lugar» siguen funcionando y las 4 fichas se muestran; con datos simulados de las dos familias la fila aparece con los nombres nuevos y filtra.
-- [ ] La ficha pública sigue mostrando «Familia de atractivo: Atractivo tangible» (otra superficie, no autorizada); decidir si se quita o se nombra igual que la fila.
+- [x] La ficha pública mostraba «Familia de atractivo: Atractivo tangible»: decidido 03:02 UTC y resuelto nombrándola igual que la fila («Lugares para visitar» / «Tradiciones y cultura viva»). Ver la sección «Ficha de lugar · nombre de la familia».
 - [ ] Publicación, iPhone físico y aceptación visual humana pendientes. Autorización global sigue bloqueada por el JSON histórico de PCA-2026-125, ajena a este delta.
 
 ## Continuidad territorial de Qué hacer y Eventos · 2026-12-09

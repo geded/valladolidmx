@@ -16,7 +16,10 @@
  */
 import type { PremiumPresentation } from "@/lib/omxds/presentation/presentation";
 import type { TourismFilterAttributes } from "@/lib/business-attributes/types";
-import { PLACE_ATTRACTION_FAMILY_LABELS, type PlaceAttractionFamily } from "./place-taxonomy";
+import {
+  PLACE_ATTRACTION_FAMILY_DISCOVERY_LABELS,
+  type PlaceAttractionFamily,
+} from "./place-taxonomy";
 import {
   getPlacePremiumVariant,
   resolvePlacePresentation,
@@ -366,7 +369,7 @@ export function adaptPlaceToPremiumSurface(dto: PublicPlaceDTO): PlaceSurfacePro
      mapa, horarios, admisión y precio; se priorizan descripción cultural,
      comunidad/territorio, temporalidad y recomendaciones responsables. */
   const isIntangible = dto.attractionFamily === "intangible";
-  const familyLabel = PLACE_ATTRACTION_FAMILY_LABELS[dto.attractionFamily];
+  const familyLabel = PLACE_ATTRACTION_FAMILY_DISCOVERY_LABELS[dto.attractionFamily];
   const placeholderLabel = `Fotografía pendiente · ${dto.name}`;
 
   const supporting = dto.media
@@ -379,8 +382,11 @@ export function adaptPlaceToPremiumSurface(dto: PublicPlaceDTO): PlaceSurfacePro
     .map((m) => toSurfaceMedia(m, placeholderLabel));
 
   const facts: PlacePremiumContent["essentials"]["facts"] = [];
-  /* La familia es METADATA declarada, nunca un selector visual de estilo. */
-  facts.push({ key: "attraction-family", label: "Familia de atractivo", value: familyLabel });
+  /* La familia es METADATA declarada, nunca un selector visual de estilo.
+     Ante el viajero se nombra con las mismas palabras de la fila del catálogo
+     («Lugares para visitar» / «Tradiciones y cultura viva»), no con el lenguaje
+     técnico del Inventario de Atractivos. */
+  facts.push({ key: "attraction-family", label: "Categoría", value: familyLabel });
   if (!isIntangible && dto.admissionKind)
     facts.push({
       key: "admission",

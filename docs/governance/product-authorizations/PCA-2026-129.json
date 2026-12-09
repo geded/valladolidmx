@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
+  "id": "PCA-2026-129",
+  "title": "Familia del lugar con el nombre del viajero en su ficha",
+  "status": "Approved",
+  "branch": "main",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-09 03:02 UTC, respuesta a la pregunta «Ficha de lugar» con la opción «Nombrarla igual que la fila»: mostrar «Lugares para visitar» o «Tradiciones y cultura viva» en lugar de la palabra técnica. Delta localizado sobre la línea de familia de los datos esenciales de la ficha pública de Lugares; sin rediseño, sin cambios de plantilla, contenido, datos, navegación ni permisos.",
+  "permissions": [
+    { "operation": "modify", "path": "src/lib/places/place-public-contract.ts" },
+    { "operation": "create", "path": "scripts/place-card-family-label.test.ts" },
+    { "operation": "create", "path": "docs/place-card-family-label-2026-12-09.md" },
+    { "operation": "modify", "path": "roadmap.md" },
+    {
+      "operation": "modify",
+      "path": "docs/governance/generated/GOVERNANCE-ARTIFACT-INVENTORY.json"
+    }
+  ],
+  "public_routes": ["/oriente-maya/{destino}/lugares/{slug}"],
+  "required_feature_flags": [],
+  "required_tests": [
+    "Ficha tangible dice «Lugares para visitar»",
+    "Ficha intangible dice «Tradiciones y cultura viva»",
+    "La línea se llama «Categoría»",
+    "Sin lenguaje técnico del inventario en los datos esenciales",
+    "El Inventario y el CMS conservan sus nombres oficiales",
+    "Gobernanza y compilación"
+  ]
+}
