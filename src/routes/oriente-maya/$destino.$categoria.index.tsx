@@ -35,6 +35,7 @@ import {
   configurePublicDiscoveryRails,
   listingFamilyContract,
   isListingFamilyId,
+  scopedListingCatalogHref,
   type ListingFamilyId,
 } from "@/lib/listings/listing-public-contract";
 import { getPublicListing, getPublicBusinessCategoryListing } from "@/lib/listings/listing-public-reads.functions";
@@ -65,10 +66,16 @@ export const Route = createFileRoute("/oriente-maya/$destino/$categoria/")({
     const resolution = await resolveTerritorialPath({
       data: { destino: params.destino, categoria: params.categoria },
     });
-    if (
-      resolution.reason === "destination_not_found" ||
-      resolution.reason === "category_not_found"
-    ) {
+    if (resolution.reason === "destination_not_found") throw notFound();
+    if (resolution.reason === "category_not_found") {
+      // Estas familias no dependen de una categoría empresarial para existir.
+      // Redirección temporal: una futura categoría CMS puede recuperar la URL.
+      if (params.categoria === "que-hacer" || params.categoria === "eventos") {
+        throw redirect({
+          href: scopedListingCatalogHref(params.categoria, params.destino),
+          code: 302,
+        });
+      }
       throw notFound();
     }
     // Listado de empresas por dest+cat (filtrado defensivo cliente,

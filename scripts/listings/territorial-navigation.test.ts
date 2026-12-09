@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { destinationSearch, isExperienceCategory, withDestinationContext, destinationFromLocation } from "@/lib/navigation/category-context";
 import { resolveContext, resolvedContextKey } from "@/lib/context-engine/resolver";
-import { buildPublicListing, experiencesCatalogHref, isCenotePlace, mergeListingCards } from "@/lib/listings/listing-public-contract";
+import {
+  buildPublicListing,
+  experiencesCatalogHref,
+  isCenotePlace,
+  mergeListingCards,
+  scopedListingCatalogHref,
+} from "@/lib/listings/listing-public-contract";
 import type { MarketplaceBusinessCard } from "@/lib/catalog/marketplace-reads.functions";
 import type { PublicPlaceCard } from "@/lib/places/place-public-contract";
 import type { TourismCardVM } from "@/components/experience-builder/tourism-card/TourismCard";
@@ -66,6 +72,14 @@ describe("continuidad de catálogos territoriales", () => {
     expect(experiencesCatalogHref("valladolid")).toBe("/experiencias?destino=valladolid");
     expect(experiencesCatalogHref("chichen-itza")).toBe("/experiencias?destino=chichen-itza");
   });
+  it("Qué hacer y Eventos conservan el destino activo en sus catálogos existentes", () => {
+    expect(scopedListingCatalogHref("que-hacer", "valladolid")).toBe(
+      "/que-hacer?destino=valladolid",
+    );
+    expect(scopedListingCatalogHref("eventos", "izamal")).toBe("/eventos?destino=izamal");
+    expect(scopedListingCatalogHref("que-hacer")).toBe("/que-hacer");
+    expect(scopedListingCatalogHref("eventos", null)).toBe("/eventos");
+  });
   it("Lugares incluye los cenotes empresariales del destino sin convertir sus fichas", () => {
     const dto = buildPublicListing({ family: "lugares", destino: "valladolid", places: [place("zaci"), place("ik-kil", "chichen-itza")], businesses: [business("xcanahaltun"), business("chukum"), business("palomitas"), business("otro", "izamal")] });
     expect(dto.items.map((i) => i.id).sort()).toEqual(["chukum", "palomitas", "xcanahaltun", "zaci"]);
@@ -85,6 +99,7 @@ describe("continuidad de catálogos territoriales", () => {
     const dto = buildPublicListing({ family: "que-hacer", destino: "valladolid", businesses: [business("chukum"), business("lejano", "izamal")], experienceCards: [product("recorrido", "valladolid"), product("otra-experiencia", "izamal")], places: [place("zaci")] });
     expect(dto.discoveryRails?.find((r) => r.id === "experiences")?.items.map((i) => i.id)).toEqual(["recorrido"]);
     expect(dto.discoveryRails?.find((r) => r.id === "experiences")?.seeAllHref).toBe("/experiencias?destino=valladolid");
+    expect(dto.discoveryRails?.find((r) => r.id === "events")?.seeAllHref).toBe("/eventos?destino=valladolid");
     expect(dto.discoveryRails?.find((r) => r.id === "places")?.items.map((i) => i.id)).toEqual(["zaci", "chukum"]);
     expect(dto.items.some((i) => i.id === "lejano" || i.id === "otra-experiencia")).toBe(false);
   });

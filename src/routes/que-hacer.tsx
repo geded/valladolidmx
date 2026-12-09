@@ -54,7 +54,12 @@ function QueHacerRoute() {
         { label: "¿Qué hacer?", to: "/que-hacer" },
       ]}
     >
-      <ListingPremiumSurfaceFromDTO dto={dto} showAddToTrip showFavorite />
+      <ListingPremiumSurfaceFromDTO
+        dto={dto}
+        titleOverride={dto.destinationLabel ? `Qué hacer en ${dto.destinationLabel}` : null}
+        showAddToTrip
+        showFavorite
+      />
     </PublicShell>
   );
 }

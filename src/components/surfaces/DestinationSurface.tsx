@@ -68,6 +68,7 @@ import {
   experiencesCatalogHref,
   isListingFamilyId,
   listingFamilyContract,
+  scopedListingCatalogHref,
   type ListingFamilyId,
 } from "@/lib/listings/listing-public-contract";
 import type { ListingFamilyTaxonomyResult } from "@/lib/listings/listing-family-taxonomy.functions";
@@ -298,6 +299,11 @@ export function DestinationSurfaceContractBoundary({
         // Reutilizamos el catálogo comercial existente con su filtro territorial.
         if (service.key === "experiencias") {
           return [[service.key, experiencesCatalogHref(destinationSlug)]];
+        }
+        // Estas dos familias ya tienen catálogo territorial por `destino`;
+        // no dependemos de una categoría empresarial inexistente en el CMS.
+        if (service.key === "que-hacer" || service.key === "eventos") {
+          return [[service.key, scopedListingCatalogHref(service.key, destinationSlug)]];
         }
         const family: ListingFamilyId | null = isListingFamilyId(service.key) ? service.key : null;
         if (!family) return [];

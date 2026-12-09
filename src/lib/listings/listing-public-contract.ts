@@ -27,7 +27,7 @@ import {
 import { ORIENTE_MAYA } from "@/config/regions";
 import { arrangeListing, dailySeed, meridaIsoDay } from "@/lib/visibility/commercial-slots";
 import { fairTurnKey } from "@/lib/visibility/profile-completeness";
-import { REGION_SCOPE_LABEL } from "@/lib/navigation/category-context";
+import { REGION_SCOPE_LABEL, withDestinationContext } from "@/lib/navigation/category-context";
 
 /* v1.1.0 · G4-PLACES — se incorpora la familia `lugares` (fuente real
    `points_of_interest`) como séptima familia del contrato. Cambio aditivo:
@@ -228,6 +228,14 @@ export function listingFamilyContract(id: unknown): ListingFamilyContract {
 export function experiencesCatalogHref(destinationSlug?: string | null): string {
   const slug = destinationSlug?.trim();
   return slug ? `/experiencias?destino=${encodeURIComponent(slug)}` : "/experiencias";
+}
+
+/** Qué hacer y Eventos conservan el destino en su catálogo público vigente. */
+export function scopedListingCatalogHref(
+  family: "eventos" | "que-hacer",
+  destinationSlug?: string | null,
+): string {
+  return withDestinationContext(listingFamilyContract(family).route, destinationSlug);
 }
 
 /** DTO público único que consumen ruta pública, Studio y preview. */
@@ -540,7 +548,7 @@ export function buildPublicListing(input: BuildPublicListingInput): PublicListin
             id: "events",
             title: "Eventos que no te puedes perder",
             subtitle: "Fechas, celebraciones y encuentros para sumar a tu viaje.",
-            seeAllHref: destino ? `/oriente-maya/${destino}/eventos` : "/eventos",
+            seeAllHref: scopedListingCatalogHref("eventos", destino),
             items: (input.events ?? [])
               .filter((event) => !destino || event.destination_slug === destino)
               .map(eventToTourismCard),

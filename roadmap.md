@@ -1,5 +1,10 @@
 # Roadmap
 
+## Continuidad territorial de Qué hacer y Eventos · 2026-12-09
+- [x] Corrección autorizada 02:38 UTC: «Qué hacer» y «Eventos» abren sus catálogos existentes filtrados por el destino activo; «Qué hacer» muestra el nombre del destino y el enlace «Ver todos» de Eventos conserva el mismo territorio. Si la dirección territorial de Qué hacer no tiene categoría CMS, usa ese catálogo con redirección temporal; Eventos conserva su página territorial cuando sí existe. Sin cambios de plantilla, contenido, secciones, mapas, Alux o Mi Viaje.
+- [x] Verificación: 31 pruebas territoriales y de contratos PASS; recorrido Valladolid → Qué hacer → Eventos → Valladolid y enlaces de Izamal comprobados; 1440/834/430/390 sin desbordes ni errores de ejecución. Compilación automática OK.
+- [ ] Publicación, comprobación en iPhone físico y aceptación visual humana pendientes. Integridad Governance PASS; autorización global sigue bloqueada por un JSON histórico mal formado ajeno al delta; el formato muestra discrepancias históricas no modificadas fuera del alcance.
+
 ## Revisión de Lugares y horarios · 2026-12-09
 - [x] Corrección autorizada 02:01 UTC: primera entrega fotos y horarios; paneles compartidos, declaración de derechos y acreditación de fotos reales del lugar, validación por día y respaldo del horario. Fichas públicas, navegación, contenido y permisos invariantes; sin publicar. 46 pruebas PASS; guardado real en borrador DEMO y recuperación por recarga. Informe docs/place-photos-hours-2026-12-09.md; controles históricos, Safari físico y aceptación humana pendientes.
 - [ ] Siguiente entrega: facilitar datos de visita existentes y comprobar información completa en Alux; ampliaciones operativas requieren delimitar campos sin inventar datos reales.
