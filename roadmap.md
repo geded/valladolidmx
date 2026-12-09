@@ -1,5 +1,14 @@
 # Roadmap
 
+## Landing de Zazil Tunich · prioridad Founder · 2026-12-09
+- [x] Identificar composición existente `landing-business-zazil-tunich`, estado borrador y autoridad compartida `SeoLandingSurface`; la ficha territorial es otra superficie y se preserva.
+- [x] Conectar acciones de Mi Viaje y guardado sobre la entidad CMS existente; comprobar ambos estados tras recarga, sin guardar URLs relativas conceptuales que invalidan el contrato de viaje. 7 pruebas nuevas y 35 existentes PASS.
+- [x] Revisar Alux, enlaces, territorio y medición: selección real y resumen de reseñas comprobados; preview 1440/834/430/390 sin desbordes. Informe `docs/zazil-landing-readiness-2026-12-09.md`.
+- [ ] Cerrar fotos conceptuales/rotas, horario sin respaldo en CMS, coordenadas antiguas y enlace de nado desactualizado; requieren actualización editorial con datos acreditados, sin inventarlos. Validación de compra/reserva y medición en host publicado pendientes.
+- [ ] Conciliar dos revisiones históricas de PCA-2026-063: autorización localizada solicitada; no modificar evidencias sin respuesta.
+- [ ] Publicación y aceptación editorial del Founder: no publicar automáticamente ni reemplazar fotos conceptuales por medios no acreditados.
+- [ ] Después de validar Zazil Tunich, ajustar las demás landings y crear Copalli; fuera de la entrega actual por la prioridad indicada.
+
 ## Ficha de lugar · nombre de la familia · 2026-12-09
 - [x] Corrección autorizada 03:02 UTC (opción «Nombrarla igual que la fila»): los datos esenciales de la ficha pública muestran «Categoría: Lugares para visitar» o «Categoría: Tradiciones y cultura viva» en lugar de «Familia de atractivo: Atractivo tangible». El Inventario de Atractivos y el CMS conservan sus nombres oficiales. PCA-2026-129; informe docs/place-card-family-label-2026-12-09.md.
 - [x] Verificación: 5 pruebas nuevas y 26 existentes PASS (fila de familias, coherencia territorial, fotos y horarios, contrato público de Lugares); ficha real de la Calzada de los Frailes comprobada en el navegador.

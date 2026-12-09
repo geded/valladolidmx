@@ -17,6 +17,11 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BusinessLogo } from "@/components/common/BusinessLogo";
+import { AddToTravelPlanButton } from "@/components/traveler/AddToTravelPlanButton";
+import { FavoriteButton } from "@/components/commerce/FavoriteButton";
+import { useAuth } from "@/hooks/useAuth";
+import { emitPageSignal } from "@/lib/visitor-intel/page-signals";
+import { seoLandingActionEntity, seoLandingTripImage } from "@/lib/experience-builder/seo-landing/seo-landing-surface-vm";
 import { getPublicBusinessLogo } from "@/lib/catalog/business-logo.functions";
 import {
   Accessibility,
@@ -238,9 +243,33 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
   /** Columna que absorbe a Alux: la última del cuerpo editorial. */
   const aluxColumn = sections.length > 0 ? sections[sections.length - 1] : null;
   const askAlux = useAluxCta(vm);
+  const entity = seoLandingActionEntity(vm.entityRef);
+  const tripImage = seoLandingTripImage(hero.media?.url ?? null);
+  const { user } = useAuth();
+  const favorite = entity && hero.saveLabel ? (
+    <FavoriteButton
+      entityKind={entity.kind}
+      entityId={entity.id}
+      entityTitle={hero.title}
+      {...(tripImage ? { entityImageUrl: tripImage } : {})}
+      className="min-h-11 rounded-pill"
+    />
+  ) : null;
 
   return (
-    <div className="pb-8">
+    <div
+      className="pb-8"
+      onClickCapture={(event) => {
+        if (!(event.target instanceof Element) || !event.target.closest("a, button")) return;
+        void emitPageSignal({
+          action: "cta_click",
+          pathname: window.location.pathname,
+          isAuthenticated: Boolean(user),
+          ...(entity ? { targetId: entity.id } : {}),
+          locale: document.documentElement.lang || "es",
+        });
+      }}
+    >
       {/* ── 1 · Hero dividido premium (42 / 58) ───────────────────── */}
       <section className={cn(SHELL, "pt-3 sm:pt-4")} aria-label="Portada" data-eb-section="hero">
         <div
@@ -265,7 +294,9 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                 />
               </picture>
 
-              {hero.saveLabel ? (
+              {favorite ? (
+                <div className="absolute right-3 top-3">{favorite}</div>
+              ) : hero.saveLabel ? (
                 <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-pill bg-background/85 px-3 py-1.5 text-xs font-medium text-foreground shadow-soft backdrop-blur">
                   <Heart className="size-3.5" aria-hidden />
                   {hero.saveLabel}
@@ -309,13 +340,22 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     <ArrowRight className="size-4" aria-hidden />
                   </ActionLink>
                 ) : null}
-                {hero.secondaryLabel ? (
+                {hero.secondaryLabel && entity ? (
+                  <AddToTravelPlanButton
+                    kind={entity.kind}
+                    targetId={entity.id}
+                    title={hero.title}
+                    imageUrl={tripImage}
+                    variant="full"
+                    className="min-h-11 rounded-pill px-5"
+                  />
+                ) : hero.secondaryLabel ? (
                   <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-medium text-foreground">
                     {hero.secondaryLabel}
                     <Plus className="size-4" aria-hidden />
                   </span>
                 ) : null}
-                {!hero.media && hero.saveLabel ? (
+                {!hero.media && favorite ? favorite : !hero.media && hero.saveLabel ? (
                   <span className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill border border-border px-4 text-sm font-medium text-muted-foreground">
                     <Heart className="size-4" aria-hidden />
                     {hero.saveLabel}

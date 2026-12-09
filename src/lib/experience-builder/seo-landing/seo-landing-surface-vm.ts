@@ -117,6 +117,29 @@ export interface SeoLandingSurfaceVM {
 
 type Cfg = Record<string, unknown>;
 
+/** Trip snapshots accept public absolute URLs, not internal conceptual previews. */
+export function seoLandingTripImage(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Canonical CMS identity shared by landing actions; never infer an id from copy. */
+export function seoLandingActionEntity(entityRef: string | null): {
+  kind: "business" | "product" | "event";
+  id: string;
+} | null {
+  const match = entityRef?.match(/^(business|product|event):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+  const kind = match?.[1]?.toLowerCase();
+  const id = match?.[2];
+  if (!id || (kind !== "business" && kind !== "product" && kind !== "event")) return null;
+  return { kind, id };
+}
+
 function str(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 }
@@ -206,6 +229,7 @@ export function buildSeoLandingSurfaceVM(tree: CompositionTree): SeoLandingSurfa
   const navigate = ctaActions.find((a) => a["action"] === "navigate" && str(a["href"]));
   const addToTrip = ctaActions.find((a) => a["action"] === "add-to-trip");
   const save = ctaActions.find((a) => a["action"] === "save");
+  const navigateHref = str(navigate?.["href"]);
 
   const hero: SeoLandingHeroVM = {
     title,
@@ -216,8 +240,8 @@ export function buildSeoLandingSurfaceVM(tree: CompositionTree): SeoLandingSurfa
     media: media(heroCfg),
     mobileMedia: media(heroCfg, "mediaMobileUrl", "mediaMobileAlt"),
     primary:
-      navigate && str(navigate["href"])
-        ? { label: str(navigate["label"]) ?? "Ver ficha completa", href: str(navigate["href"])! }
+      navigate && navigateHref
+        ? { label: str(navigate["label"]) ?? "Ver ficha completa", href: navigateHref }
         : null,
     secondaryLabel: addToTrip ? (str(addToTrip["label"]) ?? "Agregar a Mi Viaje") : null,
     saveLabel: save ? (str(save["label"]) ?? "Guardar") : null,
