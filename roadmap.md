@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Revisión de Lugares y horarios · 2026-12-09
+- [x] Corrección autorizada 02:01 UTC: primera entrega fotos y horarios; paneles compartidos, declaración de derechos y acreditación de fotos reales del lugar, validación por día y respaldo del horario. Fichas públicas, navegación, contenido y permisos invariantes; sin publicar. 46 pruebas PASS; guardado real en borrador DEMO y recuperación por recarga. Informe docs/place-photos-hours-2026-12-09.md; controles históricos, Safari físico y aceptación humana pendientes.
+- [ ] Siguiente entrega: facilitar datos de visita existentes y comprobar información completa en Alux; ampliaciones operativas requieren delimitar campos sin inventar datos reales.
 - [x] Comparar carga de fotos con Empresas y datos de visita existentes; diagnóstico sin cambios funcionales en Files: revision-lugares-y-fotos.md.
 - [x] Revisar captura de error al guardar horarios: sábado abre 09:00 p. m. y cierra 05:00 p. m.; el contrato rechaza cierre anterior a apertura. No se cambiaron horarios reales ni validaciones.
 

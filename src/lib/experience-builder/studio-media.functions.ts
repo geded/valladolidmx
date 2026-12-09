@@ -13,12 +13,14 @@
  * Reglas: sólo editor/admin/super_admin.
  */
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resolveMediaAlt } from "@/lib/media/resolve-alt";
 import {
   buildRightsMetadata,
   sha256Hex,
   validateMediaRights,
+  validateUploadRights,
   type MediaRightsInput,
 } from "./media-rights";
 import { getEventBySlug, type PublicEventDetail } from "@/lib/events/public-reads.functions";
@@ -291,6 +293,8 @@ interface ServerUploadInput {
   width?: number | null;
   height?: number | null;
   rights: MediaRightsInput;
+  /** Upload declaration scoped to an existing place; other Studio uploads stay drafts. */
+  placeId?: string;
 }
 
 const MAX_SERVER_UPLOAD_BYTES = 8 * 1024 * 1024;
@@ -307,9 +311,23 @@ async function insertMediaAsset(
   context: { supabase: any; userId: string },
   data: RegisterInput,
   bytes: ArrayBuffer,
+  placeId?: string,
 ) {
   const checksum = await sha256Hex(bytes);
   const metadata = buildRightsMetadata(data.rights);
+  const accredited = Boolean(placeId) && data.rights.nature === "documentary";
+  const reviewedAt = new Date().toISOString();
+  const uploadMetadata = placeId
+    ? {
+        ...metadata,
+        upload_declaration: {
+          actor: context.userId,
+          at: reviewedAt,
+          place_id: placeId,
+          policy: "place-editor-rights-2026-12-09",
+        },
+      }
+    : metadata;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = context.supabase as any;
   const { data: asset, error } = await db
@@ -331,15 +349,31 @@ async function insertMediaAsset(
       original_bytes: bytes.byteLength,
       original_mime: data.mime ?? null,
       original_checksum: checksum,
-      metadata,
-      status: "draft",
-      review_state: "unreviewed",
+      metadata: uploadMetadata,
+      status: accredited ? "published" : "draft",
+      review_state: accredited ? "approved" : "unreviewed",
+      ...(accredited ? { reviewed_by: context.userId, reviewed_at: reviewedAt } : {}),
       created_by: context.userId,
       updated_by: context.userId,
     })
     .select("id, storage_path, alt_text, credit, review_state, status, original_checksum")
     .single();
   if (error) throw error;
+  if (placeId) {
+    const { error: auditError } = await db.from("content_audit_log").insert({
+      entity_kind: "media_asset",
+      entity_id: asset.id,
+      action: accredited ? "place_editor_rights_publish" : "place_upload_draft",
+      to_status: accredited ? "published" : "draft",
+      actor_user_id: context.userId,
+      metadata: { place_id: placeId, checksum, ownership: data.rights.ownership ?? null },
+    });
+    // The asset is retained if the audit sink is unavailable; never delete its original.
+    if (auditError)
+      throw new Error(
+        "No se pudo registrar la declaración de la foto. El archivo se conserva en la Biblioteca.",
+      );
+  }
   return {
     id: asset.id as string,
     url: publicProxyUrl(asset.storage_path as string),
@@ -396,12 +430,23 @@ export const uploadStudioMediaViaServer = createServerFn({ method: "POST" })
     ) {
       throw new Error("server_upload_too_large");
     }
-    const invalid = validateMediaRights(d.rights);
+    if (d.placeId !== undefined) z.string().uuid().parse(d.placeId);
+    const invalid =
+      d.placeId === undefined ? validateMediaRights(d.rights) : validateUploadRights(d.rights);
     if (invalid) throw new Error(invalid);
     return d;
   })
   .handler(async ({ data, context }) => {
     await assertEditorial(context);
+    if (data.placeId) {
+      const { data: place, error } = await context.supabase
+        .from("points_of_interest")
+        .select("id")
+        .eq("id", data.placeId)
+        .is("deleted_at", null)
+        .single();
+      if (error || !place) throw new Error("El lugar ya no está disponible para subir fotos.");
+    }
     const decoded = Uint8Array.from(Buffer.from(data.bytesBase64, "base64"));
     if (decoded.byteLength !== data.sizeBytes) throw new Error("upload_size_mismatch");
     const bytes = decoded.buffer;
@@ -417,6 +462,13 @@ export const uploadStudioMediaViaServer = createServerFn({ method: "POST" })
     });
     if (uploadError) throw uploadError;
     try {
+      let storedBytes: ArrayBuffer = bytes;
+      if (data.placeId) {
+        const { data: original, error } = await storage.from(BUCKET).download(path);
+        if (error || !original || original.size !== decoded.byteLength)
+          throw new Error("No se pudo comprobar la foto subida.");
+        storedBytes = await original.arrayBuffer();
+      }
       return await insertMediaAsset(
         context,
         {
@@ -427,10 +479,18 @@ export const uploadStudioMediaViaServer = createServerFn({ method: "POST" })
           height: data.height ?? null,
           rights: data.rights,
         },
-        bytes,
+        storedBytes,
+        data.placeId,
       );
     } catch (error) {
-      await storage.from(BUCKET).remove([path]);
+      // Only remove an unregistered failed upload, never an immutable registered original.
+      const { data: registered } = await context.supabase
+        .from("media_assets")
+        .select("id")
+        .eq("storage_bucket", BUCKET)
+        .eq("storage_path", path)
+        .maybeSingle();
+      if (!registered) await storage.from(BUCKET).remove([path]);
       throw error;
     }
   });

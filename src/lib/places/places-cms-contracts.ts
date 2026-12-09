@@ -222,6 +222,51 @@ export const setPlaceHoursSchema = z.object({
   hours: z.array(placeHoursRowSchema).max(7),
 });
 
+export const PLACE_WEEKDAYS = [
+  "Domingo",
+  "Lunes",
+  "Martes",
+  "Miércoles",
+  "Jueves",
+  "Viernes",
+  "Sábado",
+];
+export type PlaceHoursRow = z.infer<typeof placeHoursRowSchema>;
+
+/** Uses the server contract, naming each invalid day without exposing Zod errors. */
+export function placeHoursErrors(hours: PlaceHoursRow[]): Map<number, string> {
+  const errors = new Map<number, string>();
+  for (const row of hours) {
+    const parsed = placeHoursRowSchema.safeParse(row);
+    if (parsed.success) continue;
+    const day = PLACE_WEEKDAYS[row.day_of_week] ?? "Día";
+    const reason =
+      !row.is_closed && (!row.opens_at || !row.closes_at)
+        ? "indica apertura y cierre o marca Cerrado."
+        : "el cierre debe ser posterior a la apertura; revisa a. m. / p. m.";
+    errors.set(row.day_of_week, `${day}: ${reason}`);
+  }
+  return errors;
+}
+
+/** Drafts retain incomplete/invalid edits; saving still uses the strict contract. */
+export function sanitizePlaceHoursDraft(raw: unknown): PlaceHoursRow[] | null {
+  const draft = z
+    .array(
+      z.object({
+        day_of_week: z.number().int().min(0).max(6),
+        is_closed: z.boolean(),
+        opens_at: z.string().regex(TIME).nullable(),
+        closes_at: z.string().regex(TIME).nullable(),
+        notes: z.string().max(240).nullable().optional(),
+      }),
+    )
+    .length(7)
+    .safeParse(raw);
+  if (!draft.success || new Set(draft.data.map((r) => r.day_of_week)).size !== 7) return null;
+  return draft.data;
+}
+
 export const setPlaceCategoriesSchema = z.object({
   place_id: z.string().uuid(),
   category_ids: z.array(z.string().uuid()).max(9),

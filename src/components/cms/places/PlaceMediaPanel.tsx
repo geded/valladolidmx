@@ -1,26 +1,26 @@
-/**
- * G8-Q2B · Panel de medios del lugar.
- *
- * Reutiliza el flujo gobernado G8-M1 (`MediaPickerDialog`): selección desde la
- * biblioteca o subida firmada. Prohibidos FileReader, `data:` URI y base64.
- * Un activo nuevo nace `draft`/`unreviewed` y no habilita publicación.
- */
+/** Place photos use the shared CMS panels and Studio upload authority, not another uploader. */
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { BookImage, Trash2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import {
   MediaPickerDialog,
   type PickedMedia,
 } from "@/components/experience-builder/MediaPickerDialog";
+import { SinglePanel, GalleryPanel } from "@/components/cms/MediaUploadPanels";
+import { Button } from "@/components/ui/button";
+import { uploadStudioMediaViaServer } from "@/lib/experience-builder/studio-media.functions";
+import { validateUploadRights, type MediaRightsInput } from "@/lib/experience-builder/media-rights";
+import { prepareImageForIngest } from "@/lib/cms/image-upload";
+import { deriveVariantsInBackground } from "@/lib/media/derive-on-upload-browser";
 import {
   attachPlaceMedia,
   deletePlaceMediaAsset,
   detachPlaceMedia,
   reorderPlaceMedia,
 } from "@/lib/places/places-cms.functions";
-import { PlaceSection, buttonClass } from "./PlaceSection";
-import { getEditorialStatusLabel } from "@/lib/cms/editorial-language";
+import { PlaceSection } from "./PlaceSection";
 import { friendlyError } from "@/lib/ui/friendly-error";
 
 export interface PlaceMediaRow {
@@ -29,7 +29,6 @@ export interface PlaceMediaRow {
   role: string;
   sort_order: number;
 }
-
 export interface PlaceMediaAsset {
   id: string;
   storage_path: string;
@@ -41,240 +40,250 @@ export interface PlaceMediaAsset {
     temporary_placeholder?: boolean;
     generated_ai?: boolean;
     ai_generated?: boolean;
+    rights?: { nature?: string };
   } | null;
   is_demo_seed?: boolean | null;
   demo_seed_batch?: string | null;
 }
-
-/** Activo conceptual temporal generado con IA, pendiente de sustitución. */
-function isTemporaryAiAsset(asset: PlaceMediaAsset | undefined): boolean {
-  const meta = asset?.metadata ?? {};
-  return (
-    meta.temporary_placeholder === true || meta.generated_ai === true || meta.ai_generated === true
-  );
-}
-
 interface Props {
   placeId: string;
   media: PlaceMediaRow[];
   assets: PlaceMediaAsset[];
   onChanged: () => void;
 }
-
 export function PlaceMediaPanel({ placeId, media, assets, onChanged }: Props) {
   const [picker, setPicker] = useState<null | "cover" | "gallery">(null);
   const attachFn = useServerFn(attachPlaceMedia);
   const detachFn = useServerFn(detachPlaceMedia);
   const reorderFn = useServerFn(reorderPlaceMedia);
   const deleteFn = useServerFn(deletePlaceMediaAsset);
-
+  const uploadFn = useServerFn(uploadStudioMediaViaServer);
   const byId = new Map(assets.map((a) => [a.id, a]));
   const cover = media.find((m) => m.role === "cover") ?? null;
-  const gallery = media.filter((m) => m.role !== "cover");
-
+  const gallery = media
+    .filter((m) => m.role !== "cover")
+    .sort((a, b) => a.sort_order - b.sort_order);
+  const panelRow = (row: PlaceMediaRow) => {
+    const asset = byId.get(row.media_asset_id);
+    return {
+      id: row.id,
+      previewUrl: asset?.previewUrl ?? null,
+      alt: asset?.alt_text ?? "Foto del lugar",
+    };
+  };
   const attach = useMutation({
     mutationFn: (args: { mediaAssetId: string; role: "cover" | "gallery" }) =>
-      attachFn({
-        data: { place_id: placeId, media_asset_id: args.mediaAssetId, role: args.role },
-      }),
-    onSuccess: (res) => {
+      attachFn({ data: { place_id: placeId, media_asset_id: args.mediaAssetId, role: args.role } }),
+    onSuccess: () => {
       onChanged();
-      toast.success(
-        res.approved
-          ? "Imagen vinculada al lugar."
-          : "Imagen vinculada como borrador: requiere aprobación editorial antes de publicar.",
-      );
+      toast.success("Imagen vinculada al lugar.");
     },
     onError: (e) => toast.error(friendlyError(e, "No se pudo vincular la imagen.")),
   });
-
   const detach = useMutation({
-    mutationFn: (mediaId: string) => detachFn({ data: { place_id: placeId, media_id: mediaId } }),
+    mutationFn: (id: string) => detachFn({ data: { place_id: placeId, media_id: id } }),
     onSuccess: () => {
       onChanged();
-      toast.success("Foto quitada de este lugar. El archivo original se conserva en la Biblioteca.");
+      toast.success("Foto quitada del lugar; el original se conserva en la Biblioteca.");
     },
-    onError: (e) => toast.error(friendlyError(e, "No se pudo desvincular.")),
+    onError: (e) => toast.error(friendlyError(e, "No se pudo quitar la foto.")),
   });
-
   const remove = useMutation({
-    mutationFn: (args: { mediaId: string; mediaAssetId: string }) =>
+    mutationFn: (row: PlaceMediaRow) =>
       deleteFn({
-        data: {
-          place_id: placeId,
-          media_id: args.mediaId,
-          media_asset_id: args.mediaAssetId,
-        },
+        data: { place_id: placeId, media_id: row.id, media_asset_id: row.media_asset_id },
       }),
     onSuccess: () => {
       onChanged();
-      toast.success("Foto temporal borrada. Las fotos oficiales aprobadas no se tocan.");
+      toast.success("Foto temporal borrada.");
     },
     onError: (e) =>
-      toast.error(
-        e instanceof Error && e.message === "official_asset_delete_blocked"
-          ? "Es una foto oficial aprobada: puedes quitarla de este lugar, pero no borrarla."
-          : e instanceof Error
-            ? e.message
-            : "No se pudo borrar la foto.",
-      ),
+      toast.error(friendlyError(e, "No se pudo borrar; las fotos oficiales se conservan.")),
   });
-
   const reorder = useMutation({
     mutationFn: (ids: string[]) =>
       reorderFn({ data: { place_id: placeId, ordered_media_ids: ids } }),
-    onSuccess: () => onChanged(),
+    onSuccess: onChanged,
     onError: (e) => toast.error(friendlyError(e, "No se pudo reordenar.")),
   });
-
-  const move = (index: number, delta: number) => {
+  const upload = useMutation({
+    mutationFn: async (args: {
+      files: File[];
+      role: "cover" | "gallery";
+      rights?: MediaRightsInput;
+    }) => {
+      const rights = args.rights;
+      if (!rights || validateUploadRights(rights))
+        throw new Error("Confirma la autoría y los derechos antes de subir.");
+      let ok = 0;
+      let pending = 0;
+      const errors: string[] = [];
+      for (const file of args.files) {
+        try {
+          const prepared = await prepareImageForIngest(file);
+          const bytes = new Uint8Array(await prepared.file.arrayBuffer());
+          let binary = "";
+          for (let i = 0; i < bytes.length; i += 32768)
+            binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
+          const registered = await uploadFn({
+            data: {
+              placeId,
+              filename: prepared.file.name,
+              mime: prepared.file.type,
+              sizeBytes: prepared.file.size,
+              bytesBase64: btoa(binary),
+              rights,
+              ...(prepared.width && prepared.height
+                ? { width: prepared.width, height: prepared.height }
+                : {}),
+            },
+          });
+          deriveVariantsInBackground(prepared.file, registered);
+          // Generated/conceptual content stays in the library, never replaces a real photo.
+          if (registered.reviewState !== "approved") {
+            pending++;
+            continue;
+          }
+          await attachFn({
+            data: { place_id: placeId, media_asset_id: registered.id, role: args.role },
+          });
+          ok++;
+        } catch (e) {
+          errors.push(`${file.name}: ${friendlyError(e, "No se pudo subir la foto.")}`);
+        }
+      }
+      return { ok, pending, errors };
+    },
+    onSuccess: (res) => {
+      onChanged();
+      if (res.ok)
+        toast.success(`${res.ok} foto${res.ok > 1 ? "s" : ""} guardada${res.ok > 1 ? "s" : ""}.`);
+      if (res.pending)
+        toast.message(
+          `${res.pending} imagen${res.pending > 1 ? "es" : ""} conceptual${res.pending > 1 ? "es" : ""} en la Biblioteca; no sustituye${res.pending > 1 ? "n" : ""} fotografías reales.`,
+        );
+      for (const error of res.errors) toast.error(error);
+    },
+    onError: (e) => toast.error(friendlyError(e, "No se pudo subir la foto.")),
+  });
+  const move = (id: string, delta: number) => {
     const next = [...gallery];
+    const index = next.findIndex((r) => r.id === id);
     const target = index + delta;
-    if (target < 0 || target >= next.length) return;
-    const [item] = next.splice(index, 1);
+    if (index < 0 || target < 0 || target >= next.length) return;
+    const item = next[index];
+    if (!item) return;
+    next.splice(index, 1);
     next.splice(target, 0, item);
-    reorder.mutate(next.map((m) => m.id));
+    reorder.mutate(next.map((r) => r.id));
   };
-
-  const onPick = (role: "cover" | "gallery") => (picked: PickedMedia) => {
+  const pick = (role: "cover" | "gallery") => (picked: PickedMedia) => {
+    if (
+      picked.reviewState !== "approved" ||
+      picked.nature === "ai_generated" ||
+      picked.nature === "conceptual"
+    ) {
+      toast.error("Elige una fotografía real aprobada para este lugar.");
+      return;
+    }
     attach.mutate({ mediaAssetId: picked.id, role });
+    setPicker(null);
   };
-
-  const renderAsset = (row: PlaceMediaRow) => {
-    const asset = byId.get(row.media_asset_id);
-    const approved = asset?.review_state === "approved";
-    const temporary = isTemporaryAiAsset(asset);
-    return (
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        {asset?.previewUrl ? (
-          <img
-            src={asset.previewUrl}
-            alt={asset.alt_text ?? ""}
-            loading="lazy"
-            className="h-16 w-24 shrink-0 rounded-md border border-border object-cover"
-          />
-        ) : (
-          <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-[10px] text-muted-foreground">
-            Sin vista previa
-          </div>
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate text-xs font-medium">
-              {asset?.alt_text || "Sin texto alternativo"}
-            </p>
-            {temporary ? (
-              <span className="rounded-pill border border-warning/40 bg-warning/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning-foreground">
-                Temporal · IA
-              </span>
-            ) : null}
-          </div>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
-            {approved ? "Aprobada" : "Pendiente de aprobación"} ·{" "}
-            {getEditorialStatusLabel(asset?.status ?? "draft").toLowerCase()}
-            {temporary ? " · pendiente de sustitución por fotografía real" : ""}
-          </p>
-        </div>
-      </div>
-    );
-  };
-
-  const renderRowActions = (row: PlaceMediaRow, role: "cover" | "gallery") => (
-    <>
-      <button type="button" className={buttonClass} onClick={() => setPicker(role)}>
-        Reemplazar
-      </button>
-      <button type="button" className={buttonClass} onClick={() => detach.mutate(row.id)}>
-        Desasociar
-      </button>
-      <button
-        type="button"
-        className={buttonClass}
-        onClick={() => remove.mutate({ mediaId: row.id, mediaAssetId: row.media_asset_id })}
-      >
-        Borrar
-      </button>
-    </>
-  );
-
   return (
     <PlaceSection
       id="place-media"
       title="Fotos"
-      description="Portada y galería del lugar. Si cambias una foto, la anterior se conserva en la Biblioteca; nunca se pierde."
+      description="Portada y galería del lugar. Las fotografías anteriores se conservan en la Biblioteca."
     >
-      <div className="md:col-span-2 space-y-4">
-        <div className="rounded-lg border border-border bg-background p-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Portada
-            </h3>
-            <button type="button" className={buttonClass} onClick={() => setPicker("cover")}>
-              Seleccionar o subir imagen
-            </button>
-          </div>
-          <div className="mt-3">
-            {cover ? (
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-                {renderAsset(cover)}
-                <div className="flex items-center gap-2">{renderRowActions(cover, "cover")}</div>
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">Sin portada seleccionada.</p>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-border bg-background p-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Galería
-            </h3>
-            <button type="button" className={buttonClass} onClick={() => setPicker("gallery")}>
-              Seleccionar o subir imagen
-            </button>
-          </div>
-          {gallery.length === 0 ? (
-            <p className="mt-3 text-xs text-muted-foreground">Sin imágenes en la galería.</p>
-          ) : (
-            <ul className="mt-3 space-y-2">
-              {gallery.map((row, index) => (
-                <li
-                  key={row.id}
-                  className="flex flex-col gap-2 rounded-md border border-border p-2 sm:flex-row sm:items-center"
-                >
-                  {renderAsset(row)}
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      aria-label="Subir posición"
-                      className={buttonClass}
-                      onClick={() => move(index, -1)}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Bajar posición"
-                      className={buttonClass}
-                      onClick={() => move(index, 1)}
-                    >
-                      ↓
-                    </button>
-                    {renderRowActions(row, "gallery")}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      <div className="min-w-0 space-y-4 md:col-span-2">
+        <SinglePanel
+          title="Portada"
+          subtitle="Fotografía real del lugar."
+          role="hero"
+          media={cover ? panelRow(cover) : null}
+          requireRights
+          onUpload={(file, rights) =>
+            upload.mutate({ files: [file], role: "cover", ...(rights ? { rights } : {}) })
+          }
+          onRemove={(id) => detach.mutate(id)}
+          uploading={upload.isPending}
+          error={null}
+          aspect="h-52 w-full object-cover"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={upload.isPending}
+          onClick={() => setPicker("cover")}
+        >
+          <BookImage className="size-4" />
+          Portada desde Biblioteca
+        </Button>
+        <GalleryPanel
+          subtitle="Fotografías del lugar."
+          items={gallery.map(panelRow)}
+          requireRights
+          onUpload={(files, rights) =>
+            upload.mutate({ files, role: "gallery", ...(rights ? { rights } : {}) })
+          }
+          onRemove={(id) => detach.mutate(id)}
+          onMove={move}
+          uploading={upload.isPending}
+          error={null}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={upload.isPending}
+          onClick={() => setPicker("gallery")}
+        >
+          <BookImage className="size-4" />
+          Galería desde Biblioteca
+        </Button>
+        <ul className="space-y-2">
+          {media.map((row) => {
+            const asset = byId.get(row.media_asset_id);
+            const meta = asset?.metadata;
+            const temporary =
+              meta?.temporary_placeholder ||
+              meta?.generated_ai ||
+              meta?.ai_generated ||
+              meta?.rights?.nature === "ai_generated";
+            return (
+              <li key={row.id} className="flex min-w-0 items-center justify-between gap-2 text-xs">
+                <span className="min-w-0 break-words">
+                  {asset?.alt_text || "Foto del lugar"} ·{" "}
+                  {temporary
+                    ? "Temporal · IA"
+                    : asset?.review_state === "approved"
+                      ? "Aprobada"
+                      : "Pendiente de aprobación"}
+                </span>
+                {temporary ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    title="Borrar foto temporal"
+                    aria-label="Borrar foto temporal"
+                    disabled={remove.isPending}
+                    onClick={() => remove.mutate(row)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       </div>
-
       <MediaPickerDialog
         open={picker !== null}
         role={picker === "cover" ? "hero" : "gallery"}
         onClose={() => setPicker(null)}
-        onPick={onPick(picker === "cover" ? "cover" : "gallery")}
+        onPick={pick(picker === "cover" ? "cover" : "gallery")}
       />
     </PlaceSection>
   );
