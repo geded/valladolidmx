@@ -1,5 +1,9 @@
 # Roadmap
 
+## Revisión de Lugares y horarios · 2026-12-09
+- [x] Comparar carga de fotos con Empresas y datos de visita existentes; diagnóstico sin cambios funcionales en Files: revision-lugares-y-fotos.md.
+- [x] Revisar captura de error al guardar horarios: sábado abre 09:00 p. m. y cierra 05:00 p. m.; el contrato rechaza cierre anterior a apertura. No se cambiaron horarios reales ni validaciones.
+
 ## Seguimiento progresivo del viajero · 2026-12-07
 - [x] Puntos 1 y 2: preguntas progresivas en conversación compartida/dock, seis idiomas, teléfono y consentimiento explícito, país, fechas, presupuesto, intereses, grupo y estilo; guardado de una respuesta sin borrar otros campos. Datos personales fuera del hilo/modelo, sin prospectos paralelos ni envío a concierge.
 - [ ] Punto 6: recordatorio de reactivación a las 24 h pendiente de servicio de correo comercial; no utilizar correo operativo administrado para campañas de seguimiento.
