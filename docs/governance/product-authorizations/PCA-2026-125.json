@@ -10,10 +10,10 @@
     { "operation": "modify", "path": "src/components/alux/AluxConverseChat.tsx" },
     { "operation": "create", "path": "src/components/alux/AluxProfileQuestion.tsx" },
     { "operation": "modify", "path": "src/lib/traveler/profile-personal.functions.ts" },
-    },
     {
       "operation": "modify",
       "path": "src/lib/traveler/AGENTS.md"
+    },
     { "operation": "create", "path": "src/lib/traveler/profile-progress.ts" }
   ],
   "public_routes": ["/alux"],
