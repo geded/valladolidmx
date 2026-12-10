@@ -645,7 +645,12 @@ export function VisualStudio({
         const row =
           rows.find((candidate) => normalizePageKey(candidate.slug) === openKey) ??
           rows.find((candidate) => normalizePageKey(candidate.id) === openKey);
-        if (!row) return;
+        // Sin coincidencia: volver al panel sin dejar la pantalla bloqueada.
+        if (!row) {
+          setInternalKey(null);
+          onSelectPage?.(null);
+          return;
+        }
         const directPage: SitePage = {
           key: normalizePageKey(row.slug) === openKey ? row.slug : openKey,
           slug: row.slug,
