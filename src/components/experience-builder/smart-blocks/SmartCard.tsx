@@ -6,6 +6,7 @@
  */
 import { ArrowUpRight } from "lucide-react";
 import { EditorialMediaFrame } from "@/components/omxds/EditorialMediaFrame";
+import { ExpandableText } from "@/components/ui/expandable-text";
 
 export interface SmartCardProps {
   title: string;
@@ -55,7 +56,7 @@ export function SmartCard({
           ) : null}
           <h3 className="text-base font-semibold leading-snug">{title}</h3>
           {description ? (
-            <p className="line-clamp-2 text-sm text-muted-foreground">{description}</p>
+            <ExpandableText lines={2} className="text-sm text-muted-foreground">{description}</ExpandableText>
           ) : null}
           {badge ? (
             <span className="mt-2 inline-flex w-fit rounded-full bg-secondary px-2.5 py-0.5 text-xs text-secondary-foreground">

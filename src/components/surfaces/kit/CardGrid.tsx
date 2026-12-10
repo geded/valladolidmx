@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 import type { CardGridVM, CardVM } from "./types";
 import { formatPrice } from "./format";
 import { KitBadges } from "./Badges";
@@ -36,7 +37,7 @@ function Card({ vm }: { vm: CardVM }) {
       ) : null}
       <div className="mt-1">{title}</div>
       {vm.tagline ? (
-        <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{vm.tagline}</p>
+        <ExpandableText lines={2} className="mt-1 text-sm text-muted-foreground ">{vm.tagline}</ExpandableText>
       ) : null}
       {vm.badges && vm.badges.length > 0 ? (
         <div className="mt-2">

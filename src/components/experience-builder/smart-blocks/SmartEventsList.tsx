@@ -1,4 +1,5 @@
 import { SmartEmpty } from "./SmartCard";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { AddToTravelPlanButton } from "@/components/traveler/AddToTravelPlanButton";
 import { EditorialMediaFrame } from "@/components/omxds/EditorialMediaFrame";
 
@@ -71,9 +72,9 @@ export function SmartEventsList({ items, title }: { items: SmartEventItem[]; tit
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{String(e.name ?? "Evento")}</p>
                   {e.short_description ? (
-                    <p className="line-clamp-1 text-sm text-muted-foreground">
+                    <ExpandableText lines={1} className="text-sm text-muted-foreground">
                       {e.short_description}
-                    </p>
+                    </ExpandableText>
                   ) : null}
                   {e.starts_at ? (
                     <p className="mt-1 text-xs text-muted-foreground">

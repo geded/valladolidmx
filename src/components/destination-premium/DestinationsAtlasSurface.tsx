@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 /**
  * G8 · Atlas de Destinos del Oriente Maya — plantilla maestra responsive.
  *
@@ -371,9 +372,9 @@ export function DestinationsAtlasSurface({
               onContinue={() => askAlux()}
             />
             <div className="rounded-2xl border border-border bg-card p-4 shadow-soft">
-              <p className="text-sm leading-relaxed text-muted-foreground">
+              <ExpandableText lines={4} className="text-sm leading-relaxed text-muted-foreground">
                 {content.alux.description}
-              </p>
+              </ExpandableText>
               <ChipRow
                 legend="Intereses"
                 options={content.alux.interests}
@@ -865,7 +866,7 @@ export function DestinationsAtlasSurface({
                     {route.duration}
                   </p>
                   <h3 className="mt-1 font-display text-xl">{route.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{route.description}</p>
+                  <ExpandableText lines={4} className="mt-2 text-sm text-muted-foreground">{route.description}</ExpandableText>
                   <ul className="mt-3 flex flex-wrap gap-2 text-xs text-foreground">
                     {route.stops.map((stop) => (
                       <li key={stop} className="rounded-pill bg-secondary px-3 py-1">
@@ -1064,9 +1065,9 @@ function AtlasCard({
             {destination.name}
           </Link>
         </h3>
-        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+        <ExpandableText lines={2} className="mt-1 text-xs leading-relaxed text-muted-foreground">
           {destination.tagline}
-        </p>
+        </ExpandableText>
         {proximityLabel ? (
           <p className="mt-2 inline-flex items-center gap-1 text-xs text-foreground">
             <MapPin className="size-3.5 text-selva" /> {proximityLabel}

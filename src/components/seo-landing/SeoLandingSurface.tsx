@@ -202,7 +202,7 @@ function AluxPanel({
         <div className="min-w-0">
           <p className="font-serif text-base leading-tight text-foreground">{alux.heading}</p>
           {alux.body ? (
-            <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">{alux.body}</p>
+          <ExpandableText lines={4} className="mt-1 text-[12.5px] leading-snug text-muted-foreground">{alux.body}</ExpandableText>
           ) : null}
         </div>
       </div>
@@ -394,9 +394,9 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     {item.value ? `${item.value} · ${item.label}` : item.label}
                   </span>
                   {item.detail ? (
-                    <span className="mt-0.5 block text-[12px] leading-snug text-muted-foreground">
+                    <ExpandableText as="span" lines={3} className="mt-0.5 block text-[12px] leading-snug text-muted-foreground" buttonClassName="text-primary">
                       {item.detail}
-                    </span>
+                    </ExpandableText>
                   ) : null}
                   {item.status === "pending" ? (
                     <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
@@ -434,8 +434,8 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                 </ColumnHeading>
                 <span aria-hidden className="mt-2 block h-px w-10 bg-primary/50" />
                 {intro ? (
-                  <div className="mt-3 space-y-3 text-pretty text-[14px] leading-6 text-muted-foreground">
-                    {intro.blocks.slice(0, 4).map((block, i) =>
+                  <ExpandableText as="div" lines={12} className="mt-3 space-y-3 text-pretty text-[14px] leading-6 text-muted-foreground" buttonClassName="text-primary">
+                    {intro.blocks.map((block, i) =>
                       block.kind === "heading" ? (
                         <h3 key={i} className="font-serif text-base leading-snug text-foreground">
                           {block.text}
@@ -444,7 +444,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                         <p key={i}>{block.text}</p>
                       ),
                     )}
-                  </div>
+                  </ExpandableText>
                 ) : null}
                 {features.length > 0 ? (
                   <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-3">
@@ -456,9 +456,9 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                             {f.label}
                           </span>
                           {f.detail ? (
-                            <span className="mt-0.5 block text-[12px] leading-snug text-muted-foreground">
+                            <ExpandableText as="span" lines={3} className="mt-0.5 block text-[12px] leading-snug text-muted-foreground" buttonClassName="text-primary">
                               {f.detail}
-                            </span>
+                            </ExpandableText>
                           ) : null}
                         </span>
                       </li>
@@ -528,7 +528,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                           {item.label}
                         </dt>
                         <dd className="mt-0.5 break-words text-[12.5px] leading-snug text-muted-foreground">
-                          {item.value}
+                          <ExpandableText as="div" lines={4} buttonClassName="text-primary">{item.value}</ExpandableText>
                         </dd>
                       </div>
                     </div>
@@ -642,9 +642,9 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
             <div className="min-w-0 flex-1">
               <p className="font-serif text-lg leading-tight text-foreground">{alux.heading}</p>
               {alux.body ? (
-                <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">
+                <ExpandableText lines={4} className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">
                   {alux.body}
-                </p>
+                </ExpandableText>
               ) : null}
             </div>
             <button

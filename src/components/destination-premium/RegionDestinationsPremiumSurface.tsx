@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Compass, Map as MapIcon, Palmtree, Search } from "lucide-react";
@@ -404,9 +405,9 @@ function DestinationCard({ destination }: { destination: Destination }) {
         </div>
         <div className="mt-2 min-w-0">
           <h3 className="truncate font-serif text-lg leading-tight">{destination.name}</h3>
-          <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">
+          <ExpandableText lines={1} className="mt-0.5 text-sm text-muted-foreground">
             {destination.tagline || "Descubre este destino del Oriente Maya de Yucatán."}
-          </p>
+          </ExpandableText>
         </div>
       </Link>
       <div className="mt-2">

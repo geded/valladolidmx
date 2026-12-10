@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 /**
  * H-03 · U1.2 — Tourism Card (Presentación oficial reutilizable).
  *
@@ -497,7 +498,7 @@ export function TourismCard({
           <p className="mt-0.5 text-xs text-muted-foreground">{vm.businessName}</p>
         ) : null}
         {caps.showTagline && vm.tagline ? (
-          <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{vm.tagline}</p>
+          <ExpandableText lines={2} className="mt-1 text-sm text-muted-foreground">{vm.tagline}</ExpandableText>
         ) : null}
 
         {caps.showRating && vm.rating ? (
@@ -659,7 +660,7 @@ export function TourismCardRow({
               <p className="text-xs text-muted-foreground">{vm.businessName}</p>
             ) : null}
             {!caps.compact && caps.showTagline && vm.tagline ? (
-              <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{vm.tagline}</p>
+              <ExpandableText lines={2} className="mt-0.5 text-sm text-muted-foreground">{vm.tagline}</ExpandableText>
             ) : null}
             {caps.showLocation && vm.location ? (
               <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-muted-foreground">

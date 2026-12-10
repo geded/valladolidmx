@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 import type { PropsWithChildren } from "react";
 import type { PremiumSectionVM } from "./types";
 import { cn } from "@/lib/utils";
@@ -27,9 +28,9 @@ export function PremiumSection({
             {vm.title}
           </h2>
           {vm.description ? (
-            <p className="mt-4 max-w-xl text-pretty leading-7 text-muted-foreground">
+            <ExpandableText lines={4} className="mt-4 max-w-xl text-pretty leading-7 text-muted-foreground">
               {vm.description}
-            </p>
+            </ExpandableText>
           ) : null}
         </header>
         <div className="min-w-0">{children}</div>

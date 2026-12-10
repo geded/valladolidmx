@@ -1,0 +1,142 @@
+{
+  "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
+  "id": "PCA-2026-133",
+  "title": "Textos públicos completos con Ver más compartido",
+  "status": "Approved",
+  "branch": "main",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-10 16:20 UTC: «Mira la imagen, no está poniendo ver más se detuvo en el título Historia y no puedo ver más». Corrección localizada: dejar de descartar bloques editoriales tras los primeros cuatro y presentar toda la narración mediante ExpandableText compartido. Sin modificar contenido CMS, datos, imágenes, mapa, estructura, navegación, Alux, Mi Viaje ni publicar. Founder 2026-12-10 16:22 UTC: «Revisa todas las descripciones y textos largos para que tengan esa habilidad». Extender el control existente a las autoridades públicas de Inicio, destinos, empresas, experiencias, lugares, eventos, listados y promociones. Conservar expansores de FAQ y reseñas, títulos, campos breves y límites de cantidad de tarjetas; no modificar superficies históricas retiradas.",
+  "permissions": [
+    {
+      "operation": "modify",
+      "path": "src/components/destination-premium/DestinationPremiumSurface.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/destination-premium/DestinationsAtlasSurface.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/destination-premium/RegionDestinationsPremiumSurface.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/discovery/InlineCategoryExplorer.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/experience-builder/blocks/experience-hero/ExperienceHero.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/experience-builder/blocks/experience-promotions/ExperiencePromotions.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/experience-builder/blocks/experience-section/ExperienceSection.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/experience-builder/smart-blocks/SmartCard.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/experience-builder/smart-blocks/SmartEventsList.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/experience-builder/tourism-card/TourismCard.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/experience-premium/ExperiencePremiumSurface.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/home-premium/HomePremiumSurface.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/home-premium/shared/PremiumShowcase.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/listing-premium/PremiumDiscoveryListingSurface.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/listing-premium/TerritorialListingReviewSurface.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/place-premium/PlacePremiumSurface.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/premium/PremiumCard.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/premium/PremiumHero.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/premium/PremiumSection.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/seo-landing/SeoLandingSurface.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/surfaces/business-blocks.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/surfaces/kit/CardGrid.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/surfaces/kit/Hero.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/surfaces/kit/Promos.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/surfaces/kit/RichText.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/surfaces/product-blocks.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/travel-plan/TravelPlanBand.tsx"
+    },
+    {
+      "operation": "modify",
+      "path": "src/components/ui/expandable-text.tsx"
+    }
+  ],
+  "public_routes": [
+    "/",
+    "/oriente-maya/valladolid",
+    "/hoteles",
+    "/restaurantes",
+    "/casas-de-vacaciones",
+    "/lugares",
+    "/eventos",
+    "/experiencias",
+    "/rutas",
+    "/l/landing-business-zazil-tunich"
+  ],
+  "required_feature_flags": [],
+  "required_tests": [
+    "Ver más y Ver menos en 390/430/834/1440",
+    "Preservación de las demás regiones",
+    "Pruebas existentes de acciones y territorio",
+    "Compilación y gobernanza"
+  ]
+}

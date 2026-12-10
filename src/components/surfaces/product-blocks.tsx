@@ -18,6 +18,7 @@
  *  - Sin regresiones visuales (validado por `product-shim-regression.tsx`).
  */
 import type { ReactNode } from "react";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { Link } from "@tanstack/react-router";
 import { FavoriteButton } from "@/components/commerce/FavoriteButton";
 import { AddToTravelPlanButton } from "@/components/traveler/AddToTravelPlanButton";
@@ -165,7 +166,7 @@ export function ProductBusinessContextBlock() {
           <Link to={businessHref} className="text-lg font-semibold text-foreground hover:underline">
             {b.display_name}
           </Link>
-          {b.tagline ? <p className="mt-1 text-sm text-muted-foreground">{b.tagline}</p> : null}
+          {b.tagline ? <ExpandableText lines={4} className="mt-1 text-sm text-muted-foreground">{b.tagline}</ExpandableText> : null}
         </div>
         {b.verified ? (
           <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">

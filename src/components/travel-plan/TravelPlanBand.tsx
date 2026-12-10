@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check, Compass, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ExpandableText } from "@/components/ui/expandable-text";
 
 const TOUCH_EXTENSION =
   "after:pointer-events-auto after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-['']";
@@ -75,9 +76,9 @@ export function TravelPlanBand({
           ) : null}
         </div>
         {summary ? (
-          <p className="col-span-2 min-w-0 line-clamp-2 max-w-2xl text-[13px] leading-snug text-muted-foreground lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:line-clamp-1 lg:pl-3">
-            {summary}
-          </p>
+          <div className="col-span-2 min-w-0 max-w-2xl lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:pl-3">
+            <ExpandableText lines={2} className="text-[13px] leading-snug text-muted-foreground">{summary}</ExpandableText>
+          </div>
         ) : null}
         <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:flex-nowrap lg:justify-end">
           {primary ? (

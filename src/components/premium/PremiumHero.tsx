@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { PremiumAction } from "./PremiumAction";
 import type { PremiumHeroVM } from "./types";
 import { cn } from "@/lib/utils";
@@ -42,9 +43,9 @@ export function PremiumHero({
               </h1>
             </div>
             {vm.description ? (
-              <p className="mt-4 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
+              <ExpandableText lines={4} className="mt-4 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
                 {vm.description}
-              </p>
+              </ExpandableText>
             ) : null}
             {vm.badges?.length ? (
               <ul className="mt-5 flex flex-wrap gap-2" aria-label="Distinciones">
@@ -149,9 +150,9 @@ export function PremiumHero({
             ) : null}
             <h1 className="relative mt-3 max-w-3xl font-serif text-display-hero">{vm.title}</h1>
             {vm.description ? (
-              <p className="relative mt-5 max-w-2xl text-pretty text-base leading-7 text-white/85 sm:text-lg">
+              <ExpandableText lines={4} className="relative mt-5 max-w-2xl text-pretty text-base leading-7 text-white/85 sm:text-lg">
                 {vm.description}
-              </p>
+              </ExpandableText>
             ) : null}
           </div>
         </div>
@@ -234,9 +235,9 @@ export function PremiumHero({
             {vm.title}
           </h1>
           {vm.description ? (
-            <p className="mt-3 line-clamp-3 max-w-2xl text-pretty text-sm leading-6 text-white/85 sm:mt-6 sm:line-clamp-none sm:text-lg sm:leading-7">
+            <ExpandableText lines={3} className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-white/85 sm:mt-6 sm:text-lg sm:leading-7">
               {vm.description}
-            </p>
+            </ExpandableText>
           ) : null}
           {vm.badges?.length ? (
             <ul className="mt-4 flex flex-wrap gap-2 sm:mt-6" aria-label="Distinciones">

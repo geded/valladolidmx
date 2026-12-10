@@ -2,6 +2,7 @@
  * H-03 · Ola I1.c — `vmx.experience.section` (Capa 1: Presentación).
  */
 import { sanitizeEditorialHtml } from "@/lib/security/sanitize-html";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { cn } from "@/lib/utils";
 import type { ExperienceSectionDTO } from "@/lib/experience-builder/blocks/experience-section/contract";
 
@@ -48,15 +49,14 @@ export function ExperienceSection({ dto, className }: ExperienceSectionProps) {
           {title}
         </Heading>
       ) : null}
-      {lead ? <p className="text-base text-muted-foreground sm:text-lg">{lead}</p> : null}
+      {lead ? <ExpandableText lines={4} className="text-base text-muted-foreground sm:text-lg">{lead}</ExpandableText> : null}
       {body ? (
         capabilities.richText ? (
-          <div
-            className="prose prose-neutral max-w-none text-base"
-            dangerouslySetInnerHTML={{ __html: sanitizeEditorialHtml(body) }}
-          />
+          <ExpandableText as="div" lines={8} className="prose prose-neutral max-w-none text-base">
+            <div dangerouslySetInnerHTML={{ __html: sanitizeEditorialHtml(body) }} />
+          </ExpandableText>
         ) : (
-          <p className="text-base leading-relaxed text-foreground/90">{body}</p>
+          <ExpandableText lines={8} className="text-base leading-relaxed text-foreground/90">{body}</ExpandableText>
         )
       ) : null}
       {variant === "quote" && attribution ? (

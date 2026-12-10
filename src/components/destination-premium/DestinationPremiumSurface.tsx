@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 /**
  * G8-E · `DestinationPremiumSurface` — autoridad visual única del
  * Micrositio de Destino Premium G4.
@@ -302,7 +303,7 @@ function DestinationRoutes({
         <h2 id={id} className="mt-2 font-serif text-xl leading-snug sm:text-2xl">
           {title}
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{description}</p>
+        <ExpandableText lines={4} className="mt-2 max-w-2xl text-sm text-muted-foreground">{description}</ExpandableText>
         <div className="mt-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto pb-2 pr-4 [scrollbar-width:thin] [&>a]:w-60 [&>a]:max-w-[calc(100%-1rem)] [&>a]:shrink-0 [&>a]:snap-start">
           {items.map((route) => (
             <Link
@@ -337,7 +338,7 @@ function DestinationRoutes({
                   {route.name}
                 </h3>
                 {route.summary ? (
-                  <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{route.summary}</p>
+                  <ExpandableText lines={2} className="mt-2 text-sm text-muted-foreground">{route.summary}</ExpandableText>
                 ) : null}
                 <p className="mt-3 text-xs text-muted-foreground">
                   {[
@@ -468,14 +469,14 @@ function HeroCopy({
           </h1>
           <p className="mt-2.5 text-base text-foreground/80 sm:text-lg">{content.hero.subtitle}</p>
           {content.hero.description ? (
-            <p
+            <ExpandableText lines={3}
               className={cn(
-                "mt-3 line-clamp-3 max-w-xl text-sm leading-6 text-muted-foreground",
+                "mt-3 max-w-xl text-sm leading-6 text-muted-foreground",
                 !distributed && "mx-auto",
               )}
             >
               {content.hero.description}
-            </p>
+            </ExpandableText>
           ) : null}
         </div>
         {/* Acciones compactas y armonizadas con el entorno (paridad con Home). */}
@@ -959,11 +960,11 @@ function DescubreDestino({
         >
           {content.descubre.title}
         </h2>
-        <div className="mt-5 max-w-[68ch] space-y-4 text-base leading-relaxed text-foreground/80">
+        <ExpandableText as="div" lines={8} className="mt-5 max-w-[68ch] space-y-4 text-base leading-relaxed text-foreground/80">
           {content.descubre.paragraphs.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
-        </div>
+        </ExpandableText>
       </div>
     </section>
   );
@@ -1112,7 +1113,7 @@ function GaleriaEditorial({
       ) : null}
 
       {content.gallery.note ? (
-        <p className="mt-2 text-xs text-muted-foreground">{content.gallery.note}</p>
+        <ExpandableText lines={4} className="mt-2 text-xs text-muted-foreground">{content.gallery.note}</ExpandableText>
       ) : null}
     </section>
   );
@@ -1200,7 +1201,7 @@ function CercaDelDestino({ content }: { content: DestinationPremiumContent }) {
       >
         {content.nearby.title}
       </h2>
-      <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{content.nearby.description}</p>
+      <ExpandableText lines={4} className="mt-2 max-w-2xl text-sm text-muted-foreground">{content.nearby.description}</ExpandableText>
       {regionalCatalog ? (
         <div className="relative mt-5 max-w-xl">
           <Search
@@ -1259,7 +1260,7 @@ function CercaDelDestino({ content }: { content: DestinationPremiumContent }) {
                 >
                   {d.name}
                 </h3>
-                <p className="mt-1 text-sm text-muted-foreground">{d.tagline}</p>
+                <ExpandableText lines={4} className="mt-1 text-sm text-muted-foreground">{d.tagline}</ExpandableText>
                 {d.distance ? (
                   <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-foreground/70">
                     <MapIcon className="size-3.5" aria-hidden />

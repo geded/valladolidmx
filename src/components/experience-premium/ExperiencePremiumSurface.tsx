@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 /**
  * `ExperiencePremiumSurface` — ficha canónica de Experiencia (render-only).
  *
@@ -420,9 +421,9 @@ export function ExperiencePremiumSurface({
             kicker="El relato"
             title={`Qué vives en ${vm.name}`}
           />
-          <p className="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-muted-foreground lg:text-base">
+          <ExpandableText lines={4} className="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-muted-foreground lg:text-base">
             {vm.description}
-          </p>
+          </ExpandableText>
         </section>
       ) : null}
 

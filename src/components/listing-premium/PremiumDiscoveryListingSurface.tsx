@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import { TourismAluxPanel } from "@/components/alux/TourismAluxPanel";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { FavoriteButton } from "@/components/commerce/FavoriteButton";
 import { RequestConciergeButton } from "@/components/concierge/RequestConciergeButton";
 import type { TourismCardVM } from "@/components/experience-builder/tourism-card/TourismCard";
@@ -691,7 +692,7 @@ function PremiumListingCard({
           <FavoriteButton entityKind="business" entityId={item.id} entityTitle={item.name} />
         </div>
         {item.tagline ? (
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">{item.tagline}</p>
+          <ExpandableText lines={4} className="mt-3 text-sm leading-6 text-muted-foreground">{item.tagline}</ExpandableText>
         ) : null}
         <div className="mt-3 flex flex-wrap gap-2">
           {itemAttributes(item, profile)

@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import type { PremiumCardVM } from "./types";
@@ -25,9 +26,9 @@ export function PremiumCard({ card }: { card: PremiumCardVM }) {
           {card.href ? <ArrowUpRight className="mt-1 size-4 shrink-0" aria-hidden /> : null}
         </div>
         {card.description ? (
-          <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+          <ExpandableText lines={3} className="mt-3 text-sm leading-6 text-muted-foreground">
             {card.description}
-          </p>
+          </ExpandableText>
         ) : null}
       </div>
     </article>

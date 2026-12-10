@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ElementType } from "react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 /**
  * Texto largo con «Ver más» discreto. Recorta a `lines` líneas y sólo
@@ -51,7 +52,8 @@ export function ExpandableText({
         {children}
       </Tag>
       {overflows || open ? (
-        <button
+        <Button
+          variant="link"
           type="button"
           aria-expanded={open}
           onClick={(e) => {
@@ -60,12 +62,12 @@ export function ExpandableText({
             setOpen((v) => !v);
           }}
           className={cn(
-            "mt-1 inline-block text-[12px] font-medium underline underline-offset-4 opacity-80 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "mt-1 h-auto self-start p-0 text-[12px] font-medium text-inherit underline underline-offset-4 opacity-80 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             buttonClassName,
           )}
         >
           {open ? "Ver menos" : "Ver más"}
-        </button>
+        </Button>
       ) : null}
     </>
   );

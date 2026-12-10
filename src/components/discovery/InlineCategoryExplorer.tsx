@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, MapPin, X, Navigation, Share2, ExternalLink, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { Badge } from "@/components/ui/badge";
 import {
   Sheet,
@@ -343,7 +344,7 @@ function InlineExplorerCard({
             ) : null}
           </div>
           {item.tagline ? (
-            <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{item.tagline}</p>
+            <ExpandableText lines={2} className="mt-0.5 text-xs text-muted-foreground">{item.tagline}</ExpandableText>
           ) : null}
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {km != null ? (

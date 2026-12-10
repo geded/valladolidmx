@@ -1,5 +1,14 @@
 # Roadmap
 
+## Historia de la landing · 2026-12-10
+- [x] Corregir el corte de la narración tras cuatro bloques usando el `ExpandableText` compartido; conservar todo el texto CMS, fotos, mapa y demás secciones. «Ver más / Ver menos» comprobados en 390/430/834/1440; todas las demás regiones conservan su contenido, sin errores ni desbordes. 9 pruebas existentes PASS y compilación automática OK.
+- [ ] Publicar la aplicación para llevar la corrección al dominio; revisiones históricas de gobernanza no autorizadas se conservan intactas.
+
+## Descripciones y textos largos · 2026-12-10
+- [x] Revisar autoridades públicas y aplicar `ExpandableText` compartido a descripciones y narraciones en Inicio, destinos, fichas, catálogos, promociones y landing; conservar títulos, campos breves, enlaces, imágenes, orden y datos CMS. FAQ/reseñas mantienen sus expansores; superficies retiradas no se modifican.
+- [x] Verificar 11 páginas en 390/430/834/1440: 30 recorridos iniciales y 20 recorridos repetidos sin errores ni desbordes. Historia abre/cierra en cuatro tamaños; prueba de descripción extensa en el catálogo de restaurantes sin guardar datos. 44 pruebas existentes PASS, compilación automática OK. Evidencia y límites en `docs/long-public-text-2026-12-10.md`.
+- [ ] Reconocer revisiones históricas exactas: espera respuesta a la tarjeta «Control de cambios»; gate global no pasa, sin modificar esos registros ni publicar.
+
 ## Seguridad · revisión profunda 2026-12-09
 - [x] Revisión profunda terminada: 1 hallazgo serio y 17 avisos en `agent_security_v2` (pasada incompleta, pueden aparecer más); dependencias, base de datos y conexiones sin hallazgos.
 - [ ] Serio: `listEventsForDestination` firma la foto de un evento con el cliente privilegiado sin comprobar si el archivo está publicado; un editor puede asignar la foto de otra persona a un evento publicado y el listado público entrega un enlace a ese archivo privado. Arreglo identificado: proyectar `status` y `deleted_at` en las dos consultas y firmar sólo archivos publicados, igual que `variant-bundles.server.ts`. Espera autorización en tarjeta.

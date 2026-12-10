@@ -7,6 +7,7 @@
  * capabilities, jamás duplicando el bloque.
  */
 import type { ReactNode } from "react";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { cn } from "@/lib/utils";
 import {
   computeUrgencyDays,
@@ -382,7 +383,7 @@ function PromotionCard({
           <p className="mt-0.5 text-xs text-muted-foreground">{item.businessName}</p>
         ) : null}
         {item.description ? (
-          <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{item.description}</p>
+          <ExpandableText lines={3} className="mt-1 text-sm text-muted-foreground">{item.description}</ExpandableText>
         ) : null}
         <PriceLine item={item} />
         <CouponLine item={item} enabled={capabilities.showCouponCode} />
@@ -428,9 +429,9 @@ function PromotionRow({ item, capabilities, renderItemActions }: ItemProps) {
               )}
             </h3>
             {item.description ? (
-              <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">
+              <ExpandableText lines={2} className="mt-0.5 text-sm text-muted-foreground">
                 {item.description}
-              </p>
+              </ExpandableText>
             ) : null}
           </div>
           <PriceLine item={item} />
@@ -481,7 +482,7 @@ function PromotionBanner({ item, capabilities, renderItemActions }: ItemProps) {
           )}
         </h3>
         {item.description ? (
-          <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>
+          <ExpandableText lines={4} className="mt-1 text-sm text-muted-foreground">{item.description}</ExpandableText>
         ) : null}
         <CouponLine item={item} enabled={capabilities.showCouponCode} />
       </div>

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import {
   TourismCard,
   type TourismCardVM,
@@ -712,7 +713,7 @@ function QueHacerDiscoveryBody({
                   <h2 id={`que-hacer-${rail.id}`} className="font-display text-2xl sm:text-3xl">
                     {rail.title}
                   </h2>
-                  <p className="mt-1 text-sm text-[var(--muted-foreground)]">{rail.subtitle}</p>
+                  <ExpandableText lines={4} className="mt-1 text-sm text-[var(--muted-foreground)]">{rail.subtitle}</ExpandableText>
                 </div>
                 <a
                   href={rail.seeAllHref}
@@ -1190,11 +1191,11 @@ function ListingIntro({
         <h1 className={`${compact ? "mt-2" : "mt-3"} font-display text-display-hero`}>
           {profile.title}
         </h1>
-        <p
+        <ExpandableText lines={4}
           className={`${compact ? "mt-2" : "mt-3"} max-w-2xl text-base leading-6 text-[var(--muted-foreground)] sm:text-lg sm:leading-7`}
         >
           {profile.description}
-        </p>
+        </ExpandableText>
       </div>
       <button className="inline-flex min-h-11 w-fit items-center justify-center gap-2 justify-self-start rounded-full border border-[var(--selva)] px-5 text-sm font-semibold text-[var(--selva)] transition hover:bg-[var(--selva)]/10 sm:justify-self-end">
         <Heart className="size-4" aria-hidden /> Ver mi viaje

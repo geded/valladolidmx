@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 /**
  * H-03 · Ola I1.a — `vmx.experience.hero` (Capa 1: Presentación).
  *
@@ -272,14 +273,14 @@ export function ExperienceHero({
         {dto.title}
       </Heading>
       {dto.description ? (
-        <p
+        <ExpandableText lines={4}
           className={cn(
             "text-pretty text-base sm:text-lg",
             onDark ? "text-white/90" : "text-muted-foreground",
           )}
         >
           {dto.description}
-        </p>
+        </ExpandableText>
       ) : null}
       {dto.badges.length ? <BadgeRow badges={dto.badges} onDark={onDark} /> : null}
       {dto.meta.length ? <MetaRow items={dto.meta} onDark={onDark} /> : null}

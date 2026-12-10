@@ -1,5 +1,6 @@
 import type { HeroVM } from "./types";
 import { KitBadges } from "./Badges";
+import { ExpandableText } from "@/components/ui/expandable-text";
 
 export function KitHero({ vm }: { vm: HeroVM }) {
   const hasFooter = (vm.badges && vm.badges.length > 0) || !!vm.actions;
@@ -12,7 +13,7 @@ export function KitHero({ vm }: { vm: HeroVM }) {
       ) : null}
       <h1 className="text-balance text-3xl md:text-4xl font-semibold">{vm.title}</h1>
       {vm.subtitle ? (
-        <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{vm.subtitle}</p>
+        <ExpandableText lines={4} className="mt-3 max-w-2xl text-lg text-muted-foreground">{vm.subtitle}</ExpandableText>
       ) : null}
       {hasFooter ? (
         <div className="mt-4 flex flex-wrap items-center gap-3">

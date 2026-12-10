@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 /**
  * G8-Q2D-0 · `PlacePremiumSurface` — propuesta visual (aún NO productiva)
  * de la ficha reusable `premium-entity-place`, variante `zona-arqueologica`.
@@ -368,7 +369,7 @@ export function PlacePremiumSurface({
                     {item.eyebrow}
                   </p>
                   <h3 className="mt-2 text-base font-semibold leading-snug">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
+                  <ExpandableText lines={4} className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</ExpandableText>
                 </div>
               </article>
             </li>
@@ -385,7 +386,7 @@ export function PlacePremiumSurface({
             <li key={item.id} className="rounded-3xl border border-border bg-card p-5">
               <CalendarDays className="size-4 text-primary" aria-hidden />
               <h3 className="mt-2 text-base font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
+              <ExpandableText lines={4} className="mt-2 text-sm text-muted-foreground">{item.description}</ExpandableText>
             </li>
           ))}
         </ul>
@@ -437,7 +438,7 @@ export function PlacePremiumSurface({
                     {item.distance}
                   </p>
                   <h3 className="mt-1 truncate text-base font-semibold">{item.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{item.tagline}</p>
+                  <ExpandableText lines={4} className="mt-1 text-sm text-muted-foreground">{item.tagline}</ExpandableText>
                 </div>
               </article>
             </li>
@@ -463,9 +464,9 @@ export function PlacePremiumSurface({
             <h2 id="mi-viaje-title" className="mt-3 text-xl font-semibold tracking-tight">
               {content.trip.title}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            <ExpandableText lines={4} className="mt-2 text-sm leading-6 text-muted-foreground">
               {content.trip.description}
-            </p>
+            </ExpandableText>
             {tripSlot ? (
               <div id="place-trip-action" className="mt-5">
                 {tripSlot}
@@ -677,10 +678,10 @@ function IntroEditorial({ content }: { content: PlacePremiumContent }) {
         <div className="min-w-0 space-y-4 sm:space-y-5">
           {content.intro.paragraphs.map((paragraph, index) => (
             <div key={`intro-${index}`} className="space-y-4 sm:space-y-5">
-              <p className="text-pretty text-base leading-6 sm:leading-7">{paragraph}</p>
+              <ExpandableText lines={6} className="text-pretty text-base leading-6 sm:leading-7">{paragraph}</ExpandableText>
               {content.intro.media[index] ? (
                 <DemoImage
-                  media={content.intro.media[index]!}
+                  media={content.intro.media[index]}
                   className="aspect-[16/9] rounded-3xl"
                 />
               ) : null}
@@ -706,9 +707,9 @@ function IntroCentered({ content }: { content: PlacePremiumContent }) {
       </h2>
       <div className="mt-6 space-y-5 text-left">
         {content.intro.paragraphs.map((paragraph, index) => (
-          <p key={`intro-c-${index}`} className="text-pretty leading-7 text-muted-foreground">
+          <ExpandableText key={`intro-c-${index}`} lines={6} className="text-pretty leading-7 text-muted-foreground">
             {paragraph}
-          </p>
+          </ExpandableText>
         ))}
       </div>
     </section>
@@ -730,9 +731,9 @@ function EssentialsPanel({ content }: { content: PlacePremiumContent }) {
       >
         {content.essentials.title}
       </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+      <ExpandableText lines={4} className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
         {content.essentials.description}
-      </p>
+      </ExpandableText>
       <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {content.essentials.facts.map((fact) => (
           <div key={fact.key} className="rounded-2xl border border-border bg-background p-4">

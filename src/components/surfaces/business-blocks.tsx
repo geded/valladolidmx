@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 /**
  * Bloques `vmx.business.*` (US-R3 · Sub-ola 2.5c · Business Shims).
  *
@@ -134,7 +135,7 @@ export function BusinessDescriptionBlock() {
   const b = useBusiness();
   if (!b) return <EmptyHint>Descripción larga del negocio.</EmptyHint>;
   if (!b.description) return null;
-  return <p className="max-w-3xl text-sm text-foreground/80">{b.description}</p>;
+  return <ExpandableText lines={4} className="max-w-3xl text-sm text-foreground/80">{b.description}</ExpandableText>;
 }
 
 /* ------------------------------------------------------------------ *
@@ -220,7 +221,7 @@ export function BusinessProductsBlock() {
               </p>
               <h3 className="mt-1 font-semibold">{p.name}</h3>
               {p.tagline ? (
-                <p className="mt-1 text-sm text-muted-foreground line-clamp-3">{p.tagline}</p>
+                <ExpandableText lines={3} className="mt-1 text-sm text-muted-foreground ">{p.tagline}</ExpandableText>
               ) : null}
               {p.price_amount !== null ? (
                 <p className="mt-2 text-sm font-medium">
@@ -298,7 +299,7 @@ export function BusinessPromotionsBlock() {
               ) : null}
             </div>
             {p.description ? (
-              <p className="mt-1 text-sm text-muted-foreground line-clamp-3">{p.description}</p>
+              <ExpandableText lines={3} className="mt-1 text-sm text-muted-foreground ">{p.description}</ExpandableText>
             ) : null}
             <div className="mt-3">
               <FavoriteButton entityKind="promotion" entityId={p.id} />

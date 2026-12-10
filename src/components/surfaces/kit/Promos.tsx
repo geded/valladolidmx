@@ -1,4 +1,5 @@
 import type { PromoVM } from "./types";
+import { ExpandableText } from "@/components/ui/expandable-text";
 
 export function KitPromos({
   promotions,
@@ -35,7 +36,7 @@ export function KitPromos({
               ) : null}
             </div>
             {p.description ? (
-              <p className="mt-1 text-sm text-muted-foreground line-clamp-3">{p.description}</p>
+              <ExpandableText lines={3} className="mt-1 text-sm text-muted-foreground">{p.description}</ExpandableText>
             ) : null}
           </li>
         ))}

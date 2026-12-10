@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/ui/expandable-text";
 /**
  * G8-D · Home Premium G4 — superficie productiva compartida.
  *
@@ -449,9 +450,9 @@ function HeroEditorial({ content }: { content: HomePremiumContent }) {
           <h1 className="mt-2.5 text-balance font-display text-3xl leading-[1.02] sm:text-4xl lg:text-[3.35rem]">
             {content.hero.title}
           </h1>
-          <p className="mt-3 line-clamp-3 max-w-xl text-sm leading-5 text-muted-foreground lg:mt-4 lg:text-[0.95rem] lg:leading-6">
+          <ExpandableText lines={3} className="mt-3 max-w-xl text-sm leading-5 text-muted-foreground lg:mt-4 lg:text-[0.95rem] lg:leading-6">
             {content.hero.subtitle}
-          </p>
+          </ExpandableText>
           <p className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-selva">
             {ACTIVE_BRAND.discoveryPromise}
           </p>
@@ -542,9 +543,9 @@ function SectionHead({
           {title}
         </h2>
         {description ? (
-          <p className="mt-2 line-clamp-2 max-w-2xl text-sm leading-relaxed text-muted-foreground lg:text-base">
+          <ExpandableText lines={2} className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground lg:text-base">
             {description}
-          </p>
+          </ExpandableText>
         ) : null}
       </div>
       {action ? (
@@ -694,7 +695,7 @@ function RoutesSection({
                   {route.duration} · {route.stops} paradas · {route.vibe}
                 </p>
                 {route.description ? (
-                  <p className="text-xs leading-snug text-muted-foreground">{route.description}</p>
+                  <ExpandableText lines={4} className="text-xs leading-snug text-muted-foreground">{route.description}</ExpandableText>
                 ) : null}
 
                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 pt-2.5">
@@ -774,7 +775,7 @@ function DestinationsSection({
                 {index === 0 ? "Punto de partida" : "Destino"}
               </p>
               <h3 className="mt-1 font-display text-2xl">{destination.name}</h3>
-              <p className="mt-1 line-clamp-1 text-xs text-white/75">{destination.note}</p>
+              <ExpandableText lines={1} className="mt-1 text-xs text-white/75">{destination.note}</ExpandableText>
             </div>
           </Link>
         ))}
@@ -794,7 +795,7 @@ function DestinationsSection({
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 z-10 p-5">
             <h3 className="font-display text-3xl">{featured.name}</h3>
-            <p className="mt-2 text-sm text-white/80">{featured.note}</p>
+            <ExpandableText lines={4} className="mt-2 text-sm text-white/80">{featured.note}</ExpandableText>
             <span className="mt-3 inline-flex text-sm font-semibold">
               Ver destino <ChevronRight className="size-4" />
             </span>
@@ -817,9 +818,9 @@ function DestinationsSection({
               <div className="flex min-w-0 flex-col justify-center p-4">
                 <p className="text-[10px] font-semibold uppercase text-primary">Destino</p>
                 <h3 className="mt-1 font-display text-xl">{destination.name}</h3>
-                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                <ExpandableText lines={2} className="mt-1 text-xs text-muted-foreground">
                   {destination.note}
-                </p>
+                </ExpandableText>
                 <span className="mt-2 inline-flex items-center text-xs font-semibold">
                   Ver destino <ChevronRight className="size-3" />
                 </span>
@@ -873,7 +874,7 @@ function PueblosMagicosSection({
             <div className="absolute inset-x-0 bottom-0 z-10 p-4">
               <p className="text-[10px] font-semibold uppercase text-primary">Pueblo Mágico</p>
               <h3 className="mt-1 font-display text-xl">{pueblo.name}</h3>
-              <p className="mt-1 line-clamp-1 text-xs text-white/80">{pueblo.note}</p>
+              <ExpandableText lines={1} className="mt-1 text-xs text-white/80">{pueblo.note}</ExpandableText>
               <span className="mt-2 inline-flex items-center text-xs font-semibold">
                 {content.pueblosMagicos.ctaLabel} <ChevronRight className="size-3" />
               </span>
@@ -948,7 +949,7 @@ function ExperiencesSection({
                     {item.category}
                   </p>
                   <h3 className="mt-1 font-display text-2xl">{item.title}</h3>
-                  <p className="mt-1 line-clamp-1 text-xs text-white/75">{item.summary}</p>
+                  <ExpandableText lines={1} className="mt-1 text-xs text-white/75">{item.summary}</ExpandableText>
                 </div>
               </Link>
             </TrackClick>
@@ -992,14 +993,14 @@ function ExperiencesSection({
               </span>
             </div>
             <h3 className="mt-3 font-display text-3xl">{featured.title}</h3>
-            <p
+            <ExpandableText lines={4}
               className={cn(
                 "mt-2 text-sm leading-relaxed text-muted-foreground",
                 cinematic && "text-white/80",
               )}
             >
               {featured.summary}
-            </p>
+            </ExpandableText>
             {featured.href ? (
               <TrackClick
                 businessId={featured.businessId ?? null}
@@ -1078,9 +1079,9 @@ function CompactMediaRow({
         <div className="flex min-w-0 flex-col justify-center p-4">
           <p className="text-[10px] font-semibold uppercase text-primary">{item.category}</p>
           <h3 className="mt-1 font-display text-xl">{item.title}</h3>
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+          <ExpandableText lines={2} className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {item.summary}
-          </p>
+          </ExpandableText>
           <span className="mt-2 inline-flex items-center text-xs font-semibold">
             Ver detalle <ChevronRight className="size-3" aria-hidden />
           </span>
@@ -1270,9 +1271,9 @@ function EventsSection({ content }: { content: HomePremiumContent }) {
           <h2 id="events-title" className="mt-1.5 font-display text-2xl lg:text-3xl">
             {content.eventos.title}
           </h2>
-          <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
+          <ExpandableText lines={2} className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
             {content.eventos.description}
-          </p>
+          </ExpandableText>
           {hasMedia ? (
             <EditorialMediaFrame
               media={content.eventos.media}
@@ -1479,9 +1480,9 @@ function EditorialSection({
               <div className="absolute inset-x-0 bottom-0 z-10 p-4">
                 <p className="text-[10px] font-semibold uppercase text-primary">{item.kicker}</p>
                 <h3 className="mt-1 font-display text-xl">{item.title}</h3>
-                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/80">
+                <ExpandableText lines={2} className="mt-2 text-sm leading-relaxed text-white/80">
                   {item.body}
-                </p>
+                </ExpandableText>
               </div>
             </Link>
           ) : null,
@@ -1571,9 +1572,9 @@ function MapSection({
           <h2 id="map-title" className="mt-1.5 font-display text-base sm:text-lg">
             {content.mapa.title}
           </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          <ExpandableText lines={4} className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {content.mapa.description}
-          </p>
+          </ExpandableText>
         </div>
         {route ? (
           <div className="rounded-xl bg-muted p-4">
