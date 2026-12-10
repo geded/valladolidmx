@@ -182,7 +182,7 @@ export const getSeoLandingEditorModel = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     if (!row) throw new Error("seo_landing_not_found");
 
-    const tree = (row.current_draft ?? null) as CompositionTree | null;
+    const tree = (row.current_draft ?? null) as unknown as CompositionTree | null;
     const chrome = readSeoLandingChrome(tree);
     const slots: Record<string, SeoLandingSlotJson> = {};
     let idPrefix = "seo-landing";
@@ -232,7 +232,7 @@ export const saveSeoLandingEditorModel = createServerFn({ method: "POST" })
     if (row.status === "published" || row.published_at)
       throw new Error("seo_landing_edit_requires_draft");
 
-    const current = (row.current_draft ?? null) as CompositionTree | null;
+    const current = (row.current_draft ?? null) as unknown as CompositionTree | null;
     const chrome = readSeoLandingChrome(current);
     if (!chrome) throw new Error("seo_landing_chrome_missing");
 

@@ -421,7 +421,7 @@ export const importAnonymousDraft = createServerFn({ method: "POST" })
           position: nextPosition,
           day_index: null,
           notes: item.notes,
-          snapshot: item.snapshot as unknown as Json,
+          snapshot: item.snapshot as unknown as NonNullable<Json>,
         });
         if (error && !/duplicate key/i.test(error.message)) {
           throw new Error(`anonymous_import_item_failed: ${error.message}`);
@@ -456,7 +456,7 @@ export const importAnonymousDraft = createServerFn({ method: "POST" })
             ...history.slice(-49),
             { draft_id: data.draftId, imported_at: new Date().toISOString() },
           ],
-        } as unknown as Json,
+        } as unknown as NonNullable<Json>,
       };
       if (!planRow.start_date && data.startDate) patch.start_date = data.startDate;
       if (!planRow.end_date && data.endDate) patch.end_date = data.endDate;
@@ -536,7 +536,7 @@ export const addPlanItem = createServerFn({ method: "POST" })
           position: nextPos,
           day_index: data.dayIndex,
           notes: data.notes,
-          snapshot: data.snapshot as unknown as Json,
+          snapshot: data.snapshot as unknown as NonNullable<Json>,
         })
         .select("*")
         .single();
@@ -565,7 +565,7 @@ export const addPlanItem = createServerFn({ method: "POST" })
         position: nextPos,
         day_index: data.dayIndex,
         notes: data.notes,
-        snapshot: data.snapshot as unknown as Json,
+        snapshot: data.snapshot as unknown as NonNullable<Json>,
       })
       .select("*")
       .single();
@@ -636,7 +636,7 @@ export const updatePlanItem = createServerFn({ method: "POST" })
       schedule_source?: string | null;
     } = {};
     if ("notes" in src) patch.notes = clampStr(src.notes, 2000);
-    if ("snapshot" in src) patch.snapshot = clampSnapshot(src.snapshot) as unknown as Json;
+    if ("snapshot" in src) patch.snapshot = clampSnapshot(src.snapshot) as unknown as NonNullable<Json>;
     if ("dayIndex" in src) {
       patch.day_index =
         src.dayIndex === null || src.dayIndex === undefined
@@ -684,7 +684,7 @@ export const updatePlanItem = createServerFn({ method: "POST" })
     }
     const { data: row, error } = await context.supabase
       .from("travel_plan_items")
-      .update(data.patch)
+      .update(data.patch as never)
       .eq("id", data.itemId)
       .select("*")
       .single();
@@ -784,7 +784,7 @@ export const updatePlanMeta = createServerFn({ method: "POST" })
     }
     const { data: row, error } = await context.supabase
       .from("travel_plans")
-      .update(data.patch)
+      .update(data.patch as never)
       .eq("id", data.planId)
       .select("*")
       .single();
@@ -817,7 +817,7 @@ export const savePlanningIntent = createServerFn({ method: "POST" })
       row.meta && typeof row.meta === "object" && !Array.isArray(row.meta) ? row.meta : {};
     const { error: saveError } = await context.supabase
       .from("travel_plans")
-      .update({ meta: { ...meta, planning_intent: data.intent } as unknown as Json })
+      .update({ meta: { ...meta, planning_intent: data.intent } as unknown as NonNullable<Json> })
       .eq("id", data.planId)
       .eq("user_id", context.userId);
     if (saveError) throw new Error("plan_brief_update_failed");
@@ -851,7 +851,7 @@ export const saveTripBrief = createServerFn({ method: "POST" })
         : {};
 
     // Fusionar trip_brief
-    meta["trip_brief"] = data.brief as unknown as Json;
+    meta["trip_brief"] = data.brief as unknown as NonNullable<Json>;
 
     // Actualizar party_size coherente: adultos + menores
     const minorsCount =

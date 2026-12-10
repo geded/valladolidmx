@@ -130,7 +130,7 @@ export const listSeoLandingsCms = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
 
     const raw = (data ?? []).map((row) => {
-      const chrome = readSeoLandingChrome((row.current_draft ?? null) as CompositionTree | null);
+      const chrome = readSeoLandingChrome((row.current_draft ?? null) as unknown as CompositionTree | null);
       const ref = chrome ? parseSeoLandingEntityRef(chrome.entityRef) : null;
       return { row, chrome, ref };
     });

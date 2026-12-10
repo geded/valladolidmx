@@ -116,7 +116,7 @@ export const proposeAluxPlanAddition = createServerFn({ method: "POST" })
                 subtitle: data.subtitle ?? null,
                 image_url: data.imageUrl ?? null,
                 rationale: data.rationale ?? null,
-                sources: (data.sources ?? []) as unknown as Json,
+                sources: (data.sources ?? []) as unknown as NonNullable<Json>,
                 source_session_id: data.sourceSessionId ?? null,
                 status: "dismissed",
                 decided_at: new Date().toISOString(),
@@ -145,7 +145,7 @@ export const proposeAluxPlanAddition = createServerFn({ method: "POST" })
         subtitle: data.subtitle ?? null,
         image_url: data.imageUrl ?? null,
         rationale: data.rationale ?? null,
-        sources: (data.sources ?? []) as unknown as Json,
+        sources: (data.sources ?? []) as unknown as NonNullable<Json>,
         source_session_id: data.sourceSessionId ?? null,
       })
       .select("*")
