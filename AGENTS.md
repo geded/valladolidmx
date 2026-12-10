@@ -81,3 +81,4 @@ No reescribir historial publicado, no hacer force-push y no eliminar la rama de 
 - Short links: see `src/lib/navigation/AGENTS.md`.
 - Load speed: unfiltered anonymous Home/Valladolid HTML uses `public_read_cache` for 60 s, CMS invalidation, build keys and gzip storage; other pages edge-cache, loaders memoize; cream+logo/iOS splash remain. Why: avoid slow renders, stale chunks and shared sessions.
 - Error copy: show failures only via `friendlyError` (`src/lib/ui`). Why: no raw technical text.
+- Long text: clamp only via `ExpandableText` (`src/components/ui/`), «Ver más» shown only on overflow. Why: harmonious geometry, no hidden copy.

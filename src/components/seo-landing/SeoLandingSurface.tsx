@@ -18,6 +18,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BusinessLogo } from "@/components/common/BusinessLogo";
 import { StaticMap } from "@/components/maps/StaticMap";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { AddToTravelPlanButton } from "@/components/traveler/AddToTravelPlanButton";
 import { FavoriteButton } from "@/components/commerce/FavoriteButton";
 import { useAuth } from "@/hooks/useAuth";
@@ -328,9 +329,11 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
               </p>
             ) : null}
             {hero.description ? (
-              <p className="text-pretty text-[15px] leading-6 text-muted-foreground">
-                {hero.description}
-              </p>
+              <div>
+                <ExpandableText lines={4} className="text-pretty text-[15px] leading-6 text-muted-foreground" buttonClassName="text-primary">
+                  {hero.description}
+                </ExpandableText>
+              </div>
             ) : null}
             {!hero.media ? <MissingMediaNote /> : null}
             {hero.primary || hero.secondaryLabel ? (
@@ -494,9 +497,9 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                           </span>
                         )}
                         {item.subtitle ? (
-                          <span className="mt-0.5 line-clamp-2 block text-[12px] leading-snug text-muted-foreground">
+                          <ExpandableText as="span" lines={2} className="mt-0.5 block text-[12px] leading-snug text-muted-foreground" buttonClassName="text-primary">
                             {item.subtitle}
-                          </span>
+                          </ExpandableText>
                         ) : null}
                       </li>
                     ))}
@@ -598,9 +601,11 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     <p className="text-[12.5px] text-muted-foreground">{territory.distanceLabel}</p>
                   ) : null}
                   {territory.body ? (
-                    <p className="text-[12.5px] leading-snug text-muted-foreground">
-                      {territory.body}
-                    </p>
+                    <div>
+                      <ExpandableText lines={4} className="text-[12.5px] leading-snug text-muted-foreground" buttonClassName="text-primary">
+                        {territory.body}
+                      </ExpandableText>
+                    </div>
                   ) : null}
                   {territory.coordinates ? (
                     <p className="text-[11px] text-muted-foreground">{territory.coordinates}</p>
@@ -706,14 +711,15 @@ function FeaturedOffer({ item }: { item: NonNullable<SeoLandingSurfaceVM["offers
       >
         <h3 className="font-serif text-lg leading-snug">{item.title}</h3>
         {item.subtitle ? (
-          <p
+          <ExpandableText
+            lines={2}
             className={cn(
-              "mt-1 line-clamp-2 text-[12.5px] leading-snug",
+              "mt-1 text-[12.5px] leading-snug",
               item.media ? "opacity-90" : "text-muted-foreground",
             )}
           >
             {item.subtitle}
-          </p>
+          </ExpandableText>
         ) : null}
         {item.tags.length > 0 ? (
           <ul className="mt-2 flex flex-wrap gap-1.5">
