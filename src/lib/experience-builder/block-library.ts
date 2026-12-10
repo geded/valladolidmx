@@ -2037,6 +2037,18 @@ const experienceInfoGridBlock: BlockContract = {
       default: "Información clave",
       translatable: true,
     },
+    items: {
+      type: "list",
+      label: "Datos de la visita",
+      item: {
+        type: "object",
+        label: "Dato",
+        fields: {
+          label: { type: "text", label: "Título (ej. Duración sugerida)", translatable: true },
+          value: { type: "text", label: "Texto (ej. 90 minutos)", translatable: true },
+        },
+      },
+    },
   },
   capabilities: {
     soporta_i18n: true,
@@ -2049,7 +2061,7 @@ const experienceInfoGridBlock: BlockContract = {
     breakpoints: ["desktop", "tablet", "mobile"],
     overridable_fields: ["variant", "columns"],
   },
-  i18n: { translatable_fields: ["heading", "ariaLabel"] },
+  i18n: { translatable_fields: ["heading", "ariaLabel", "items"] },
   audit: ["Block.Registered", "Block.VersionPublished"],
 };
 
