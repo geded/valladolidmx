@@ -89,6 +89,8 @@ export interface SeoLandingTerritoryVM {
   readonly coordinates: string | null;
   readonly href: string | null;
   readonly media: SeoLandingMedia | null;
+  /** Coordenadas editoriales: cuando existen, este bloque siempre es un mapa. */
+  readonly location: { readonly lat: number; readonly lng: number } | null;
 }
 
 /** Áreas del cuerpo editorial cuyo orden es administrable desde el CMS. */
@@ -356,6 +358,7 @@ export function buildSeoLandingSurfaceVM(tree: CompositionTree): SeoLandingSurfa
           coordinates: lat != null && lng != null ? `${lat.toFixed(4)}, ${lng.toFixed(4)}` : null,
           href: territoryHref,
           media: media(mapCfg ?? {}),
+          location: lat != null && lng != null ? { lat, lng } : null,
         }
       : null;
 

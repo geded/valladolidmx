@@ -18,6 +18,8 @@
 - [ ] Cerrar fotos conceptuales/rotas, horario sin respaldo en CMS, coordenadas antiguas y enlace de nado desactualizado; requieren actualización editorial con datos acreditados, sin inventarlos. Validación de compra/reserva y medición en host publicado pendientes.
 - [x] Conciliar dos revisiones históricas de PCA-2026-063: autorización Founder 14:22 UTC; dos adendas exactas para `SeoLandingSurface.tsx` y `seo-landing-surface-vm.ts`, sin modificar los manifiestos originales ni aceptar revisiones futuras. `governance:check` PASS e inventario regenerado.
 - [ ] Publicación y aceptación editorial del Founder: no publicar automáticamente ni reemplazar fotos conceptuales por medios no acreditados.
+- [x] Restaurar el mapa real en «Dónde está» (la corrección de fotos sustituyó también su medio) y ajustar el encuadre de la portada para que la foto se vea completa en celular, sin cambiar el resto de la plantilla. Coordenadas CMS reales guardadas/publicadas; 9 pruebas PASS y verificación 390/430/834/1440 sin desbordes. Informe `docs/zazil-map-cover-2026-12-10.md`.
+- [ ] Publicar la aplicación para llevar la corrección al dominio y comprobarla en el iPhone físico. Gate global pendiente por revisiones históricas no reconciliadas; no se alteraron sin autorización específica.
 - [ ] Después de validar Zazil Tunich, ajustar las demás landings y crear Copalli; fuera de la entrega actual por la prioridad indicada.
 
 ## Ficha de lugar · nombre de la familia · 2026-12-09

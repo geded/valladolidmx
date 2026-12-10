@@ -17,6 +17,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BusinessLogo } from "@/components/common/BusinessLogo";
+import { StaticMap } from "@/components/maps/StaticMap";
 import { AddToTravelPlanButton } from "@/components/traveler/AddToTravelPlanButton";
 import { FavoriteButton } from "@/components/commerce/FavoriteButton";
 import { useAuth } from "@/hooks/useAuth";
@@ -290,7 +291,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                   loading="eager"
                   fetchPriority="high"
                   style={focalStyle(hero.mobileMedia ?? hero.media)}
-                  className="h-56 w-full object-cover sm:h-72 lg:h-full lg:min-h-[24rem]"
+                  className="h-auto min-h-56 w-full object-contain sm:h-72 lg:h-full lg:min-h-[24rem]"
                 />
               </picture>
 
@@ -544,7 +545,23 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
               >
                 <ColumnHeading id="landing-territory">{territory.heading}</ColumnHeading>
                 <span aria-hidden className="mt-2 block h-px w-10 bg-primary/50" />
-                {territory.media ? (
+                {territory.location ? (
+                  <StaticMap
+                    lat={territory.location.lat}
+                    lng={territory.location.lng}
+                    zoom={14}
+                    width={640}
+                    height={480}
+                    alt={`Mapa de ubicación de ${hero.title}`}
+                    markers={[{
+                      lat: territory.location.lat,
+                      lng: territory.location.lng,
+                      kind: "poi",
+                      label: "A",
+                    }]}
+                    className="mt-3"
+                  />
+                ) : territory.media ? (
                   <img
                     src={territory.media.url}
                     alt={territory.media.alt}
@@ -566,7 +583,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                   </div>
                 )}
                 <div className="mt-3 space-y-1.5">
-                  {territory.media && territory.destinationName ? (
+                  {(territory.media || territory.location) && territory.destinationName ? (
                     <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
                       <MapPin className="size-4 text-primary" aria-hidden />
                       {territory.destinationName}
@@ -577,7 +594,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                       {territory.address}
                     </p>
                   ) : null}
-                  {territory.media && territory.distanceLabel ? (
+                  {(territory.media || territory.location) && territory.distanceLabel ? (
                     <p className="text-[12.5px] text-muted-foreground">{territory.distanceLabel}</p>
                   ) : null}
                   {territory.body ? (

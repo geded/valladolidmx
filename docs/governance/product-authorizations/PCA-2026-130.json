@@ -2,7 +2,7 @@
   "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
   "id": "PCA-2026-130",
   "title": "Preparación de conexiones de la landing existente de Zazil Tunich",
-  "status": "Approved",
+  "status": "Consumed",
   "branch": "main",
   "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
   "founder_authority": "Founder 2026-12-09 14:04 UTC: «La landing page de Zazil tunich es la primera que debemos terminar y preparar ya con todas las conexiones de la platfoma , y después ajustamos las otras incluyendo la de COPALLI que no existe todavía». Primera entrega localizada: conectar los controles ya presentes de guardado y Mi Viaje a la entidad CMS y el canal existente del Monitor. Preservar diseño y contenido; no publicar, modificar datos reales, pagos, reservas o permisos. Las otras landings quedan diferidas.",
