@@ -2400,6 +2400,23 @@ const experienceProductsBlock: BlockContract = {
       default: "Productos y experiencias",
       translatable: true,
     },
+    items: {
+      type: "list",
+      label: "Experiencias de la lista",
+      item: {
+        type: "object",
+        label: "Experiencia",
+        fields: {
+          title: { type: "text", label: "Nombre", translatable: true },
+          subtitle: { type: "text", label: "Descripción corta", translatable: true },
+          tags: {
+            type: "list",
+            label: "Etiquetas sobre la foto (ej. 7 tiempos)",
+            item: { type: "text", label: "Etiqueta" },
+          },
+        },
+      },
+    },
   },
   capabilities: {
     soporta_i18n: true,
@@ -2413,7 +2430,7 @@ const experienceProductsBlock: BlockContract = {
     breakpoints: ["desktop", "tablet", "mobile"],
     overridable_fields: ["variant", "columns"],
   },
-  i18n: { translatable_fields: ["heading", "subheading", "emptyMessage", "ariaLabel"] },
+  i18n: { translatable_fields: ["heading", "subheading", "emptyMessage", "ariaLabel", "items"] },
   audit: ["Block.Registered", "Block.VersionPublished"],
 };
 
