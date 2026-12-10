@@ -84,6 +84,17 @@ function PreviewCompositionView() {
   return (
     <div className="min-h-screen">
       <div className="border-b border-amber-300/60 bg-amber-50 px-4 py-2 text-center text-xs text-amber-900">
+        <button
+          type="button"
+          onClick={() => {
+            if (window.history.length > 1) window.history.back();
+            else window.location.assign("/cms/landing-seo");
+          }}
+          className="mb-1 inline-flex min-h-9 items-center gap-1 rounded-full border border-amber-400 bg-background px-3 py-1 text-xs font-semibold text-amber-900"
+        >
+          ← Regresar
+        </button>
+        <br />
         Vista previa del borrador · {payload.title} — enlace caduca el {expiresLabel}{" "}
         (America/Merida). Snapshot {payload.snapshot_hash.slice(0, 12)}…. No indexable.
         {payload.governed_source ? " Fuente gobernada: publicada." : ""}
