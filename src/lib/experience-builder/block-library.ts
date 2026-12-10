@@ -1642,6 +1642,10 @@ const experienceHeroBlock: BlockContract = {
     description: { type: "rich_text", label: "Descripción", translatable: true },
     mediaUrl: { type: "url", label: "URL de la media (imagen)" },
     mediaAlt: { type: "text", label: "Texto alternativo", translatable: true },
+    typeLine: { type: "text", label: "Línea de tipo y lugar", translatable: true },
+    promise: { type: "text", label: "Frase principal (promesa)", translatable: true },
+    mediaMobileUrl: { type: "url", label: "Imagen para celular (URL)" },
+    mediaMobileAlt: { type: "text", label: "Texto alternativo en celular", translatable: true },
     overlay: { type: "number", label: "Overlay (0–1)", default: 0.45 },
     badges: {
       type: "list",
@@ -1733,7 +1737,7 @@ const experienceHeroBlock: BlockContract = {
     overridable_fields: ["variant", "overlay"],
   },
   i18n: {
-    translatable_fields: ["eyebrow", "title", "description", "mediaAlt"],
+    translatable_fields: ["eyebrow", "title", "description", "mediaAlt", "typeLine", "promise", "mediaMobileAlt"],
   },
   audit: ["Block.Registered", "Block.VersionPublished"],
 };
@@ -2210,6 +2214,8 @@ const experienceFeaturesBlock: BlockContract = {
         label: "Característica",
         fields: {
           iconKey: { type: "text", label: "Icono (Lucide key)" },
+          label: { type: "text", label: "Texto principal", translatable: true },
+          detail: { type: "text", label: "Detalle", translatable: true },
           title: { type: "text", label: "Título", translatable: true },
           description: { type: "text", label: "Descripción", translatable: true },
           available: { type: "boolean", label: "Disponible", default: true },
@@ -2319,6 +2325,8 @@ const experienceInstitutionalBadgesBlock: BlockContract = {
           slug: { type: "text", label: "Slug único" },
           label: { type: "text", label: "Etiqueta (override)", translatable: true },
           shortLabel: { type: "text", label: "Etiqueta corta (móvil)", translatable: true },
+          value: { type: "text", label: "Dato destacado (ej. 4.9 ★)", translatable: true },
+          detail: { type: "text", label: "Detalle", translatable: true },
           programUrl: { type: "url", label: "URL del programa" },
           issuedAt: { type: "text", label: "Fecha (ISO)" },
         },
@@ -2730,6 +2738,12 @@ const experienceMapBlock: BlockContract = {
       translatable: true,
       default: "Ubicación no disponible por ahora.",
     },
+    body: { type: "text", label: "Texto descriptivo", translatable: true },
+    address: { type: "text", label: "Dirección", translatable: true },
+    destinationName: { type: "text", label: "Destino", translatable: true },
+    distanceLabel: { type: "text", label: "Distancia (ej. 15 min de Valladolid)", translatable: true },
+    latitude: { type: "number", label: "Latitud" },
+    longitude: { type: "number", label: "Longitud" },
     showDistance: { type: "boolean", label: "Mostrar distancia", default: true },
     showDirections: { type: "boolean", label: "Mostrar cómo llegar", default: true },
     clustering: { type: "boolean", label: "Agrupar puntos", default: false },
@@ -2754,7 +2768,7 @@ const experienceMapBlock: BlockContract = {
     breakpoints: ["desktop", "tablet", "mobile"],
     overridable_fields: ["variant"],
   },
-  i18n: { translatable_fields: ["heading", "emptyMessage"] },
+  i18n: { translatable_fields: ["heading", "emptyMessage", "body", "address", "destinationName", "distanceLabel"] },
   audit: ["Block.Registered", "Block.VersionPublished"],
 };
 
@@ -2805,6 +2819,8 @@ const aluxPlannerBlock: BlockContract = {
       translatable: true,
       default: ALUX_PLANNER_DEFAULTS.placeholder,
     },
+    body: { type: "text", label: "Texto descriptivo", translatable: true },
+    ctaLabel: { type: "text", label: "Texto del botón (landing)", translatable: true },
     cta_label: {
       type: "text",
       label: "Texto del botón",
