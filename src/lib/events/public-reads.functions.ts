@@ -86,9 +86,13 @@ function pubClient() {
 }
 
 async function signMedia(
-  bucket: string | null | undefined,
-  path: string | null | undefined,
+  asset: CardRow["media_assets"],
 ): Promise<string | null> {
+  // Only sign covers whose media asset is itself published and not deleted,
+  // so an event can never expose a private or unpublished file.
+  if (!asset || asset.status !== "published" || asset.deleted_at) return null;
+  const bucket = asset.storage_bucket;
+  const path = asset.storage_path;
   if (!bucket || !path) return null;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -104,7 +108,7 @@ function isSlug(s: unknown): s is string {
 }
 
 const SELECT_CARD =
-  "id, slug, title, summary, starts_at, ends_at, venue_name, is_free, latitude, longitude, filter_attributes, recurrence_frequency, recurrence_interval, recurrence_weekdays, recurrence_until, schedule_times, exception_dates, event_timezone, destination_id, cover_media_id, destinations:destination_id ( slug, name, latitude, longitude ), media_assets:cover_media_id ( id, storage_bucket, storage_path, width, height, pipeline_status )";
+  "id, slug, title, summary, starts_at, ends_at, venue_name, is_free, latitude, longitude, filter_attributes, recurrence_frequency, recurrence_interval, recurrence_weekdays, recurrence_until, schedule_times, exception_dates, event_timezone, destination_id, cover_media_id, destinations:destination_id ( slug, name, latitude, longitude ), media_assets:cover_media_id ( id, storage_bucket, storage_path, width, height, pipeline_status, status, deleted_at )";
 
 type CardRow = {
   id: string;
@@ -140,6 +144,8 @@ type CardRow = {
     width: number | null;
     height: number | null;
     pipeline_status: string | null;
+    status?: string | null;
+    deleted_at?: string | null;
   } | null;
 };
 
@@ -216,7 +222,7 @@ async function mapCards(rows: CardRow[], withCover: boolean): Promise<PublicEven
         exception_dates: exceptionDates,
         event_timezone: r.event_timezone ?? "America/Merida",
         cover_url: withCover
-          ? await signMedia(r.media_assets?.storage_bucket, r.media_assets?.storage_path)
+          ? await signMedia(r.media_assets)
           : null,
       };
     }),
@@ -409,7 +415,7 @@ export const getEventBySlug = createServerFn({ method: "GET" })
          schedule_times, exception_dates, event_timezone,
          latitude, longitude, external_url, destination_id, business_id, cover_media_id, published_at, updated_at,
          destinations:destination_id ( slug, name, latitude, longitude ),
-         media_assets:cover_media_id ( id, storage_bucket, storage_path, width, height, pipeline_status ),
+         media_assets:cover_media_id ( id, storage_bucket, storage_path, width, height, pipeline_status, status, deleted_at ),
          businesses:business_id ( slug, display_name, status, deleted_at, destinations:destination_id ( slug ), business_categories:primary_category_id ( slug ) )`,
       )
 
@@ -438,7 +444,7 @@ export const getEventBySlug = createServerFn({ method: "GET" })
         business_categories?: { slug?: string | null } | null;
       } | null;
     };
-    const cover = await signMedia(r.media_assets?.storage_bucket, r.media_assets?.storage_path);
+    const cover = await signMedia(r.media_assets);
     const vb = await import("@/lib/media/variant-bundles.server");
     const asset = r.media_assets;
     const bundles =
