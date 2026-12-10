@@ -641,10 +641,13 @@ export function VisualStudio({
     void list()
       .then((rows) => {
         if (cancelled) return;
-        const row = rows.find((candidate) => normalizePageKey(candidate.slug) === openKey);
+        // «Páginas para Google» abre por id de composición; otros enlaces, por slug.
+        const row =
+          rows.find((candidate) => normalizePageKey(candidate.slug) === openKey) ??
+          rows.find((candidate) => normalizePageKey(candidate.id) === openKey);
         if (!row) return;
         const directPage: SitePage = {
-          key: row.slug,
+          key: normalizePageKey(row.slug) === openKey ? row.slug : openKey,
           slug: row.slug,
           title: row.title,
           description: row.description ?? "",
