@@ -1,0 +1,23 @@
+{
+  "id": "PCA-2026-059-ADDENDUM-20261212-VER-MAS-008",
+  "status": "Approved",
+  "parent": "PCA-2026-059",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-12 04:16 UTC, tarjeta Control de cambios: «Reconocer esta versión». Sólo registra estos cambios de textos largos; los cambios futuros seguirán requiriendo autorización. Alcance PCA-2026-133; no autoriza publicación ni otros cambios.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/experience-builder/smart-blocks/SmartEventsList.tsx",
+    "previous_sha256": "7474c0b1a791568c4db75ad5eb07b9b08daa9138c342c3266d5f6424d14b966c",
+    "current_sha256": "1451614d179a48e1215d4d46e45a88d201a7ac9a5273a850e1a66df1446eac6a",
+    "semantic_change": "Reconoce la revisión exacta de textos públicos completos con ExpandableText y Ver más / Ver menos, conservando las autoridades existentes y el contenido editorial.",
+    "authority": "Founder · textos largos · 2026-12-12 04:16 UTC"
+  },
+  "invariants": [
+    "Sólo esta revisión exacta queda reconocida",
+    "Sin comodines ni aceptación de futuras revisiones",
+    "Manifiesto original y controles de autorización preservados",
+    "Sin cambios funcionales, de diseño, contenido CMS, datos reales, permisos, pagos, reservas, cron, secretos o RLS en esta conciliación",
+    "Sin publicación automática"
+  ],
+  "recorded_at": "2026-12-12T04:16:00Z"
+}

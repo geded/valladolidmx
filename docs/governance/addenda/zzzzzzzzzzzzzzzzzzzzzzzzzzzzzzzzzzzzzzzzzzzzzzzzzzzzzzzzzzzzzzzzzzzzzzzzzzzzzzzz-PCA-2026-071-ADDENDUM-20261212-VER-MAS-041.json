@@ -1,0 +1,23 @@
+{
+  "id": "PCA-2026-071-ADDENDUM-20261212-VER-MAS-041",
+  "status": "Approved",
+  "parent": "PCA-2026-071",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-12 04:16 UTC, tarjeta Control de cambios: «Reconocer esta versión». Sólo registra estos cambios de textos largos; los cambios futuros seguirán requiriendo autorización. Alcance PCA-2026-133; no autoriza publicación ni otros cambios.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/experience-builder/tourism-card/TourismCard.tsx",
+    "previous_sha256": "0f2200174a382e07bcb3f48e3e082a249f07586333fa57b56d51b06973d9c441",
+    "current_sha256": "529a316f6eb881b9ecd37282dee9cda8aeee1eeb2ab5fc3cc7f0aea9e4049796",
+    "semantic_change": "Reconoce la revisión exacta de textos públicos completos con ExpandableText y Ver más / Ver menos, conservando las autoridades existentes y el contenido editorial.",
+    "authority": "Founder · textos largos · 2026-12-12 04:16 UTC"
+  },
+  "invariants": [
+    "Sólo esta revisión exacta queda reconocida",
+    "Sin comodines ni aceptación de futuras revisiones",
+    "Manifiesto original y controles de autorización preservados",
+    "Sin cambios funcionales, de diseño, contenido CMS, datos reales, permisos, pagos, reservas, cron, secretos o RLS en esta conciliación",
+    "Sin publicación automática"
+  ],
+  "recorded_at": "2026-12-12T04:16:00Z"
+}

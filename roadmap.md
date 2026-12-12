@@ -7,7 +7,8 @@
 ## Descripciones y textos largos · 2026-12-10
 - [x] Revisar autoridades públicas y aplicar `ExpandableText` compartido a descripciones y narraciones en Inicio, destinos, fichas, catálogos, promociones y landing; conservar títulos, campos breves, enlaces, imágenes, orden y datos CMS. FAQ/reseñas mantienen sus expansores; superficies retiradas no se modifican.
 - [x] Verificar 11 páginas en 390/430/834/1440: 30 recorridos iniciales y 20 recorridos repetidos sin errores ni desbordes. Historia abre/cierra en cuatro tamaños; prueba de descripción extensa en el catálogo de restaurantes sin guardar datos. 44 pruebas existentes PASS, compilación automática OK. Evidencia y límites en `docs/long-public-text-2026-12-10.md`.
-- [ ] Reconocer revisiones históricas exactas: espera respuesta a la tarjeta «Control de cambios»; gate global no pasa, sin modificar esos registros ni publicar.
+- [x] Reconocer únicamente esta versión de textos largos: autorización Founder 2026-12-12 04:16 UTC; 59 adendas exactas para 27 archivos de PCA-2026-133, sin modificar manifiestos originales ni aceptar cambios futuros. 44 pruebas PASS; integridad Governance PASS, compilación automática OK.
+- [ ] Control global: quedan 23 revisiones de 12 archivos ajenos a «Ver más» (constructor, aviso de actualización, acceso, tipos, eventos y conexiones); requieren autorización separada. No se reconocieron ni se publicó.
 
 ## Seguridad · revisión profunda 2026-12-09
 - [x] Revisión profunda terminada: 1 hallazgo serio y 17 avisos en `agent_security_v2` (pasada incompleta, pueden aparecer más); dependencias, base de datos y conexiones sin hallazgos.
