@@ -1,5 +1,9 @@
 # Roadmap
 
+## Comparación de landing Premium · 2026-12-12
+- [x] Revisar referencia Founder y autoridad documental 19.46/PCA-2026-050/051; comparar landing pública y preview en navegador. Ya existen portada dividida, franja de confianza, cuatro áreas, mapa y conexiones. Diferencias: fusión foto/texto, escala visual, banda Alux separada, iconografía, presentación del mapa y marca global. Sin cambios de páginas ni datos.
+- [ ] Ajustes visuales localizados sobre SeoLandingSurface: esperar aprobación del alcance después de presentar la comparación; preservar contenido, fotos reales, CMS, Ver más, enlaces, mapa y funciones. Header/marca global requieren decisión separada.
+
 ## Historia de la landing · 2026-12-10
 - [x] Corregir el corte de la narración tras cuatro bloques usando el `ExpandableText` compartido; conservar todo el texto CMS, fotos, mapa y demás secciones. «Ver más / Ver menos» comprobados en 390/430/834/1440; todas las demás regiones conservan su contenido, sin errores ni desbordes. 9 pruebas existentes PASS y compilación automática OK.
 - [ ] Publicar la aplicación para llevar la corrección al dominio; revisiones históricas de gobernanza no autorizadas se conservan intactas.
