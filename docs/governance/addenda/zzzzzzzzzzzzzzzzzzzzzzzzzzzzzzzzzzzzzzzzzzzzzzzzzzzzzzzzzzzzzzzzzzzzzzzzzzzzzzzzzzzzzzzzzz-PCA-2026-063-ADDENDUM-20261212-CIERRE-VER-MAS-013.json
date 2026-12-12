@@ -1,0 +1,23 @@
+{
+  "id": "PCA-2026-063-ADDENDUM-20261212-CIERRE-VER-MAS-013",
+  "status": "Approved",
+  "parent": "PCA-2026-063",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-12 04:22 UTC: «Ok entonces autorizado», tras explicar que el control interno pendiente debe resolverse para llevar Ver más al sitio en línea. Reconocer exclusivamente las versiones actuales de los doce archivos pendientes previamente identificados; no autoriza futuras revisiones, cambios funcionales adicionales ni publicación automática.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/lib/experience-builder/seo-landing/seo-landing-admin.functions.ts",
+    "previous_sha256": "58f45ab6e4c59a643bde43ddc1c056ecfd1c182dfc66f247a7c849cd8715b6e0",
+    "current_sha256": "dcfbc4c8c7fb007b7bbc53b9ce7fb2e13f73eced3ad19bf4aaafd0a178f26a8c",
+    "semantic_change": "Reconocimiento documental de la revisión actual ya existente: constructor, aviso de actualización, acceso, tipos, eventos o conexiones según este archivo; sin modificar sus bytes en esta entrega.",
+    "authority": "Founder · cierre de control pendiente · 2026-12-12 04:22 UTC"
+  },
+  "invariants": [
+    "Sólo esta huella exacta queda reconocida",
+    "Sin comodines ni aprobación de futuras revisiones",
+    "Manifiestos originales y controles preservados",
+    "Sin modificar páginas, diseño, contenido CMS, datos reales, pagos, reservas, permisos, cron, secretos ni RLS",
+    "Sin publicación automática"
+  ],
+  "recorded_at": "2026-12-12T04:22:00Z"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "PCA-2026-059-ADDENDUM-20261212-CIERRE-VER-MAS-007",
+  "status": "Approved",
+  "parent": "PCA-2026-059",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-12 04:22 UTC: «Ok entonces autorizado», tras explicar que el control interno pendiente debe resolverse para llevar Ver más al sitio en línea. Reconocer exclusivamente las versiones actuales de los doce archivos pendientes previamente identificados; no autoriza futuras revisiones, cambios funcionales adicionales ni publicación automática.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/integrations/supabase/previewAuthStorage.ts",
+    "previous_sha256": "921e2a7f51544848ab4af2836fe5178403126ac134ae83d63d83e221ed95eedc",
+    "current_sha256": "0855688980acece5ecb074d6a9eb3d22f6b0ce0789ee403089569a6cfdd8f564",
+    "semantic_change": "Reconocimiento documental de la revisión actual ya existente: constructor, aviso de actualización, acceso, tipos, eventos o conexiones según este archivo; sin modificar sus bytes en esta entrega.",
+    "authority": "Founder · cierre de control pendiente · 2026-12-12 04:22 UTC"
+  },
+  "invariants": [
+    "Sólo esta huella exacta queda reconocida",
+    "Sin comodines ni aprobación de futuras revisiones",
+    "Manifiestos originales y controles preservados",
+    "Sin modificar páginas, diseño, contenido CMS, datos reales, pagos, reservas, permisos, cron, secretos ni RLS",
+    "Sin publicación automática"
+  ],
+  "recorded_at": "2026-12-12T04:22:00Z"
+}
