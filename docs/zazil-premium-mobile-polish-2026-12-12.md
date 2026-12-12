@@ -18,8 +18,8 @@ Baseline y recorrido posterior de las ocho regiones en 1440/834/430/390, captura
 
 ## Límites
 
-No se autentica ni guarda una composición del Studio en esta entrega; paridad acreditada por la cadena compartida, no por una nueva sesión editorial. No se realiza reserva, compra ni se envía mensaje a Alux. Dispositivo físico y aceptación visual Founder pendientes. El control de cambios exige reconocimiento adicional de las revisiones históricas; no se actualizan sin respuesta explícita. AGENTS.md ya excede su presupuesto: no se añade regla ni se condensan instrucciones ajenas.
+No se autentica ni guarda una composición del Studio en esta entrega; paridad acreditada por la cadena compartida, no por una nueva sesión editorial. No se realiza reserva, compra ni se envía mensaje a Alux. Dispositivo físico y aceptación visual Founder pendientes. Founder 05:22 UTC autorizó reconocer sólo esta versión mediante dos adendas exactas de PCA-2026-063 y cierre de PCA-2026-134, sin futuras revisiones ni cambios de página. AGENTS.md ya excede su presupuesto: no se añade regla ni se condensan instrucciones ajenas.
 
-Governance Integrity PASS; Product Authorization pendiente de los dos hashes reconocidos en PCA-2026-063 y del cierre de PCA-2026-134 para evitar permisos superpuestos. Route Inventory falla por `api/public/signed.$.ts` y `taxi_.seguimiento.$token.tsx`, anteriores y no modificados. No se declara PASS global.
+Reconocimiento documental 05:22 UTC: inventario regenerado y control global de Governance PASS tras las adendas; 13 pruebas de acciones/territorio PASS y compilación OK. Route Inventory conserva los pendientes por `api/public/signed.$.ts` y `taxi_.seguimiento.$token.tsx`, anteriores y no modificados; no se declara PASS de ese control.
 
 Rollback: restaurar exclusivamente los dos archivos de autoridad y la prueba a la revisión previa de esta entrega, sin tocar CMS ni publicación.

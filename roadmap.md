@@ -3,7 +3,7 @@
 ## Acabado móvil Premium · 2026-12-12 05:14 UTC
 - [x] Alcance autorizado: acción principal hacia experiencias existentes, ficha secundaria conservada, logo real al borde de foto completa y señales de confianza en dos columnas móviles. Sin cambiar datos, marca global, mapa, orden editorial ni publicar.
 - [x] Comparación completa antes/después 1440/834/430/390: ocho regiones, textos/enlaces/fotos del cuerpo idénticos, botón desplaza a experiencias, ficha conservada, Ver más/menos y sin desbordes. 48 pruebas PASS, lint localizado y compilación OK.
-- [ ] Control de cambios: reconocer revisiones exactas de PCA-2026-063 y cerrar autorización anterior PCA-2026-134; espera respuesta del Founder en tarjeta. Integridad de inventario PASS. Route Inventory global conserva dos rutas anteriores ajenas al delta.
+- [x] Founder 05:22 UTC reconoce sólo esta versión: dos adendas exactas de PCA-2026-063 y cierre de PCA-2026-134, sin cambios futuros, contenido ni publicación. Governance completo PASS, 13 pruebas de acciones/territorio PASS y compilación OK; Route Inventory global conserva dos rutas anteriores ajenas al delta.
 - [ ] Aceptación visual en teléfono físico y publicación por Founder.
 
 ## Comparación de landing Premium · 2026-12-12

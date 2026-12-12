@@ -1,0 +1,21 @@
+{
+  "id": "PCA-2026-063-ADDENDUM-20261212-MOBILE-PREMIUM-002",
+  "status": "Approved",
+  "parent": "PCA-2026-063",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-12 05:22 UTC: Reconocer esta versión. Actualiza los registros exactos de la plantilla y sus acciones; no cambia datos ni publica. Sólo reconoce los bytes actuales de PCA-2026-135, sin aceptar revisiones futuras.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/lib/experience-builder/seo-landing/seo-landing-surface-vm.ts",
+    "previous_sha256": "41c874357cb6e19a50a12d6dd0520aa138df2523ab45831d34e1a65a596b1460",
+    "current_sha256": "5cbdd9970ff30c64e2bd0edb560bd3472c1cb80d842ac8de455728f01ef11c45",
+    "semantic_change": "Reconocimiento exacto del acabado móvil y acción de experiencias ya implementados, sin modificar código en esta entrega.",
+    "authority": "Founder · reconocimiento móvil Premium · 2026-12-12 05:22 UTC"
+  },
+  "invariants": [
+    "Sólo esta revisión exacta",
+    "Sin aceptación de cambios futuros",
+    "Sin cambios en páginas, CMS, datos, permisos o publicación"
+  ],
+  "recorded_at": "2026-12-12T05:22:00Z"
+}
