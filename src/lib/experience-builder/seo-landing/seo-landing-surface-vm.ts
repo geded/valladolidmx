@@ -135,11 +135,26 @@ export function seoLandingActionEntity(entityRef: string | null): {
   kind: "business" | "product" | "event";
   id: string;
 } | null {
-  const match = entityRef?.match(/^(business|product|event):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+  const match = entityRef?.match(
+    /^(business|product|event):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i,
+  );
   const kind = match?.[1]?.toLowerCase();
   const id = match?.[2];
   if (!id || (kind !== "business" && kind !== "product" && kind !== "event")) return null;
   return { kind, id };
+}
+
+/** Promote the existing company's offers, never replace a custom editorial CTA. */
+export function seoLandingExperienceAction(
+  vm: Pick<SeoLandingSurfaceVM, "entityRef" | "hero" | "offers">,
+): { label: string; href: string } | null {
+  if (
+    seoLandingActionEntity(vm.entityRef)?.kind !== "business" ||
+    vm.hero.primary?.label !== "Ver ficha completa" ||
+    !vm.offers?.items.some((item) => Boolean(item.href))
+  )
+    return null;
+  return { label: "Ver experiencias", href: "#landing-offers" };
 }
 
 function str(value: unknown): string | null {

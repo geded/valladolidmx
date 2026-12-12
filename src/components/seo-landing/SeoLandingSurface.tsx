@@ -25,6 +25,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { emitPageSignal } from "@/lib/visitor-intel/page-signals";
 import {
   seoLandingActionEntity,
+  seoLandingExperienceAction,
   seoLandingTripImage,
 } from "@/lib/experience-builder/seo-landing/seo-landing-surface-vm";
 import { getPublicBusinessLogo } from "@/lib/catalog/business-logo.functions";
@@ -189,7 +190,13 @@ function useAluxCta(vm: SeoLandingSurfaceVM) {
  * Fail-closed: sin entidad empresa o sin logo aprobado no renderiza nada y
  * el hero conserva exactamente su composición aprobada.
  */
-function LandingBrandLogo({ entityRef }: { entityRef: string | null }) {
+function LandingBrandLogo({
+  entityRef,
+  className,
+}: {
+  entityRef: string | null;
+  className?: string;
+}) {
   const businessId = entityRef?.startsWith("business:")
     ? entityRef.slice("business:".length)
     : null;
@@ -201,7 +208,14 @@ function LandingBrandLogo({ entityRef }: { entityRef: string | null }) {
     staleTime: 5 * 60_000,
   });
   if (!q.data?.url) return null;
-  return <BusinessLogo url={q.data.url} businessName={q.data.name ?? ""} size="md" />;
+  return (
+    <BusinessLogo
+      url={q.data.url}
+      businessName={q.data.name ?? ""}
+      size="md"
+      className={className}
+    />
+  );
 }
 
 export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
@@ -210,6 +224,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
   const restOffers = offers?.items.slice(1) ?? [];
   const askAlux = useAluxCta(vm);
   const entity = seoLandingActionEntity(vm.entityRef);
+  const experienceAction = seoLandingExperienceAction(vm);
   const tripImage = seoLandingTripImage(hero.media?.url ?? null);
   const { user } = useAuth();
   const favorite =
@@ -278,8 +293,15 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
             </div>
           ) : null}
 
-          <div className="relative z-10 order-2 flex min-w-0 flex-col justify-center gap-3 px-1 py-6 sm:px-2 sm:py-7 lg:order-1 lg:py-8 lg:pr-10">
-            <LandingBrandLogo entityRef={vm.entityRef} />
+          <div className="relative z-10 order-2 flex min-w-0 flex-col justify-center gap-3 px-1 py-4 sm:px-2 sm:py-7 lg:order-1 lg:py-8 lg:pr-10">
+            <LandingBrandLogo
+              entityRef={vm.entityRef}
+              className={
+                hero.media
+                  ? "-mt-10 ring-4 ring-background shadow-soft sm:mt-0 sm:ring-0 sm:shadow-none"
+                  : undefined
+              }
+            />
             {hero.eyebrow ? (
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
                 {hero.eyebrow}
@@ -315,10 +337,10 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 {hero.primary ? (
                   <ActionLink
-                    href={hero.primary.href}
+                    href={experienceAction?.href ?? hero.primary.href}
                     className="gap-2 rounded-lg bg-selva px-6 text-selva-foreground hover:bg-selva/90"
                   >
-                    {hero.primary.label}
+                    {experienceAction?.label ?? hero.primary.label}
                     <ArrowRight className="size-4" aria-hidden />
                   </ActionLink>
                 ) : null}
@@ -347,6 +369,15 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                 ) : null}
               </div>
             ) : null}
+            {experienceAction && hero.primary ? (
+              <Link
+                to={hero.primary.href}
+                className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                {hero.primary.label}
+                <ArrowRight className="size-3.5" aria-hidden />
+              </Link>
+            ) : null}
           </div>
         </div>
       </section>
@@ -359,14 +390,13 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
           data-eb-section="badges"
         >
           <ul
-            className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-border sm:overflow-visible sm:border-y sm:border-border sm:bg-transparent sm:pb-0 lg:grid-cols-4"
-            tabIndex={0}
+            className="grid grid-cols-2 gap-2 sm:gap-0 sm:divide-x sm:divide-border sm:border-y sm:border-border sm:bg-transparent lg:grid-cols-4"
             aria-label="Señales de confianza"
           >
             {trust.map((item) => (
               <li
                 key={item.id}
-                className="flex min-w-[74%] snap-start items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 sm:min-w-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-5 sm:py-3.5"
+                className="flex min-w-0 items-start gap-2 rounded-xl border border-border bg-card px-3 py-3 sm:items-center sm:gap-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-5 sm:py-3.5"
               >
                 <TrustIcon icon={item.icon} />
                 <span className="min-w-0">

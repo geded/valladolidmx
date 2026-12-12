@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
+  "id": "PCA-2026-135",
+  "title": "Afinar acabado móvil y acción de experiencias en landing Premium",
+  "status": "Approved",
+  "branch": "main",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-12 05:14 UTC: Autorizado, sobre propuesta de Ver experiencias principal con ficha secundaria conservada y acabado móvil del logo y señales de confianza. Sólo delta localizado en autoridad existente. Sin datos, publicación, logos inventados, marca global ni reconstrucción. Revisiones históricas no se concilian sin autorización adicional.",
+  "permissions": [
+    { "operation": "modify", "path": "src/components/seo-landing/SeoLandingSurface.tsx" },
+    { "operation": "modify", "path": "src/lib/experience-builder/seo-landing/seo-landing-surface-vm.ts" }
+  ],
+  "public_routes": ["/l/landing-business-zazil-tunich"],
+  "required_feature_flags": [],
+  "required_tests": ["Acciones de experiencias y ficha conservada", "Preservación completa 1440/834/430/390", "Compilación", "Governance"]
+}

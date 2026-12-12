@@ -1,5 +1,11 @@
 # Roadmap
 
+## Acabado móvil Premium · 2026-12-12 05:14 UTC
+- [x] Alcance autorizado: acción principal hacia experiencias existentes, ficha secundaria conservada, logo real al borde de foto completa y señales de confianza en dos columnas móviles. Sin cambiar datos, marca global, mapa, orden editorial ni publicar.
+- [x] Comparación completa antes/después 1440/834/430/390: ocho regiones, textos/enlaces/fotos del cuerpo idénticos, botón desplaza a experiencias, ficha conservada, Ver más/menos y sin desbordes. 48 pruebas PASS, lint localizado y compilación OK.
+- [ ] Control de cambios: reconocer revisiones exactas de PCA-2026-063 y cerrar autorización anterior PCA-2026-134; espera respuesta del Founder en tarjeta. Integridad de inventario PASS. Route Inventory global conserva dos rutas anteriores ajenas al delta.
+- [ ] Aceptación visual en teléfono físico y publicación por Founder.
+
 ## Comparación de landing Premium · 2026-12-12
 - [x] Ampliación Founder 04:40 UTC: revisada referencia histórica FRV-02 y maqueta Founder. No se importa ni sustituye: la referencia antigua contiene otra presentación y datos ilustrativos; se preserva portada completa actual en 390/430 y secuencia de contenido real.
 - [x] Revisar referencia Founder y autoridad documental 19.46/PCA-2026-050/051; comparar landing pública y preview en navegador. Ya existen portada dividida, franja de confianza, cuatro áreas, mapa y conexiones. Diferencias: fusión foto/texto, escala visual, banda Alux separada, iconografía, presentación del mapa y marca global. Sin cambios de páginas ni datos.
