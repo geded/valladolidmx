@@ -1,5 +1,10 @@
 # Roadmap
 
+## Portada Premium en teléfono horizontal · 2026-12-12 05:36 UTC
+- [x] Delta autorizado PCA-2026-136: activada la unión degradada y composición editorial de escritorio en teléfonos horizontales desde 740 px, sin recortar la foto vertical ni cambiar contenido, acciones, orden, mapa, Alux o Mi Viaje.
+- [x] Comparación completa antes/después en 1440/834/430/390 y horizontal 980x430/844x390: ocho regiones, foto y logo cargados, acciones, Ver más/menos y ausencia de desbordes/errores. 48 pruebas PASS, ESLint localizado y compilación OK; paridad Studio/preview/pública por `CompositionRenderer`. Informe `docs/zazil-premium-landscape-2026-12-12.md`.
+- [ ] Aceptación visual en teléfono físico y publicación separada por Founder; Route Inventory conserva dos rutas anteriores ajenas al delta.
+
 ## Acabado móvil Premium · 2026-12-12 05:14 UTC
 - [x] Alcance autorizado: acción principal hacia experiencias existentes, ficha secundaria conservada, logo real al borde de foto completa y señales de confianza en dos columnas móviles. Sin cambiar datos, marca global, mapa, orden editorial ni publicar.
 - [x] Comparación completa antes/después 1440/834/430/390: ocho regiones, textos/enlaces/fotos del cuerpo idénticos, botón desplaza a experiencias, ficha conservada, Ver más/menos y sin desbordes. 48 pruebas PASS, lint localizado y compilación OK.

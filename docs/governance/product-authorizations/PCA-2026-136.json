@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
+  "id": "PCA-2026-136",
+  "title": "Integrar portada Premium en teléfono horizontal",
+  "status": "Approved",
+  "branch": "main",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-12 05:36 UTC: «Autorizado deja más premiun la landing page», tras identificar que a 980 px horizontal faltan el degradado y la composición integrada de la plantilla aprobada. Autoriza activar esa composición en teléfonos horizontales suficientemente anchos, sin recortar la foto vertical de 390/430 px ni cambiar contenido o conexiones. Delta localizado sobre la autoridad existente; sin datos, publicación, marca global, otras familias ni reconstrucción.",
+  "permissions": [
+    { "operation": "modify", "path": "src/components/seo-landing/SeoLandingSurface.tsx" },
+    { "operation": "modify", "path": "src/components/seo-landing/AGENTS.md" }
+  ],
+  "public_routes": ["/l/landing-business-zazil-tunich"],
+  "required_feature_flags": [],
+  "required_tests": [
+    "Degradado y composición integrada en 980x430 y 844x390",
+    "Fotografía completa y composición vertical preservadas en 390/430",
+    "Preservación completa en 1440/834/430/390 y horizontal",
+    "Ver experiencias, ficha, Mi Viaje y Ver más conservados",
+    "Pruebas existentes de landing, compilación y Governance"
+  ]
+}

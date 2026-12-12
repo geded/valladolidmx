@@ -257,11 +257,11 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
         <div
           className={cn(
             "relative isolate grid overflow-hidden bg-background",
-            hero.media && "lg:grid-cols-[42fr_58fr]",
+            hero.media && "min-[740px]:landscape:grid-cols-[42fr_58fr] lg:grid-cols-[42fr_58fr]",
           )}
         >
           {hero.media ? (
-            <div className="relative order-1 min-w-0 lg:order-2 lg:-ml-12">
+            <div className="relative order-1 min-w-0 min-[740px]:landscape:order-2 min-[740px]:landscape:-ml-12 lg:order-2 lg:-ml-12">
               <picture>
                 {hero.mobileMedia ? (
                   <source media="(max-width: 639px)" srcSet={hero.mobileMedia.url} />
@@ -274,12 +274,12 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                   loading="eager"
                   fetchPriority="high"
                   style={focalStyle(hero.mobileMedia ?? hero.media)}
-                  className="h-auto w-full object-contain sm:h-72 lg:h-full lg:min-h-[25rem]"
+                  className="h-auto w-full object-contain sm:h-72 min-[740px]:landscape:h-full min-[740px]:landscape:min-h-[22rem] lg:h-full lg:min-h-[25rem]"
                 />
               </picture>
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/4 bg-linear-to-r from-background via-background/65 to-transparent lg:block"
+                className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/4 bg-linear-to-r from-background via-background/65 to-transparent min-[740px]:landscape:block lg:block"
               />
 
               {favorite ? (
@@ -293,7 +293,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
             </div>
           ) : null}
 
-          <div className="relative z-10 order-2 flex min-w-0 flex-col justify-center gap-3 px-1 py-4 sm:px-2 sm:py-7 lg:order-1 lg:py-8 lg:pr-10">
+          <div className="relative z-10 order-2 flex min-w-0 flex-col justify-center gap-3 px-1 py-4 sm:px-2 sm:py-7 min-[740px]:landscape:order-1 min-[740px]:landscape:gap-2.5 min-[740px]:landscape:py-5 min-[740px]:landscape:pr-8 lg:order-1 lg:gap-3 lg:py-8 lg:pr-10">
             <LandingBrandLogo
               entityRef={vm.entityRef}
               className={

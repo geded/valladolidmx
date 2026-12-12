@@ -1,0 +1,22 @@
+{
+  "id": "PCA-2026-063-ADDENDUM-20261212-MOBILE-PREMIUM-003",
+  "status": "Approved",
+  "parent": "PCA-2026-063",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-12 05:36 UTC: «Autorizado deja más premiun la landing page», después de señalar la ausencia del degradado en Safari horizontal. Reconoce exclusivamente la revisión de SeoLandingSurface amparada por PCA-2026-136 para activar la composición integrada desde 740 px en horizontal; no acepta revisiones futuras ni autoriza publicación.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/components/seo-landing/SeoLandingSurface.tsx",
+    "previous_sha256": "16837f0799ca3dddd6e97a153b3760ff4e2855a111f67b4e2f983890e3419583",
+    "current_sha256": "06cfe7b891ea777d5c62c4de8cf8f85fbf909917c3efbc4449a8d8f2a756e4c9",
+    "semantic_change": "Composición editorial y degradado Premium en viewports horizontales desde 740 px; fotografía completa con object-contain y vista vertical invariantes.",
+    "authority": "Founder · portada Premium horizontal · 2026-12-12 05:36 UTC"
+  },
+  "invariants": [
+    "Sólo esta revisión exacta",
+    "Sin aceptación de cambios futuros",
+    "Sin cambios en páginas, CMS, datos, permisos o publicación",
+    "Foto completa y composición vertical de 390/430 px preservadas"
+  ],
+  "recorded_at": "2026-12-12T05:36:00Z"
+}
