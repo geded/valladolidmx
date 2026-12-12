@@ -2,7 +2,7 @@
   "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
   "id": "PCA-2026-132",
   "title": "Restaurar mapa y portada completa en la landing de Zazil Tunich",
-  "status": "Approved",
+  "status": "Consumed",
   "branch": "main",
   "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
   "founder_authority": "Founder 2026-12-10 13:17–13:18 UTC: «Mira la imagen , veo que quitaste el Mapa de ubicación porque ?» y «La foto de portada no se ve completa». Corrección localizada del error introducido al sustituir los medios conceptuales: el bloque Dónde está vuelve a usar el mapa oficial con las coordenadas reales ya registradas en la ficha de Zazil Tunich y la portada muestra la fotografía completa. Se conservan diseño, orden, textos, demás fotos, navegación, Alux, Mi Viaje y las demás landings.",

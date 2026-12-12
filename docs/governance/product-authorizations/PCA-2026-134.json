@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
+  "id": "PCA-2026-134",
+  "title": "Armonizar landing Premium con referencia aprobada y datos reales",
+  "status": "Approved",
+  "branch": "main",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-12 04:35 UTC: «no quiero perder lo que ya funciona el logo actual es el real la imagen es la plantilla autorizada y la actual ya son datos reales ... actualizar la idea de la forma e idea de la imagen con los datos actuales». Delta visual sobre SeoLandingSurface: integración de portada, jerarquía, franja, tarjeta y banda horizontal de Alux; preservar header/logo reales, datos, fotos, mapa, acciones, CMS, Ver más y orden editorial. No autoriza datos, otras familias ni publicación. Las autorizaciones previas 132/133 quedan consumidas al cerrar sus deltas, sin borrar su historia.",
+  "permissions": [
+    {
+      "operation": "modify",
+      "path": "src/components/seo-landing/SeoLandingSurface.tsx"
+    },
+    {
+      "operation": "create",
+      "path": "src/components/seo-landing/AGENTS.md"
+    }
+  ],
+  "public_routes": [
+    "/l/landing-business-zazil-tunich"
+  ],
+  "required_feature_flags": [],
+  "required_tests": [
+    "Preservación de textos, fotos, enlaces, mapa y secciones en 1440/834/430/390",
+    "Ver más y Ver menos en cuatro tamaños",
+    "Paridad con lienzo del Experience Builder",
+    "Pruebas existentes de acciones y territorio",
+    "Compilación y Governance"
+  ]
+}

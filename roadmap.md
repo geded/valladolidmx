@@ -1,8 +1,11 @@
 # Roadmap
 
 ## Comparación de landing Premium · 2026-12-12
+- [x] Ampliación Founder 04:40 UTC: revisada referencia histórica FRV-02 y maqueta Founder. No se importa ni sustituye: la referencia antigua contiene otra presentación y datos ilustrativos; se preserva portada completa actual en 390/430 y secuencia de contenido real.
 - [x] Revisar referencia Founder y autoridad documental 19.46/PCA-2026-050/051; comparar landing pública y preview en navegador. Ya existen portada dividida, franja de confianza, cuatro áreas, mapa y conexiones. Diferencias: fusión foto/texto, escala visual, banda Alux separada, iconografía, presentación del mapa y marca global. Sin cambios de páginas ni datos.
-- [ ] Ajustes visuales localizados sobre SeoLandingSurface: esperar aprobación del alcance después de presentar la comparación; preservar contenido, fotos reales, CMS, Ver más, enlaces, mapa y funciones. Header/marca global requieren decisión separada.
+- [x] Autorizado Founder 2026-12-12 04:35 UTC: ajustar portada integrada, jerarquía, franja, tarjeta y banda horizontal Alux sobre SeoLandingSurface. Conservar logo/header reales, datos, fotos, orden del cuerpo, CMS, Ver más, enlaces, mapa y funciones; sin escribir datos ni publicar. Baseline completa 1440/834/430/390 registrada antes de modificar.
+- [x] Comparación completa antes/después 1440/834/430/390: textos, enlaces y medios editoriales exactos, mapa, secciones, Ver más/menos, sin desbordes ni errores; lienzo del editor real muestra portada/banda Alux sin guardar. 44 pruebas PASS; lint localizado, compilación y Governance PASS. Señal Alux conserva Zazil/Valladolid; panel conversacional no acreditado.
+- [ ] Aceptación visual humana y publicación de aplicación separadas; Route Inventory global conserva dos rutas previas sin registro, fuera de alcance. Informe docs/zazil-premium-real-presentation-2026-12-12.md.
 
 ## Historia de la landing · 2026-12-10
 - [x] Corregir el corte de la narración tras cuatro bloques usando el `ExpandableText` compartido; conservar todo el texto CMS, fotos, mapa y demás secciones. «Ver más / Ver menos» comprobados en 390/430/834/1440; todas las demás regiones conservan su contenido, sin errores ni desbordes. 9 pruebas existentes PASS y compilación automática OK.

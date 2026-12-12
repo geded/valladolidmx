@@ -2,7 +2,7 @@
   "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
   "id": "PCA-2026-133",
   "title": "Textos públicos completos con Ver más compartido",
-  "status": "Approved",
+  "status": "Consumed",
   "branch": "main",
   "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
   "founder_authority": "Founder 2026-12-10 16:20 UTC: «Mira la imagen, no está poniendo ver más se detuvo en el título Historia y no puedo ver más». Corrección localizada: dejar de descartar bloques editoriales tras los primeros cuatro y presentar toda la narración mediante ExpandableText compartido. Sin modificar contenido CMS, datos, imágenes, mapa, estructura, navegación, Alux, Mi Viaje ni publicar. Founder 2026-12-10 16:22 UTC: «Revisa todas las descripciones y textos largos para que tengan esa habilidad». Extender el control existente a las autoridades públicas de Inicio, destinos, empresas, experiencias, lugares, eventos, listados y promociones. Conservar expansores de FAQ y reseñas, títulos, campos breves y límites de cantidad de tarjetas; no modificar superficies históricas retiradas.",

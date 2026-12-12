@@ -23,7 +23,10 @@ import { AddToTravelPlanButton } from "@/components/traveler/AddToTravelPlanButt
 import { FavoriteButton } from "@/components/commerce/FavoriteButton";
 import { useAuth } from "@/hooks/useAuth";
 import { emitPageSignal } from "@/lib/visitor-intel/page-signals";
-import { seoLandingActionEntity, seoLandingTripImage } from "@/lib/experience-builder/seo-landing/seo-landing-surface-vm";
+import {
+  seoLandingActionEntity,
+  seoLandingTripImage,
+} from "@/lib/experience-builder/seo-landing/seo-landing-surface-vm";
 import { getPublicBusinessLogo } from "@/lib/catalog/business-logo.functions";
 import {
   Accessibility,
@@ -89,7 +92,7 @@ const INFO_ICONS = {
 
 function TrustIcon({ icon }: { icon: SeoLandingTrustItem["icon"] }) {
   const Icon = TRUST_ICONS[icon] ?? BadgeCheck;
-  return <Icon className="size-5 shrink-0 text-primary" aria-hidden />;
+  return <Icon className="size-6 shrink-0 text-primary" aria-hidden />;
 }
 
 function FeatureIcon({ icon }: { icon: SeoLandingFeatureItem["icon"] }) {
@@ -161,10 +164,6 @@ function ColumnHeading({ children, id }: { children: React.ReactNode; id?: strin
 }
 
 /**
- * Panel de Alux dentro de la columna editorial. Ocupa el espacio residual de la
- * última área para cumplir la regla de "sin huecos en blanco" de la plantilla.
- */
-/**
  * Lote 3J.1 · El CTA abre el dock de Alux con la selección estructurada
  * (entidad de origen, título y destino ya capturados en el CMS).
  */
@@ -183,39 +182,6 @@ function useAluxCta(vm: SeoLandingSurfaceVM) {
       },
     });
   };
-}
-
-function AluxPanel({
-  alux,
-  onAsk,
-}: {
-  alux: NonNullable<SeoLandingSurfaceVM["alux"]>;
-  onAsk: () => void;
-}) {
-  return (
-    <section
-      aria-label="Alux"
-      className="mt-5 rounded-2xl border border-border bg-surface p-4 first:mt-0"
-    >
-      <div className="flex items-start gap-3">
-        <AluxMark family="avatar" size={48} decorative className="size-11 shrink-0" />
-        <div className="min-w-0">
-          <p className="font-serif text-base leading-tight text-foreground">{alux.heading}</p>
-          {alux.body ? (
-          <ExpandableText lines={4} className="mt-1 text-[12.5px] leading-snug text-muted-foreground">{alux.body}</ExpandableText>
-          ) : null}
-        </div>
-      </div>
-      <button
-        type="button"
-        onClick={onAsk}
-        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-pill border border-border bg-card px-4 text-[13px] font-semibold uppercase tracking-wide text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-focus"
-      >
-        {alux.ctaLabel}
-        <Sparkles className="size-4 text-primary" aria-hidden />
-      </button>
-    </section>
-  );
 }
 
 /**
@@ -242,25 +208,24 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
   const { hero, trust, intro, features, offers, info, territory, gallery, alux, sections } = vm;
   const featured = offers?.items[0] ?? null;
   const restOffers = offers?.items.slice(1) ?? [];
-  /** Columna que absorbe a Alux: la última del cuerpo editorial. */
-  const aluxColumn = sections.length > 0 ? sections[sections.length - 1] : null;
   const askAlux = useAluxCta(vm);
   const entity = seoLandingActionEntity(vm.entityRef);
   const tripImage = seoLandingTripImage(hero.media?.url ?? null);
   const { user } = useAuth();
-  const favorite = entity && hero.saveLabel ? (
-    <FavoriteButton
-      entityKind={entity.kind}
-      entityId={entity.id}
-      entityTitle={hero.title}
-      {...(tripImage ? { entityImageUrl: tripImage } : {})}
-      className="min-h-11 rounded-pill"
-    />
-  ) : null;
+  const favorite =
+    entity && hero.saveLabel ? (
+      <FavoriteButton
+        entityKind={entity.kind}
+        entityId={entity.id}
+        entityTitle={hero.title}
+        {...(tripImage ? { entityImageUrl: tripImage } : {})}
+        className="min-h-11 rounded-pill"
+      />
+    ) : null;
 
   return (
     <div
-      className="pb-8"
+      className="bg-background pb-8 text-foreground"
       onClickCapture={(event) => {
         if (!(event.target instanceof Element) || !event.target.closest("a, button")) return;
         void emitPageSignal({
@@ -276,12 +241,12 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
       <section className={cn(SHELL, "pt-3 sm:pt-4")} aria-label="Portada" data-eb-section="hero">
         <div
           className={cn(
-            "grid overflow-hidden rounded-3xl border border-border bg-card shadow-elevated",
+            "relative isolate grid overflow-hidden bg-background",
             hero.media && "lg:grid-cols-[42fr_58fr]",
           )}
         >
           {hero.media ? (
-            <div className="relative order-1 min-w-0 lg:order-2">
+            <div className="relative order-1 min-w-0 lg:order-2 lg:-ml-12">
               <picture>
                 {hero.mobileMedia ? (
                   <source media="(max-width: 639px)" srcSet={hero.mobileMedia.url} />
@@ -289,12 +254,18 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                 <img
                   src={hero.media.url}
                   alt={hero.media.alt}
+                  width={1600}
+                  height={1100}
                   loading="eager"
                   fetchPriority="high"
                   style={focalStyle(hero.mobileMedia ?? hero.media)}
-                  className="h-auto min-h-56 w-full object-contain sm:h-72 lg:h-full lg:min-h-[24rem]"
+                  className="h-auto w-full object-contain sm:h-72 lg:h-full lg:min-h-[25rem]"
                 />
               </picture>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/4 bg-linear-to-r from-background via-background/65 to-transparent lg:block"
+              />
 
               {favorite ? (
                 <div className="absolute right-3 top-3">{favorite}</div>
@@ -307,30 +278,34 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
             </div>
           ) : null}
 
-          <div className="order-2 flex min-w-0 flex-col justify-center gap-2.5 p-5 sm:p-7 lg:order-1 lg:p-9">
+          <div className="relative z-10 order-2 flex min-w-0 flex-col justify-center gap-3 px-1 py-6 sm:px-2 sm:py-7 lg:order-1 lg:py-8 lg:pr-10">
             <LandingBrandLogo entityRef={vm.entityRef} />
             {hero.eyebrow ? (
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
                 {hero.eyebrow}
               </p>
             ) : null}
-            <h1 className="text-balance font-serif text-[clamp(1.9rem,3.6vw,3.2rem)] leading-[1.02]">
+            <h1 className="text-balance font-serif text-[clamp(2.1rem,4.6vw,4.2rem)] leading-[1.02]">
               {hero.title}
             </h1>
             {hero.typeLine ? (
-              <p className="font-serif text-lg leading-snug text-foreground/70 sm:text-xl">
+              <p className="font-serif text-lg leading-snug text-muted-foreground sm:text-xl lg:text-2xl">
                 {hero.typeLine}
               </p>
             ) : null}
             <span aria-hidden className="mt-1 block h-px w-12 bg-primary/50" />
             {hero.promise ? (
-              <p className="text-pretty font-serif text-xl leading-snug text-foreground sm:text-2xl">
+              <p className="text-pretty font-serif text-xl leading-snug text-foreground sm:text-2xl lg:text-[1.7rem]">
                 {hero.promise}
               </p>
             ) : null}
             {hero.description ? (
               <div>
-                <ExpandableText lines={4} className="text-pretty text-[15px] leading-6 text-muted-foreground" buttonClassName="text-primary">
+                <ExpandableText
+                  lines={4}
+                  className="text-pretty text-[15px] leading-6 text-muted-foreground"
+                  buttonClassName="text-primary"
+                >
                   {hero.description}
                 </ExpandableText>
               </div>
@@ -339,7 +314,10 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
             {hero.primary || hero.secondaryLabel ? (
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 {hero.primary ? (
-                  <ActionLink href={hero.primary.href} className="gap-2 px-6">
+                  <ActionLink
+                    href={hero.primary.href}
+                    className="gap-2 rounded-lg bg-selva px-6 text-selva-foreground hover:bg-selva/90"
+                  >
                     {hero.primary.label}
                     <ArrowRight className="size-4" aria-hidden />
                   </ActionLink>
@@ -351,7 +329,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     title={hero.title}
                     imageUrl={tripImage}
                     variant="full"
-                    className="min-h-11 rounded-pill px-5"
+                    className="min-h-11 rounded-lg border-selva/50 px-5 text-foreground"
                   />
                 ) : hero.secondaryLabel ? (
                   <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-medium text-foreground">
@@ -359,7 +337,9 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     <Plus className="size-4" aria-hidden />
                   </span>
                 ) : null}
-                {!hero.media && favorite ? favorite : !hero.media && hero.saveLabel ? (
+                {!hero.media && favorite ? (
+                  favorite
+                ) : !hero.media && hero.saveLabel ? (
                   <span className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill border border-border px-4 text-sm font-medium text-muted-foreground">
                     <Heart className="size-4" aria-hidden />
                     {hero.saveLabel}
@@ -374,12 +354,12 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
       {/* ── 2 · Franja horizontal de confianza ────────────────────── */}
       {trust.length > 0 ? (
         <section
-          className={cn(SHELL, "mt-3")}
+          className={cn(SHELL, "mt-0")}
           aria-label="Señales de confianza"
           data-eb-section="badges"
         >
           <ul
-            className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-border sm:overflow-visible sm:rounded-2xl sm:border sm:border-border sm:bg-surface sm:pb-0 lg:grid-cols-4"
+            className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-border sm:overflow-visible sm:border-y sm:border-border sm:bg-transparent sm:pb-0 lg:grid-cols-4"
             tabIndex={0}
             aria-label="Señales de confianza"
           >
@@ -394,7 +374,12 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     {item.value ? `${item.value} · ${item.label}` : item.label}
                   </span>
                   {item.detail ? (
-                    <ExpandableText as="span" lines={3} className="mt-0.5 block text-[12px] leading-snug text-muted-foreground" buttonClassName="text-primary">
+                    <ExpandableText
+                      as="span"
+                      lines={3}
+                      className="mt-0.5 block text-[12px] leading-snug text-muted-foreground"
+                      buttonClassName="text-primary"
+                    >
                       {item.detail}
                     </ExpandableText>
                   ) : null}
@@ -415,7 +400,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
         <div className={cn(SHELL, "mt-6 sm:mt-8")}>
           <div
             className={cn(
-              "grid items-start gap-6 sm:grid-cols-2 sm:gap-x-0 sm:divide-x sm:divide-border",
+              "grid items-start gap-6 sm:grid-cols-2 sm:gap-x-0",
               sections.length >= 4 && "lg:grid-cols-[22fr_31fr_20fr_22fr]",
               sections.length === 3 && "lg:grid-cols-[28fr_38fr_26fr]",
               sections.length === 2 && "lg:grid-cols-[45fr_47fr]",
@@ -434,7 +419,12 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                 </ColumnHeading>
                 <span aria-hidden className="mt-2 block h-px w-10 bg-primary/50" />
                 {intro ? (
-                  <ExpandableText as="div" lines={12} className="mt-3 space-y-3 text-pretty text-[14px] leading-6 text-muted-foreground" buttonClassName="text-primary">
+                  <ExpandableText
+                    as="div"
+                    lines={12}
+                    className="mt-3 space-y-3 text-pretty text-[14px] leading-6 text-muted-foreground"
+                    buttonClassName="text-primary"
+                  >
                     {intro.blocks.map((block, i) =>
                       block.kind === "heading" ? (
                         <h3 key={i} className="font-serif text-base leading-snug text-foreground">
@@ -456,7 +446,12 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                             {f.label}
                           </span>
                           {f.detail ? (
-                            <ExpandableText as="span" lines={3} className="mt-0.5 block text-[12px] leading-snug text-muted-foreground" buttonClassName="text-primary">
+                            <ExpandableText
+                              as="span"
+                              lines={3}
+                              className="mt-0.5 block text-[12px] leading-snug text-muted-foreground"
+                              buttonClassName="text-primary"
+                            >
                               {f.detail}
                             </ExpandableText>
                           ) : null}
@@ -465,7 +460,6 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     ))}
                   </ul>
                 ) : null}
-                {alux && aluxColumn === "intro" ? <AluxPanel alux={alux} onAsk={askAlux} /> : null}
               </section>
             ) : null}
 
@@ -497,7 +491,12 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                           </span>
                         )}
                         {item.subtitle ? (
-                          <ExpandableText as="span" lines={2} className="mt-0.5 block text-[12px] leading-snug text-muted-foreground" buttonClassName="text-primary">
+                          <ExpandableText
+                            as="span"
+                            lines={2}
+                            className="mt-0.5 block text-[12px] leading-snug text-muted-foreground"
+                            buttonClassName="text-primary"
+                          >
                             {item.subtitle}
                           </ExpandableText>
                         ) : null}
@@ -505,7 +504,6 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     ))}
                   </ul>
                 ) : null}
-                {alux && aluxColumn === "offers" ? <AluxPanel alux={alux} onAsk={askAlux} /> : null}
               </section>
             ) : null}
 
@@ -528,13 +526,14 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                           {item.label}
                         </dt>
                         <dd className="mt-0.5 break-words text-[12.5px] leading-snug text-muted-foreground">
-                          <ExpandableText as="div" lines={4} buttonClassName="text-primary">{item.value}</ExpandableText>
+                          <ExpandableText as="div" lines={4} buttonClassName="text-primary">
+                            {item.value}
+                          </ExpandableText>
                         </dd>
                       </div>
                     </div>
                   ))}
                 </dl>
-                {alux && aluxColumn === "info" ? <AluxPanel alux={alux} onAsk={askAlux} /> : null}
               </section>
             ) : null}
 
@@ -556,12 +555,14 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     width={640}
                     height={480}
                     alt={`Mapa de ubicación de ${hero.title}`}
-                    markers={[{
-                      lat: territory.location.lat,
-                      lng: territory.location.lng,
-                      kind: "poi",
-                      label: "A",
-                    }]}
+                    markers={[
+                      {
+                        lat: territory.location.lat,
+                        lng: territory.location.lng,
+                        kind: "poi",
+                        label: "A",
+                      },
+                    ]}
                     className="mt-3"
                   />
                 ) : territory.media ? (
@@ -602,7 +603,11 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                   ) : null}
                   {territory.body ? (
                     <div>
-                      <ExpandableText lines={4} className="text-[12.5px] leading-snug text-muted-foreground" buttonClassName="text-primary">
+                      <ExpandableText
+                        lines={4}
+                        className="text-[12.5px] leading-snug text-muted-foreground"
+                        buttonClassName="text-primary"
+                      >
                         {territory.body}
                       </ExpandableText>
                     </div>
@@ -620,29 +625,29 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     </Link>
                   ) : null}
                 </div>
-                {alux && aluxColumn === "territory" ? (
-                  <AluxPanel alux={alux} onAsk={askAlux} />
-                ) : null}
               </section>
             ) : null}
           </div>
         </div>
       ) : null}
 
-      {/* ── 4 · Banda Alux (sólo si no hay cuerpo editorial que la absorba) ── */}
-      {alux && !aluxColumn ? (
+      {/* ── 4 · Banda Alux horizontal, con la misma conexión contextual ── */}
+      {alux ? (
         <div className={cn(SHELL, "mt-6 sm:mt-8")} data-eb-section="aluxPlanner">
-          <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5 sm:px-6">
-            <AluxMark
-              family="avatar"
-              size={56}
-              decorative
-              className="size-12 shrink-0 sm:size-14"
-            />
+          <section
+            aria-label="Alux"
+            className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 rounded-2xl border border-border-strong/60 bg-caliza/35 px-4 py-4 sm:flex sm:gap-5 sm:px-6"
+          >
+            <AluxMark family="full" size={96} decorative className="shrink-0" />
             <div className="min-w-0 flex-1">
-              <p className="font-serif text-lg leading-tight text-foreground">{alux.heading}</p>
+              <p className="font-serif text-xl leading-tight text-foreground sm:text-2xl">
+                {alux.heading}
+              </p>
               {alux.body ? (
-                <ExpandableText lines={4} className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">
+                <ExpandableText
+                  lines={4}
+                  className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground"
+                >
                   {alux.body}
                 </ExpandableText>
               ) : null}
@@ -650,7 +655,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
             <button
               type="button"
               onClick={askAlux}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-pill border border-border bg-card px-5 text-[13px] font-semibold uppercase tracking-wide text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-focus"
+              className="col-span-2 inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-selva/50 bg-background/70 px-5 text-[13px] font-semibold uppercase tracking-wide text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-focus"
             >
               {alux.ctaLabel}
               <Sparkles className="size-4 text-primary" aria-hidden />
@@ -695,19 +700,16 @@ function FeaturedOffer({ item }: { item: NonNullable<SeoLandingSurfaceVM["offers
             alt={item.media.alt}
             loading="lazy"
             style={focalStyle(item.media)}
-            className="aspect-[4/3] w-full object-cover"
+            className="aspect-[5/4] w-full object-cover"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/85 via-black/45 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-selva/95 via-selva/65 to-transparent"
           />
         </>
       ) : null}
       <div
-        className={cn(
-          "p-3.5",
-          item.media && "absolute inset-x-0 bottom-0 text-[color:oklch(0.98_0_0)]",
-        )}
+        className={cn("p-3.5", item.media && "absolute inset-x-0 bottom-0 text-selva-foreground")}
       >
         <h3 className="font-serif text-lg leading-snug">{item.title}</h3>
         {item.subtitle ? (
@@ -729,7 +731,7 @@ function FeaturedOffer({ item }: { item: NonNullable<SeoLandingSurfaceVM["offers
                 className={cn(
                   "rounded-pill border px-2 py-0.5 text-[11px]",
                   item.media
-                    ? "border-white/40 bg-black/30 backdrop-blur"
+                    ? "border-selva-foreground/40 bg-selva/45 backdrop-blur"
                     : "border-border text-muted-foreground",
                 )}
               >

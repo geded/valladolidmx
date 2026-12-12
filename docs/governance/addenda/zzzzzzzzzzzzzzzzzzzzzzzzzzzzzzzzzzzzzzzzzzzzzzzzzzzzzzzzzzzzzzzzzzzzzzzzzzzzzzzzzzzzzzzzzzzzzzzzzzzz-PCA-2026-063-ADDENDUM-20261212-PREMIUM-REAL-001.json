@@ -1,0 +1,21 @@
+{
+  "id": "PCA-2026-063-ADDENDUM-20261212-PREMIUM-REAL-001",
+  "status": "Approved",
+  "parent": "PCA-2026-063",
+  "blueprint": "docs/blueprint/19.47-PREMIUM-TEMPLATE-PRESERVATION-AND-EVOLUTION-POLICY-v1.0.md",
+  "founder_authority": "Founder 2026-12-12 04:35 UTC autorizó adaptar la forma de la referencia aprobada con datos actuales sin perder funciones. Reconoce exclusivamente esta revisión de SeoLandingSurface amparada por PCA-2026-134; no futuras revisiones ni publicación.",
+  "supersedes_acknowledged_revision": {
+    "operation": "create",
+    "path": "src/components/seo-landing/SeoLandingSurface.tsx",
+    "previous_sha256": "ee24fce1ad50cefa112d0cd5d82d6787c73d57c3462f16a4ffab40557591107d",
+    "current_sha256": "6e3c047cadbf197afff7cd8e37acfea95e1e571314aa08d65bb6ca11fd8f8044",
+    "semantic_change": "Portada integrada, jerarquía, franja y tarjeta armonizadas, banda Alux separada; contenido CMS, medios, enlaces, mapa y acciones intactos.",
+    "authority": "Founder · Premium con datos reales · 2026-12-12 04:35 UTC"
+  },
+  "invariants": [
+    "Sólo esta revisión exacta",
+    "Sin aceptación de cambios futuros",
+    "Sin cambios CMS, datos, logo/header, mapa, contratos, permisos o publicación"
+  ],
+  "recorded_at": "2026-12-12T04:35:00Z"
+}
