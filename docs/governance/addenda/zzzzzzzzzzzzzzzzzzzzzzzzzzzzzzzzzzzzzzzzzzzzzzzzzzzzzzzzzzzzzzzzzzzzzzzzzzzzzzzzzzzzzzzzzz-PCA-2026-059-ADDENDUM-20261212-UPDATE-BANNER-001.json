@@ -1,0 +1,23 @@
+{
+  "id": "PCA-2026-059-ADDENDUM-20261212-UPDATE-BANNER-001",
+  "status": "Approved",
+  "parent": "PCA-2026-059",
+  "blueprint": "docs/blueprint/15.10.6.5-UPDATE-LIFECYCLE.md",
+  "founder_authority": "Founder 2026-12-12 12:21 UTC: «Reconocer esta corrección», en respuesta a la solicitud de reconocer únicamente esta corrección del aviso en su registro histórico, sin permitir cambios futuros. Reconoce exclusivamente los bytes actuales probados de UpdateBanner; no autoriza futuras revisiones, otros cambios funcionales, datos ni publicación automática.",
+  "supersedes_acknowledged_revision": {
+    "operation": "modify",
+    "path": "src/components/discovery/UpdateBanner.tsx",
+    "previous_sha256": "a8a2f38b2ee668f7e57102b033f701ccedcadcfe1cf32fbc818f7253513f0891",
+    "current_sha256": "4ba4385f2cace08262d37c8c493ff746280e3678b646a8eac5c029e269da18cf",
+    "semantic_change": "Reconocimiento exacto de la corrección ya probada: el aviso se cierra si no hay actualización pendiente o al aplicarse, y reactiva su acción si la activación falla o queda detenida; sin modificar sus bytes en este registro.",
+    "authority": "Founder · reconocimiento exacto de esta corrección · 2026-12-12 12:21 UTC"
+  },
+  "invariants": [
+    "Sólo esta huella exacta queda reconocida",
+    "Sin comodines ni aprobación de futuras revisiones",
+    "Manifiestos originales y controles preservados",
+    "Sin modificar páginas, diseño, contenido CMS, datos reales, pagos, reservas, permisos, cron, secretos ni RLS",
+    "Sin publicación automática"
+  ],
+  "recorded_at": "2026-12-12T12:21:00Z"
+}

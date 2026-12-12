@@ -1,5 +1,11 @@
 # Roadmap
 
+## Aviso de actualización sin estado detenido · 2026-12-12 12:17 UTC
+- [x] Corrección autorizada PCA-2026-137 sobre el aviso oficial existente: se cierra si no hay actualización pendiente o cuando la versión ya fue aplicada; un error o 12 segundos sin recarga vuelven a habilitar «Actualizar ahora». Ciclo oficial, trabajo sin guardar, landing, datos y demás superficies preservados.
+- [x] Siete pruebas nuevas y 24 pruebas PWA existentes PASS; lint localizado sin errores ni advertencias. En la landing móvil en ejecución se comprobaron los cierres por versión al día y versión aplicada, sin errores de ejecución. Revisadas la única pantalla del aviso, montaje global, activación, recarga, trabajo sin guardar y receptor del worker; ninguna función de base de datos participa. Compilación e integridad Governance PASS.
+- [x] Founder 12:21 UTC reconoce únicamente esta corrección: adenda exacta de PCA-2026-059, sin cambios futuros, datos ni publicación. Governance completo PASS.
+- [ ] Publicación y comprobación en el iPhone físico pendientes; la vista previa no instala el worker de la app publicada. Informe `docs/pwa-update-banner-2026-12-12.md`.
+
 ## Portada Premium en teléfono horizontal · 2026-12-12 05:36 UTC
 - [x] Delta autorizado PCA-2026-136: activada la unión degradada y composición editorial de escritorio en teléfonos horizontales desde 740 px, sin recortar la foto vertical ni cambiar contenido, acciones, orden, mapa, Alux o Mi Viaje.
 - [x] Comparación completa antes/después en 1440/834/430/390 y horizontal 980x430/844x390: ocho regiones, foto y logo cargados, acciones, Ver más/menos y ausencia de desbordes/errores. 48 pruebas PASS, ESLint localizado y compilación OK; paridad Studio/preview/pública por `CompositionRenderer`. Informe `docs/zazil-premium-landscape-2026-12-12.md`.

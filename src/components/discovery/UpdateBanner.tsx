@@ -11,28 +11,42 @@
  * Se autoexcluye en preview Lovable / iframe y respeta el kill-switch
  * `?sw=off` a través de las guardas del propio wrapper.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from "react";
 import { RefreshCw } from "lucide-react";
 import { applyPendingUpdate } from "@/pwa/register-sw";
+import { initialUpdateBannerState, updateBannerReducer } from "@/pwa/update-banner-state";
 
 export function UpdateBanner() {
-  const [available, setAvailable] = useState(false);
-  const [applying, setApplying] = useState(false);
+  const [state, dispatch] = useReducer(updateBannerReducer, initialUpdateBannerState);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.top !== window.self) return;
-    const onAvailable = () => setAvailable(true);
-    const onApplied = () => setApplying(true);
+    const onAvailable = () => dispatch({ type: "available" });
+    const onApplied = () => dispatch({ type: "applied" });
+    const onError = (event: Event) => {
+      if ((event as CustomEvent<{ phase?: string }>).detail?.phase === "apply-update") {
+        dispatch({ type: "retry" });
+      }
+    };
     window.addEventListener("pwa:update-available", onAvailable);
     window.addEventListener("pwa:update-applied", onApplied);
+    window.addEventListener("pwa:error", onError);
     return () => {
       window.removeEventListener("pwa:update-available", onAvailable);
       window.removeEventListener("pwa:update-applied", onApplied);
+      window.removeEventListener("pwa:error", onError);
     };
   }, []);
 
-  if (!available) return null;
+  useEffect(() => {
+    if (!state.applying) return;
+    // Si el teléfono no completa controllerchange/recarga, permitir reintentar.
+    const timeout = window.setTimeout(() => dispatch({ type: "retry" }), 12_000);
+    return () => window.clearTimeout(timeout);
+  }, [state.applying]);
+
+  if (!state.available) return null;
 
   return (
     <div
@@ -46,14 +60,21 @@ export function UpdateBanner() {
       </span>
       <button
         type="button"
-        disabled={applying}
+        disabled={state.applying}
         onClick={() => {
-          setApplying(true);
-          void applyPendingUpdate();
+          dispatch({ type: "started" });
+          void (async () => {
+            try {
+              const activated = await applyPendingUpdate();
+              dispatch({ type: "settled", activated });
+            } catch {
+              dispatch({ type: "retry" });
+            }
+          })();
         }}
         className="inline-flex items-center justify-center rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60"
       >
-        {applying ? "Actualizando…" : "Actualizar ahora"}
+        {state.applying ? "Actualizando…" : "Actualizar ahora"}
       </button>
     </div>
   );

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../scripts/governance/schemas/product-authorization.schema.json",
+  "id": "PCA-2026-137",
+  "title": "Evitar que el aviso de actualización quede detenido",
+  "status": "Approved",
+  "branch": "main",
+  "blueprint": "docs/blueprint/15.10.6.5-UPDATE-LIFECYCLE.md",
+  "founder_authority": "Founder 2026-12-12 12:17 UTC: «Autorizado corrige», después de identificar que el aviso queda en «Actualizando…» cuando ya no existe una actualización pendiente o la activación no termina. Autoriza únicamente cerrar el aviso cuando la versión ya está al día y reactivar su acción si no puede continuar; conserva el ciclo oficial de actualización, la landing, datos, publicación y demás superficies sin cambios.",
+  "permissions": [
+    { "operation": "modify", "path": "src/components/discovery/UpdateBanner.tsx" },
+    { "operation": "modify", "path": "src/pwa/AGENTS.md" },
+    { "operation": "create", "path": "src/pwa/update-banner-state.ts" }
+  ],
+  "public_routes": [],
+  "required_feature_flags": [],
+  "required_tests": [
+    "El aviso se cierra cuando ya no hay una actualización pendiente",
+    "El aviso se cierra cuando la actualización fue aplicada",
+    "Una activación fallida o detenida vuelve a habilitar la acción",
+    "Pruebas PWA existentes, compilación y Governance"
+  ]
+}
