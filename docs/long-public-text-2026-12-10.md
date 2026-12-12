@@ -22,6 +22,6 @@ Se modifica cada autoridad existente, sin crear otro renderer, plantilla o compo
 ## Pendientes
 
 - Founder autorizó «Reconocer esta versión» el 2026-12-12 a las 04:16 UTC: 59 adendas reconocen las huellas exactas de 27 archivos de PCA-2026-133. Los manifiestos originales y los controles futuros permanecen intactos.
-- Verificación de la conciliación: 44 pruebas PASS; integridad Governance PASS y ninguna revisión pendiente de los archivos de PCA-2026-133. El control global conserva 23 discrepancias en 12 archivos fuera del alcance; no se reconocen con esta autorización. En esta entrega sólo se modificaron registros, inventario y seguimiento documental, no páginas ni datos; no se repitió la revisión visual previa.
+- Verificación de la conciliación: 44 pruebas PASS; integridad Governance PASS y ninguna revisión pendiente de los archivos de PCA-2026-133. El control global conserva 22 discrepancias en 12 archivos fuera del alcance; no se reconocen con esta autorización. En esta entrega sólo se modificaron registros, inventario y seguimiento documental, no páginas ni datos; no se repitió la revisión visual previa.
 - Publicar la aplicación y aceptación visual en el teléfono físico del Founder. No se publicó automáticamente.
 - La prueba cubre autoridades y páginas representativas, no cada registro publicado, idioma o variante guardada. No modifica ni acredita los flujos autenticados de expedientes, pagos o documentos.
