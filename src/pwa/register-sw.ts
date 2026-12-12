@@ -417,7 +417,12 @@ export function registerServiceWorker(): Promise<void> {
             reloadWhenSafe();
             return;
           }
-          if (reloadedRecently()) return;
+          waitingWorker = null;
+          if (reloadedRecently()) {
+            // La pantalla ya es la versión nueva: el aviso no debe quedarse.
+            emit("update-applied", { reason: "already-current" });
+            return;
+          }
           emit("update-applied");
           // Recarga controlada: única vía oficial de activar la nueva versión
           // sin dejar la sesión en estado mixto (Version Consistency).
@@ -445,6 +450,9 @@ function trackInstalling(worker: ServiceWorker): void {
       }
     } else if (worker.state === "activated") {
       emit("activated");
+      if (waitingWorker === worker) waitingWorker = null;
+      // La versión ya quedó activa: cerrar el aviso aunque iOS no recargue.
+      emit("update-applied", { reason: "activated" });
       // Respaldo si el teléfono no avisa del cambio de versión a la pantalla.
       if (currentRegistration) {
         const reg = currentRegistration;
@@ -472,7 +480,7 @@ export async function applyPendingUpdate(): Promise<boolean> {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return false;
   const reg = currentRegistration ?? (await navigator.serviceWorker.getRegistration());
   const target = waitingWorker ?? reg?.waiting ?? null;
-  if (!target) return false;
+  if (!target || target.state === "activated" || target.state === "redundant") return false;
   // Lo que el editor esté escribiendo queda respaldado antes de recargar.
   requestDraftFlush();
   deferredWorker = null;
