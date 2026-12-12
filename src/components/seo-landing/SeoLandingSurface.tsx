@@ -279,7 +279,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
               </picture>
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/4 bg-linear-to-r from-background via-background/65 to-transparent min-[740px]:landscape:block lg:block"
+                className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/4 bg-linear-to-r from-background via-background/65 to-transparent min-[740px]:landscape:max-lg:w-2/5 min-[740px]:landscape:max-lg:via-background/40 min-[740px]:landscape:block lg:block"
               />
 
               {favorite ? (
@@ -293,7 +293,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
             </div>
           ) : null}
 
-          <div className="relative z-10 order-2 flex min-w-0 flex-col justify-center gap-3 px-1 py-4 sm:px-2 sm:py-7 min-[740px]:landscape:order-1 min-[740px]:landscape:gap-2.5 min-[740px]:landscape:py-5 min-[740px]:landscape:pr-8 lg:order-1 lg:gap-3 lg:py-8 lg:pr-10">
+          <div className="relative z-10 order-2 flex min-w-0 flex-col justify-center gap-3 px-1 py-4 sm:px-2 sm:py-7 min-[740px]:landscape:order-1 min-[740px]:landscape:gap-2 min-[740px]:landscape:py-4 min-[740px]:landscape:pr-10 lg:order-1 lg:gap-3 lg:py-8 lg:pr-10">
             <LandingBrandLogo
               entityRef={vm.entityRef}
               className={
@@ -307,17 +307,17 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                 {hero.eyebrow}
               </p>
             ) : null}
-            <h1 className="text-balance font-serif text-[clamp(2.1rem,4.6vw,4.2rem)] leading-[1.02]">
+            <h1 className="text-balance font-serif text-[clamp(2.1rem,4.6vw,4.2rem)] leading-[1.02] min-[740px]:landscape:max-lg:text-[2rem]">
               {hero.title}
             </h1>
             {hero.typeLine ? (
-              <p className="font-serif text-lg leading-snug text-muted-foreground sm:text-xl lg:text-2xl">
+              <p className="font-serif text-lg leading-snug text-muted-foreground sm:text-xl min-[740px]:landscape:max-lg:text-base lg:text-2xl">
                 {hero.typeLine}
               </p>
             ) : null}
             <span aria-hidden className="mt-1 block h-px w-12 bg-primary/50" />
             {hero.promise ? (
-              <p className="text-pretty font-serif text-xl leading-snug text-foreground sm:text-2xl lg:text-[1.7rem]">
+              <p className="text-pretty font-serif text-xl leading-snug text-foreground sm:text-2xl min-[740px]:landscape:max-lg:text-lg min-[740px]:landscape:max-lg:leading-snug lg:text-[1.7rem]">
                 {hero.promise}
               </p>
             ) : null}
@@ -325,7 +325,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
               <div>
                 <ExpandableText
                   lines={4}
-                  className="text-pretty text-[15px] leading-6 text-muted-foreground"
+                  className="text-pretty text-[15px] leading-6 text-muted-foreground min-[740px]:landscape:max-lg:text-sm min-[740px]:landscape:max-lg:leading-5"
                   buttonClassName="text-primary"
                 >
                   {hero.description}
@@ -334,11 +334,11 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
             ) : null}
             {!hero.media ? <MissingMediaNote /> : null}
             {hero.primary || hero.secondaryLabel ? (
-              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <div className="flex flex-wrap items-center gap-2.5 pt-2 min-[740px]:landscape:max-lg:gap-2 min-[740px]:landscape:max-lg:pt-1">
                 {hero.primary ? (
                   <ActionLink
                     href={experienceAction?.href ?? hero.primary.href}
-                    className="gap-2 rounded-lg bg-selva px-6 text-selva-foreground hover:bg-selva/90"
+                    className="gap-2 rounded-lg bg-selva px-6 min-[740px]:landscape:max-lg:min-h-10 min-[740px]:landscape:max-lg:px-4 min-[740px]:landscape:max-lg:text-sm text-selva-foreground hover:bg-selva/90"
                   >
                     {experienceAction?.label ?? hero.primary.label}
                     <ArrowRight className="size-4" aria-hidden />
@@ -351,7 +351,7 @@ export function SeoLandingSurface({ vm }: { vm: SeoLandingSurfaceVM }) {
                     title={hero.title}
                     imageUrl={tripImage}
                     variant="full"
-                    className="min-h-11 rounded-lg border-selva/50 px-5 text-foreground"
+                    className="min-h-11 rounded-lg border-selva/50 px-5 min-[740px]:landscape:max-lg:min-h-10 min-[740px]:landscape:max-lg:px-4 text-foreground"
                   />
                 ) : hero.secondaryLabel ? (
                   <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-border bg-surface px-5 text-sm font-medium text-foreground">
